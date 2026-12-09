@@ -120,3 +120,29 @@ The full list is `docs/engine/NEEDS_LIST.md` in the Fulcrum Engine. The web app
 The engine APIs for the new views, free text and summaries arrive in coming
 releases. Build against them as they land, and keep presenting only what the
 engine returns.
+
+## Licensing and player terms (added 9 December 2026)
+
+WorldWard is now proprietary: all rights reserved by Ian Brent Cameron, trading
+as T!DEMARCH Studios. On main, see `LICENSE`, `THIRD_PARTY_NOTICES.md` and
+`docs/legal/LICENSING.md`. For the web app:
+
+1. **Credits page.**
+   - Add an "About and credits" page listing the front-end libraries and their
+     licences (from `THIRD_PARTY_NOTICES.md`) and the outside services used.
+   - Make sure the production build keeps the libraries' licence comments.
+2. **Terms and privacy.**
+   - Link the Terms of Use and Privacy Policy from sign-up, the footer and
+     checkout. The drafts are on main at
+     `docs/legal/TERMS_OF_USE_DRAFT.md` and
+     `docs/legal/PRIVACY_POLICY_DRAFT.md`.
+   - Show them only once the user says a lawyer has reviewed them. Until then,
+     link to a placeholder that says "Terms coming before launch".
+   - The privacy draft was written from what `backend/` stores and sends. If you
+     add a new kind of data, analytics or outside service, tell the release
+     chat so the policy can be updated.
+3. **SCP attribution.** If any SCP Foundation content is offered in the web app,
+   show its CC BY-SA 3.0 attribution to players
+   (`catalog/design/campaign_drafts/scp_foundation_v1/ATTRIBUTION.md`).
+4. **New dependencies.** Add only packages whose licence allows commercial use,
+   and list each one in `THIRD_PARTY_NOTICES.md` in the same change.
