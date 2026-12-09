@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.9.6",
+  "development_edition": "3.5.9.7",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "3a095816a6ea3a0353e0ba7ed19200d270c0286e7f5e038807588b7e383e18ba"
+      "sha256": "1b9e656c7e6ed574e10ba21ff5636fffcb6f7438654e3380eee779d7563571e9"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7380,
-      "sha256": "c3968e46a17d41ff6e0a705367acc67bdc7eb47a04435e90c170504e91255b47"
+      "bytes": 7232,
+      "sha256": "215c67bd87fea737ff85453fd78e2c6c4ecb707aea9d3aef70905a816e6843da"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -2359,6 +2359,11 @@
       "sha256": "52f304271acb568015d3daa626b89d952dafc399786107d24ed7731d5f541635"
     },
     {
+      "path": "LICENSE",
+      "bytes": 2299,
+      "sha256": "7192f5786b1b236ce73b9c4d6f96c2532129ae144177e126262aaddeebd603cd"
+    },
+    {
       "path": "README.md",
       "bytes": 2547,
       "sha256": "c460df5ec35aa203f3e85d67d3834187c0b2ff502291581664d4e23eeea2a3aa"
@@ -2369,9 +2374,14 @@
       "sha256": "b41750a9b33b59843cc78082e8f8032710768d57ee0ea0aebd345e807347a3ce"
     },
     {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 6393,
+      "sha256": "d0328cb0e87172e98b3e9aefa95ce2f343520206eeef2138332334ca81c2f967"
+    },
+    {
       "path": "VERSION.json",
       "bytes": 109,
-      "sha256": "54401e3cbb0bb3961c7f3a7fd65c10a13bd5b34a2b97178817363a0f2848dee4"
+      "sha256": "090cd073cc78c63e326befa3413878e2d2d15179a8fd50b146c69ae68b036163"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -5001,7 +5011,7 @@
     {
       "path": "docs/VERSION_POLICY.md",
       "bytes": 2876,
-      "sha256": "b85923dbde89c9a0480b73168f9590f879b700b02fb1005536948ae4f6d5a5d9"
+      "sha256": "5bfb4a26b78e933392d5b95d565f71ee5e9c3ca24d12b2feaeef76ec989cfea3"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -5254,6 +5264,21 @@
       "sha256": "9c670648238878d4879a7a78b75641660be9fa3254253c53e16183b6616c5fd5"
     },
     {
+      "path": "docs/legal/LICENSING.md",
+      "bytes": 1532,
+      "sha256": "e19c90e22e8f2bec9f7b2ee23bac77f7cc10f237fba243d4cdbac6a167826ec8"
+    },
+    {
+      "path": "docs/legal/PRIVACY_POLICY_DRAFT.md",
+      "bytes": 3474,
+      "sha256": "5212982822df5ce74d4ef33340dad41d59be2c1342b271d8b0710fc7ac786a13"
+    },
+    {
+      "path": "docs/legal/TERMS_OF_USE_DRAFT.md",
+      "bytes": 4137,
+      "sha256": "66c4d6a1097d212ed3a4821743471f8f40fb83ef3853fc2b8e56969562d01f36"
+    },
+    {
       "path": "docs/releases/CHANGES_3_4_2.md",
       "bytes": 1156,
       "sha256": "81cc7944ac819b474619aaef950049e7ba4a9d5a80ab7450c59b07430493b650"
@@ -5367,6 +5392,11 @@
       "path": "docs/releases/CHANGES_3_5_9_6.md",
       "bytes": 2806,
       "sha256": "356f092f02cc4eb5498d593a9885ad943ceea67ef506e1cc1c2a81f8e0a9aaa4"
+    },
+    {
+      "path": "docs/releases/CHANGES_3_5_9_7.md",
+      "bytes": 1670,
+      "sha256": "ad4cba06215df91d2660ac8b34c36e39fb7961d84e4f031ca8b9d593e8bbd3e3"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",
