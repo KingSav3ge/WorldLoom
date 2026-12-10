@@ -48,11 +48,16 @@ source tree.
 ```bash
 python3 -B tools/package_development.py
 python3 -B tools/package_windows.py
+python3 -B tools/package_windows_installer.py
 python3 -B tools/smoke_development.py
 ```
 
 The development package holds exactly the verified manifest. The Windows package
 adds the pinned official CPython for Windows in `runtime/python`, so players need
-no separate Python install. `tools/build_claude_artifact.py` builds the in-browser
+no separate Python install. The Windows installer (`WorldWard-<edition>-Setup.exe`,
+built with NSIS 3) wraps that same package in a setup wizard: it installs for the
+current user without an administrator prompt, adds Start menu and desktop
+shortcuts and an uninstaller, and keeps saves on upgrade and on uninstall unless
+the player asks to delete them. `tools/build_claude_artifact.py` builds the in-browser
 edition (Pyodide) from `tools/claude_artifact/`. Write packages outside the
 checkout; none contains saves or settings.

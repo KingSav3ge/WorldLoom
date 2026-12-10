@@ -40,8 +40,8 @@
     },
     {
       "path": "DEVELOPMENT.md",
-      "bytes": 2202,
-      "sha256": "bd3dc52f3624fae8aa8b8bc48d06547dbca89b553627495addde3ad91e03f880"
+      "bytes": 2573,
+      "sha256": "da5b438360fcf18d61e529882f4cf84c93ff89d568ffacb7ff0e0792e98e7992"
     },
     {
       "path": "FulcrumEngine/CMRR_3_3_Release.md",
@@ -2365,8 +2365,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 2547,
-      "sha256": "c460df5ec35aa203f3e85d67d3834187c0b2ff502291581664d4e23eeea2a3aa"
+      "bytes": 2676,
+      "sha256": "914271d27349fd020b662a4eabf982e249771bfdde48af853e6b998747f7ea0d"
     },
     {
       "path": "Start-WorldWard.cmd",
@@ -5514,6 +5514,11 @@
       "sha256": "11b063d87e12ae762b46c9703540af1c6321be3308b4e7c4ae8379df7ca26477"
     },
     {
+      "path": "tools/package_windows_installer.py",
+      "bytes": 7090,
+      "sha256": "06cbf5122662d1b67ab26ca3c8b99aa1b0d17df4b042507e0f6c4a945783b700"
+    },
+    {
       "path": "tools/qa_irgs.py",
       "bytes": 22164,
       "sha256": "61f27c3cb32086773e708f9e842345a271f2623e4b1d77b03e9d85af9bdd6c53"
@@ -5654,6 +5659,11 @@
       "sha256": "72f638a5bbebb43c07fdff5007d97bbfb3d81404cc3ae8cbe4d8031f77380103"
     },
     {
+      "path": "tools/tests/test_package_windows_installer.py",
+      "bytes": 2926,
+      "sha256": "52c48c01e01c39e14c28cc125a7c8f0ae653e2b0bb3d6bfd1b59e8f35ad509ce"
+    },
+    {
       "path": "tools/tests/test_reference_attachment.py",
       "bytes": 1418,
       "sha256": "e0f1450f6e154fd40f03ab6ddab61e6a99b8577609fbca95268dc9efe93b02d0"
@@ -5682,6 +5692,16 @@
       "path": "tools/watch_component_qa.py",
       "bytes": 9390,
       "sha256": "1618d1376b77d7a5acc97f6a9b6664cf9a6f82599a15b9f4b766e418bdc96ac0"
+    },
+    {
+      "path": "tools/windows_installer/WorldWard.nsi",
+      "bytes": 5444,
+      "sha256": "91ab227b477073995864d4e28edcedf71d409afc60a6a69bc70397cce6b8354d"
+    },
+    {
+      "path": "tools/windows_installer/worldward.ico",
+      "bytes": 27262,
+      "sha256": "d848741cbfc302ad05f7fe21e481a8df6ab60e23cb18695466500b8f3fe43d1d"
     }
   ]
 }
