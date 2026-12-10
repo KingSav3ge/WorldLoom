@@ -122,7 +122,9 @@ def main() -> None:
         file_list.write_text(removal_list(files), encoding='utf-8')
         temporary = output.with_name(output.name + '.tmp')
         option = '/' if os.name == 'nt' else '-'
-        defines = {'VERSION': version, 'VERSION4': version4(version), 'STAGE': stage, 'FILELIST': file_list,
+        # NSIS on Windows finds no files unless the pattern uses the platform's own separator.
+        defines = {'VERSION': version, 'VERSION4': version4(version), 'STAGE_FILES': str(stage) + os.sep + '*',
+                   'FILELIST': file_list,
                    'LICENSE_FILE': stage / 'LICENSE', 'ICON': INSTALLER / 'worldward.ico', 'OUTPUT': temporary}
         command = [makensis, option + 'V2', option + 'INPUTCHARSET', 'UTF8']
         command += [f'{option}D{key}={value}' for key, value in defines.items()]

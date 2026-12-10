@@ -1,5 +1,5 @@
 ; WorldWard installer for Windows (NSIS 3). Built by tools/package_windows_installer.py,
-; which passes VERSION, VERSION4, STAGE (the unpacked Windows package), FILELIST (the
+; which passes VERSION, VERSION4, STAGE_FILES (the unpacked Windows package), FILELIST (the
 ; generated list of installed files), LICENSE_FILE, ICON and OUTPUT.
 ;
 ; Installs for the current user only, with no administrator prompt, because WorldWard
@@ -63,7 +63,7 @@ Section "WorldWard" SecMain
   IfFileExists "$INSTDIR\Uninstall.exe" 0 +2
     ExecWait '"$INSTDIR\Uninstall.exe" /S _?=$INSTDIR'
   SetOutPath "$INSTDIR"
-  File /r "${STAGE}/*"
+  File /r "${STAGE_FILES}"
   File "/oname=WorldWard.ico" "${ICON}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\WorldWard.lnk" "$INSTDIR\Start-WorldWard.cmd" "" "$INSTDIR\WorldWard.ico" 0

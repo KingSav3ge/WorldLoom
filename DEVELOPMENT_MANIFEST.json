@@ -5515,8 +5515,8 @@
     },
     {
       "path": "tools/package_windows_installer.py",
-      "bytes": 7090,
-      "sha256": "06cbf5122662d1b67ab26ca3c8b99aa1b0d17df4b042507e0f6c4a945783b700"
+      "bytes": 7230,
+      "sha256": "e7629eec37159b9360c444cffa01133b3621ed9752aaf07da75d6b8621e7c86f"
     },
     {
       "path": "tools/qa_irgs.py",
@@ -5695,8 +5695,8 @@
     },
     {
       "path": "tools/windows_installer/WorldWard.nsi",
-      "bytes": 5444,
-      "sha256": "91ab227b477073995864d4e28edcedf71d409afc60a6a69bc70397cce6b8354d"
+      "bytes": 5454,
+      "sha256": "587528a4e963fca40528cb734bd67468fd62d9d1a83c65a7782b0e27b8dba1ac"
     },
     {
       "path": "tools/windows_installer/worldward.ico",
