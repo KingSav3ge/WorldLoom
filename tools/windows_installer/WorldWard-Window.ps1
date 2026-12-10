@@ -70,8 +70,11 @@ function Find-WindowBrowser {
 function Start-GameWindow([string]$Browser) {
     $info = New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName = $Browser
+    # The window's own profile stays signed out: Edge would otherwise sign it in to the
+    # Windows Microsoft account by itself and start syncing browsing data.
     $info.Arguments = ('--app={0} --user-data-dir="{1}" --no-first-run --no-default-browser-check ' +
-        '--disable-background-mode --window-size=1440,900') -f $url, $profileFolder
+        '--disable-background-mode --disable-sync --disable-features=msImplicitSignin ' +
+        '--window-size=1440,900') -f $url, $profileFolder
     $info.UseShellExecute = $false
     return [System.Diagnostics.Process]::Start($info)
 }

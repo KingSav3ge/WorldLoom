@@ -5660,8 +5660,8 @@
     },
     {
       "path": "tools/tests/test_package_windows_installer.py",
-      "bytes": 3556,
-      "sha256": "ce7fdd6e157c45790353b04b17ad5fc505bf9b56ae1ef36bcc95b995701943a2"
+      "bytes": 3728,
+      "sha256": "e202d9eb0cef7cb5822bf3eeed1fc2194948ca3f3dc2869cb83009fa5aeea2bc"
     },
     {
       "path": "tools/tests/test_reference_attachment.py",
@@ -5700,8 +5700,8 @@
     },
     {
       "path": "tools/windows_installer/WorldWard-Window.ps1",
-      "bytes": 8797,
-      "sha256": "9f3764c8941832d68cb3cc83edbf833b55dec4e252661cadc0aadf73e3a32ac8"
+      "bytes": 9024,
+      "sha256": "abd08a9fa9db3f46d0672d59612aa823382ce38b6f3a7dfca2758441479d9494"
     },
     {
       "path": "tools/windows_installer/WorldWard.nsi",

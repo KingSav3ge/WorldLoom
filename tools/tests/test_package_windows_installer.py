@@ -63,6 +63,8 @@ class PackageWindowsInstallerTests(unittest.TestCase):
         self.assertIn('-NoBrowser', script)
         self.assertIn('/PID $Process.Id /T /F', script)
         self.assertNotIn('Stop-Process', script)
+        # The game window must never sign in to the player's Microsoft account or sync.
+        self.assertIn('--disable-sync --disable-features=msImplicitSignin', script)
         nsi = (installer.INSTALLER / 'WorldWard.nsi').read_text(encoding='utf-8')
         self.assertIn('"$INSTDIR\\WorldWard.exe"', nsi)
         self.assertIn('WorldWard (in browser).lnk', nsi)
