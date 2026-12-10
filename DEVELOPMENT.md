@@ -57,7 +57,8 @@ adds the pinned official CPython for Windows in `runtime/python`, so players nee
 no separate Python install. The Windows installer (`WorldWard-<edition>-Setup.exe`,
 built with NSIS 3) wraps that same package in a setup wizard: it installs for the
 current user without an administrator prompt, adds Start menu and desktop
-shortcuts and an uninstaller, and keeps saves on upgrade and on uninstall unless
+shortcuts and an uninstaller, opens the game in its own window through
+`WorldWard.exe` (the usual host, shown in Edge or Chrome app mode), and keeps saves on upgrade and on uninstall unless
 the player asks to delete them. `tools/build_claude_artifact.py` builds the in-browser
 edition (Pyodide) from `tools/claude_artifact/`. Write packages outside the
 checkout; none contains saves or settings.

@@ -36,7 +36,7 @@ class PackageWindowsInstallerTests(unittest.TestCase):
     def test_refuses_unsafe_incomplete_or_reserved_packages(self):
         full = ['WorldWard/' + n for n in NEEDED]
         for names in (full + ['elsewhere/file.txt'], full + ['WorldWard/../escape.txt'],
-                      full + ['WorldWard/Uninstall.exe'], full + ['WorldWard/a$b.txt'],
+                      full + ['WorldWard/Uninstall.exe'], full + ['WorldWard/WorldWard.exe'], full + ['WorldWard/a$b.txt'],
                       full + ['WorldWard/' + 'd/' * 100 + 'f.txt'], full[1:]):
             with tempfile.TemporaryDirectory() as folder:
                 with self.assertRaises(SystemExit):
@@ -56,6 +56,16 @@ class PackageWindowsInstallerTests(unittest.TestCase):
         self.assertIn('RequestExecutionLevel user', script)
         self.assertIn('/SD IDNO IDNO KeepData', script)
         self.assertTrue((installer.INSTALLER / 'worldward.ico').read_bytes().startswith(b'\x00\x00\x01\x00'))
+
+    def test_own_window_launcher_starts_the_usual_host_and_stops_only_what_it_started(self):
+        script = (installer.INSTALLER / 'WorldWard-Window.ps1').read_text(encoding='ascii')
+        self.assertIn("WorldWard\\Start-WorldWard.ps1", script)
+        self.assertIn('-NoBrowser', script)
+        self.assertIn('/PID $Process.Id /T /F', script)
+        self.assertNotIn('Stop-Process', script)
+        nsi = (installer.INSTALLER / 'WorldWard.nsi').read_text(encoding='utf-8')
+        self.assertIn('"$INSTDIR\\WorldWard.exe"', nsi)
+        self.assertIn('WorldWard (in browser).lnk', nsi)
 
 
 if __name__ == '__main__':

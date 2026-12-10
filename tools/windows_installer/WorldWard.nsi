@@ -37,7 +37,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "This sets up ${APP_NAME} ${VERSION} Pre-Alpha, with the Fulcrum Engine, for your Windows account. Nothing else needs to be installed, and no administrator password is asked for.$\r$\n$\r$\nWorldWard runs privately on this computer and opens in your web browser.$\r$\n$\r$\nIf WorldWard is open now, close its window before you continue. Saved games from an earlier install are kept."
+!define MUI_WELCOMEPAGE_TEXT "This sets up ${APP_NAME} ${VERSION} Pre-Alpha, with the Fulcrum Engine, for your Windows account. Nothing else needs to be installed, and no administrator password is asked for.$\r$\n$\r$\nWorldWard runs privately on this computer and opens in its own window.$\r$\n$\r$\nIf WorldWard is open now, close its window before you continue. Saved games from an earlier install are kept."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Start WorldWard now"
 !define MUI_FINISHPAGE_RUN_FUNCTION StartWorldWard
@@ -53,7 +53,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !insertmacro MUI_LANGUAGE "English"
 
 Function StartWorldWard
-  ExecShell "open" "$INSTDIR\Start-WorldWard.cmd" "" SW_SHOWNORMAL
+  Exec '"$INSTDIR\WorldWard.exe"'
 FunctionEnd
 
 Section "WorldWard" SecMain
@@ -66,7 +66,9 @@ Section "WorldWard" SecMain
   File /r "${STAGE_FILES}"
   File "/oname=WorldWard.ico" "${ICON}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\WorldWard.lnk" "$INSTDIR\Start-WorldWard.cmd" "" "$INSTDIR\WorldWard.ico" 0
+  ; WorldWard.exe opens the game in its own window. The browser way stays available.
+  CreateShortcut "$SMPROGRAMS\WorldWard.lnk" "$INSTDIR\WorldWard.exe" "" "$INSTDIR\WorldWard.ico" 0
+  CreateShortcut "$SMPROGRAMS\WorldWard (in browser).lnk" "$INSTDIR\Start-WorldWard.cmd" "" "$INSTDIR\WorldWard.ico" 0
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME} ${VERSION} Pre-Alpha"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${PUBLISHER}"
@@ -82,7 +84,7 @@ Section "WorldWard" SecMain
 SectionEnd
 
 Section "Desktop shortcut" SecDesktop
-  CreateShortcut "$DESKTOP\WorldWard.lnk" "$INSTDIR\Start-WorldWard.cmd" "" "$INSTDIR\WorldWard.ico" 0
+  CreateShortcut "$DESKTOP\WorldWard.lnk" "$INSTDIR\WorldWard.exe" "" "$INSTDIR\WorldWard.ico" 0
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
@@ -100,6 +102,8 @@ Section "Uninstall"
     RMDir /r "$INSTDIR\WorldWard\cache"
     RMDir /r "$INSTDIR\FulcrumEngine\live"
     RMDir /r "$INSTDIR\FulcrumEngine\backups"
+    RMDir /r "$LOCALAPPDATA\WorldWard\window"
+    RMDir "$LOCALAPPDATA\WorldWard"
   KeepData:
   !insertmacro WORLDWARD_REMOVE_INSTALLED_FOLDERS
   ; When a newer version is installing over this one (run in place with _?=), the
@@ -108,6 +112,7 @@ Section "Uninstall"
   ${GetOptions} "$0" "_?=" $1
   IfErrors 0 Done
     Delete "$SMPROGRAMS\WorldWard.lnk"
+    Delete "$SMPROGRAMS\WorldWard (in browser).lnk"
     Delete "$DESKTOP\WorldWard.lnk"
     DeleteRegKey HKCU "${UNINSTALL_KEY}"
     Delete "$INSTDIR\Uninstall.exe"

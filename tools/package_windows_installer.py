@@ -2,7 +2,8 @@
 
 The installer holds exactly the Windows package (package_windows.py: the verified
 development inventory plus the pinned official Python), wrapped by NSIS with a
-Start menu shortcut, an optional desktop shortcut and an uninstaller. It installs
+Start menu shortcut, an optional desktop shortcut and an uninstaller, and adds
+WorldWard.exe, which opens the game in its own window instead of a browser tab. It installs
 for the current user without an administrator prompt. Uninstalling removes only
 the files listed at build time, so saves are kept unless the player asks.
 
@@ -27,7 +28,7 @@ from verify_development import ROOT
 PREFIX = 'WorldWard/'
 INSTALLER = ROOT / 'tools' / 'windows_installer'
 # Files the installer adds itself; a package entry may not use these names.
-RESERVED = {'uninstall.exe', 'worldward.ico'}
+RESERVED = {'uninstall.exe', 'worldward.ico', 'worldward.exe', 'worldward-window.ps1'}
 # Windows allows 259 characters in a path. The default folder
 # (C:\Users\<name>\AppData\Local\Programs\WorldWard\) leaves this much for ours.
 MAX_RELATIVE_PATH = 180
@@ -94,6 +95,26 @@ def removal_list(files: list[str]) -> str:
     return '\n'.join(lines)
 
 
+def run_makensis(makensis: str, script: Path, defines: dict[str, object], output: Path) -> None:
+    option = '/' if os.name == 'nt' else '-'
+    command = [makensis, option + 'V2', option + 'INPUTCHARSET', 'UTF8']
+    command += [f'{option}D{key}={value}' for key, value in {**defines, 'OUTPUT': output}.items()]
+    result = subprocess.run(command + [str(script)], capture_output=True, text=True)
+    if result.returncode != 0 or not output.is_file():
+        raise SystemExit('NSIS could not build ' + output.name + ':\n' + result.stdout[-3000:] + result.stderr[-3000:])
+
+
+def add_window_launcher(makensis: str, stage: Path, common: dict[str, object]) -> list[str]:
+    """Add WorldWard.exe and its script, which open the game in its own window."""
+    script = INSTALLER / 'WorldWard-Window.ps1'
+    text = script.read_bytes()
+    if not text.isascii():
+        raise SystemExit('WorldWard-Window.ps1 must stay plain ASCII for Windows PowerShell')
+    (stage / script.name).write_bytes(text)
+    run_makensis(makensis, INSTALLER / 'Launcher.nsi', common, stage / 'WorldWard.exe')
+    return [script.name, 'WorldWard.exe']
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
@@ -118,19 +139,15 @@ def main() -> None:
         package_sha256 = hashlib.sha256(package.read_bytes()).hexdigest()
         stage = work / 'stage'
         files = stage_package(package, stage)
+        common = {'VERSION': version, 'VERSION4': version4(version), 'ICON': INSTALLER / 'worldward.ico'}
+        files += add_window_launcher(makensis, stage, common)
         file_list = work / 'installed_files.nsh'
         file_list.write_text(removal_list(files), encoding='utf-8')
         temporary = output.with_name(output.name + '.tmp')
-        option = '/' if os.name == 'nt' else '-'
         # NSIS on Windows finds no files unless the pattern uses the platform's own separator.
-        defines = {'VERSION': version, 'VERSION4': version4(version), 'STAGE_FILES': str(stage) + os.sep + '*',
-                   'FILELIST': file_list,
-                   'LICENSE_FILE': stage / 'LICENSE', 'ICON': INSTALLER / 'worldward.ico', 'OUTPUT': temporary}
-        command = [makensis, option + 'V2', option + 'INPUTCHARSET', 'UTF8']
-        command += [f'{option}D{key}={value}' for key, value in defines.items()]
-        result = subprocess.run(command + [str(INSTALLER / 'WorldWard.nsi')], capture_output=True, text=True)
-        if result.returncode != 0 or not temporary.is_file():
-            raise SystemExit('NSIS could not build the installer:\n' + result.stdout[-3000:] + result.stderr[-3000:])
+        run_makensis(makensis, INSTALLER / 'WorldWard.nsi', {
+            **common, 'STAGE_FILES': str(stage) + os.sep + '*', 'FILELIST': file_list,
+            'LICENSE_FILE': stage / 'LICENSE'}, temporary)
         temporary.replace(output)
     digest = hashlib.sha256()
     with output.open('rb') as handle:
