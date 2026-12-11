@@ -29,6 +29,9 @@ A story-driven historical simulation where every gameplay outcome comes from the
 | F-13 | Narration failure fallback "Narration unavailable; the result stands as recorded." Retry never re-runs the engine action | player | 2 |
 | F-14 | Narration evaluation set: 30 recorded engine results with a rubric in `backend/tests/narration_cases/`, run on demand, reports the pass rate | admin | 2 |
 | F-15 | Remove the unused AI decision helpers `npc_turn` and `jev_decide` | — | 2 |
+| F-17 | Fix the auto-read race: existing results must not be read aloud on page load when /results loads after /campaigns (first chat iter 16) | player | 4 |
+| F-18 | Emails fail gracefully on Resend 429: no user action (billing, gameplay, gifts) breaks; cron batches are throttled with retries | all | 4 |
+| F-19 | ShareDialog fits on small screens (no overflow) | player | 4 |
 | F-16 | Sustained play journey (automated): rise-needs-3 over 3 in-game days, with save, reload and continue; 1415 over 20 turns. Asserts no dead ends, stock conserved, story feed reloads identically. Report kept in `test_reports/` | admin | 3 |
 
 ## Phases
@@ -58,3 +61,6 @@ A story-driven historical simulation where every gameplay outcome comes from the
 ## Repo / branch rules
 - Work is saved to the `Emergent` branch layout (app at root: `/app/backend`, `/app/frontend`). Never commit secrets, `.env`, `codex_332/` or `branches/`.
 - No external deployment.
+- Soft deletes only in app code: never hard-delete or drop Mongo collections (user mandate from the first chat).
+- Existing features from the first chat (keep working): Voice Language STT select, Auto Read Aloud toggle, transactional emails via Emergent-managed Resend, email preferences with unsubscribe, a weekly gift-reminder cron (.emergent/crons.yml), the gift preview page, What's New and the release notes archive.
+- Phase 4 (from the first chat's leftovers): F-17..F-19.

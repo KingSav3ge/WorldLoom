@@ -31,7 +31,7 @@ WITHHELD_NOTICE = "Narration withheld: it did not match the recorded result. The
 NOTICES = {"limited": LIMIT_NOTICE, "unavailable": UNAVAILABLE_NOTICE, "withheld": WITHHELD_NOTICE}
 PLAN_ITEM = "sub-elevenlabs-narration"
 NARRATOR = ("openai", "gpt-5.6-terra")
-CHECKER = ("openai", "gpt-5.4-mini")  # the cheap grounding model
+CHECKER = ("anthropic", "claude-haiku-5-5")  # the cheap grounding model (phase 3: fewer false withholds than gpt-5.4-mini)
 TIMEOUT_SECONDS = 45
 SETTINGS_KEY = "narration_settings"
 DEFAULTS = {"free_daily_cap": 20, "plan_daily_cap": 200, "daily_spend_limit_usd": 5.0,
@@ -49,12 +49,14 @@ NARRATE_SYSTEM = (
     "one of your four hours before you must rest; due in 1370 minutes = due in about 23 hours). "
     "Write flowing prose, not a list. Plain prose, no markdown, no headings.")
 CHECK_SYSTEM = (
-    "You check a narration against its SOURCE (a game engine's committed result, the scene and the player's attempt). "
-    "List every outcome, item, person, place, event or consequence the NARRATION states that the SOURCE does not "
-    "support. Numbers, durations and quantities are checked separately by exact rules: ignore them entirely, including "
-    "spans converted between seconds, minutes and hours. Allowed: paraphrase, second person, and neutral description "
-    "of people, things and places already in the SOURCE. Not allowed: new people, names, objects, places, events, "
-    "results or consequences, a success the SOURCE does not state, or claims about what happens next. "
+    "You check a narration of a game engine's committed result against its SOURCE (the result, the scene and the "
+    "player's attempt). Your only job: find NEW facts the narration adds. Flag a person, name, object, place, event, "
+    "action, result, consequence or claim about the future that the SOURCE does not contain. "
+    "Never flag: numbers or time spans (a separate exact check verifies them, including unit conversions and roundings "
+    "such as \"an hour\" for 1 hour or \"half a day\" for 12 hours); restating the engine's status lines in plain words "
+    "(hunger, fatigue, work done since rest and the limit before rest, project progress, residents, shelter places or "
+    "shortage, debts and due times); paraphrase; second person; neutral description of what the SOURCE already contains. "
+    "When in doubt about a paraphrase, it is supported. "
     'Respond with STRICT JSON only: {"grounded": true|false, "invented": ["short phrase", ...]}.')
 
 
@@ -230,8 +232,11 @@ def _derived(nums: set) -> set:
     out = set(nums)
     for n in nums:
         for div in (60, 3600, 86400, 1440, 24):
-            if n >= div:  # exact, rounded and whole spans ("about 23 hours" for 1370 minutes), plus the remainder
-                out.update({n / div, float(round(n / div)), float(int(n // div)), round(n / div * 2) / 2, n % div})
+            x = n / div
+            if (x * 4).is_integer():  # quarter spans: "half a day" for 12 hours or 43200 seconds, "half an hour" for 30 minutes
+                out.add(x)
+            if n >= div:  # rounded and whole spans ("about 23 hours" for 1370 minutes), plus the remainder
+                out.update({float(round(x)), float(int(n // div)), round(x * 2) / 2, n % div})
         if n >= 3600:
             out.add((n % 3600) // 60)
         if n > 0 and n * 2 in nums:

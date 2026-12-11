@@ -232,6 +232,7 @@ async def refresh_engine(force: bool = False):
                 STAGED.rename(ROOT)
                 _keep_notes()
                 _write_status("updated", st.get("detail"))
+                start_journey("engine refresh")  # sustained-play check of the new engine, in the background
         await ensure_host()
 
 
@@ -364,6 +365,39 @@ async def status():
 
 
 _bg_refresh: set = set()
+_journey: dict = {"task": None}
+
+
+def start_journey(trigger: str, tamper: bool = False) -> bool:
+    """Run the sustained-play journey (sustained_play.py) in a background thread; one at a time."""
+    import sustained_play
+    if _journey["task"] and not _journey["task"].done():
+        return False
+    _journey["task"] = asyncio.create_task(asyncio.to_thread(sustained_play.run, os.environ["JOURNEY_API_URL"], tamper, trigger))
+    return True
+
+
+@router.post("/admin/sustained-play")
+async def admin_journey(tamper: bool = False, user: dict = Depends(auth.get_current_user)):
+    """Admin: run the sustained-play journey; tamper (test only) corrupts the pre-reload copy to prove failures are named."""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    started = start_journey("admin", tamper)
+    return {"started": started, "detail": None if started else "A journey is already running"}
+
+
+@router.get("/admin/sustained-play/latest")
+async def admin_journey_latest(user: dict = Depends(auth.get_current_user)):
+    import json
+    import sustained_play
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    running = bool(_journey["task"] and not _journey["task"].done())
+    try:
+        report = json.loads(sustained_play.LATEST.read_text())
+    except (OSError, ValueError):
+        report = None
+    return {"running": running, "report": report}
 
 
 @router.post("/admin/engine/refresh")

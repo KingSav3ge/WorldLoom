@@ -86,7 +86,7 @@ class TestNarration:
         assert [c["outcome"] for c in calls if c["purpose"] == "narrate"] == ["test_failure", "ok"]
         for c in calls:
             assert {"provider", "model", "input_tokens", "output_tokens", "cost_usd", "user_id", "created_at"} <= set(c)
-        assert any(c["purpose"] == "grounding" and c["provider"] == "openai" and c["input_tokens"] > 0 for c in calls)
+        assert any(c["purpose"] == "grounding" and c["provider"] == "anthropic" and c["input_tokens"] > 0 for c in calls)
 
     def test_grounding_failure_discards_and_logs(self, admin, game):
         h, cid, rows = game
@@ -137,3 +137,29 @@ def test_rule_check_numbers_and_names():
     assert rule_check("Oren offers you two grain portions for two hours; four of twelve hours are done, due in about 23 hours.", src) == []
     reasons = rule_check("Oren offers you five grain portions, and Marta agrees.", src)
     assert "number 5 is not in the engine text" in reasons and "name 'Marta' is not in the engine text" in reasons
+
+
+def test_rule_check_accepts_faithful_time_spans():
+    src = ["You owe 1 hour(s) of footpath upkeep. Oren's repair project is held (43200/86400 seconds worked). "
+           "You rest for 12 hours, then walk over 30 minutes. Due in 1370 minutes."]
+    ok = "You owe an hour of upkeep; half a day of his repair is done. You rest half a day, walk half an hour, due in about 23 hours."
+    assert rule_check(ok, src) == []
+    assert rule_check("You owe five hours of upkeep.", src) == ["number 5 is not in the engine text"]
+
+
+def test_checker_flags_invented_events_and_passes_status_paraphrase():
+    import asyncio
+    import json as _json
+    import narration as nar
+    cases = {c["id"]: c for c in _json.loads((Path(__file__).parent / "narration_cases" / "cases.json").read_text())["cases"]}
+    c = cases["rise-08"]
+    ctx = {"user_id": "TEST_checker"}
+
+    async def both():
+        bad = await nar.ground("You accept. Oren gives you two grain portions and a lantern, and rain begins to fall.",
+                               c["engine_text"], c["scene"], c["declaration"], ctx)
+        good = await nar.ground(c["engine_text"].replace("(", "").replace(")", ""), c["engine_text"], c["scene"], c["declaration"], ctx)
+        return bad, good
+    bad, good = asyncio.run(both())
+    assert bad["grounded"] is False and bad["checked_by"] == "rules+model" and bad["model_invented"]
+    assert good["grounded"] is True, good

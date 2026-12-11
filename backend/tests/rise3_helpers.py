@@ -2,10 +2,14 @@
 import json
 import os
 import uuid
+from pathlib import Path
 
 import requests
 
-BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
+from dotenv import dotenv_values
+
+# The preview URL from the environment, else from frontend/.env (so the helpers run without exporting it).
+BASE = (os.environ.get("REACT_APP_BACKEND_URL") or dotenv_values(Path(__file__).resolve().parents[2] / "frontend" / ".env")["REACT_APP_BACKEND_URL"]).rstrip("/")
 API = f"{BASE}/api"
 T = 120
 
