@@ -1,0 +1,18 @@
+{
+  "iteration": 4,
+  "phase": "5",
+  "passed": 3,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "This was a light pass. I ran the existing backend/tests/test_phase5.py (14 tests) with REACT_APP_BACKEND_URL=http://localhost:8001, because the suite crashes on import when that variable is unset. No new e1_tests files were written."},
+    {"type": "note", "severity": "low", "detail": "The browser check covers the email log UI and the labels (version and no IRGS). I didn't check the guided first day, skip/replay or the 1415 scope in the UI. Those are covered only by the backend API tests."},
+    {"type": "note", "severity": "low", "detail": "Browser checks must go through the preview URL. Running from localhost:3000 gets CORS errors against the preview backend."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-39..43 email log, resend, admin only", "name": "tests/test_phase5.py::TestEmailLog", "lane": "backend", "status": "passed", "evidence": "These passed: newest-first with columns, status/type filters, resend to the same and to a changed address (new linked row), invalid address blocked, only failed rows with content can be resent, non-admin gets 403."},
+    {"criterion": "JRN-45..52 guide, skip/replay, voices, TTS 503", "name": "tests/test_phase5.py (guide + voice tests)", "lane": "backend", "status": "passed", "evidence": "These passed: first Rise game walkthrough highlights only engine-listed actions, skip stays in effect until Replay, no highlight for unlisted actions, food step ticks only from engine text, 4 distinct voices in TTS requests, cast is admin-only, forced TTS failure returns a clean 503. Total: 14 passed in 11.6s."},
+    {"criterion": "JRN-39..42 + JRN-44 email log UI and labels", "name": "admin-email-log-and-labels", "lane": "browser", "status": "passed", "evidence": "Through the preview URL: no 'IRGS' on login or Library; menu shows 'WorldWard 3.5.9.8'; Email log opens from the user menu; the Failed filter shows only failed rows; Resend opens with the address filled in; 'not-an-email' shows 'Enter a valid email address'."}
+  ]
+}
