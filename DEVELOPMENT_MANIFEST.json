@@ -40,8 +40,8 @@
     },
     {
       "path": "DEVELOPMENT.md",
-      "bytes": 2682,
-      "sha256": "08e0073ab14a84b489cabdaa72d16159768e935360b82041a5830b7ff4fdf645"
+      "bytes": 3153,
+      "sha256": "a6d31bc8ca9dd60078db2903d3714e16b09d559cc97cb4a8cc424223c132b6ee"
     },
     {
       "path": "FulcrumEngine/CMRR_3_3_Release.md",
@@ -5580,8 +5580,8 @@
     },
     {
       "path": "tools/package_windows_installer.py",
-      "bytes": 8101,
-      "sha256": "3c05cadbc9abf3c217a4a33d95ce9864b29e1691a80dd56f2c313af3c33047fa"
+      "bytes": 15167,
+      "sha256": "bba6cb81e29f23031ac8824e23053065ac0cdb9a64a1a91f1efa4906fda43b7e"
     },
     {
       "path": "tools/qa_irgs.py",
@@ -5734,6 +5734,11 @@
       "sha256": "e0f1450f6e154fd40f03ab6ddab61e6a99b8577609fbca95268dc9efe93b02d0"
     },
     {
+      "path": "tools/tests/test_sealed_files.py",
+      "bytes": 4702,
+      "sha256": "5b11fa2ddff93f1fb7b38402ba693b544d17b947cdf45fd4478f2149ab8d6b11"
+    },
+    {
       "path": "tools/tests/test_version_policy.py",
       "bytes": 3461,
       "sha256": "06c17dc86bb514da584520f99d5be5cc061bbbae18dc1802274801fc408bf84e"
@@ -5772,6 +5777,16 @@
       "path": "tools/windows_installer/WorldWard.nsi",
       "bytes": 5745,
       "sha256": "57e5d49692d6e1e2a3eeea3a0c333d2dbf50927606b8ec45818bc178e0295421"
+    },
+    {
+      "path": "tools/windows_installer/seal/_worldward_pack.py",
+      "bytes": 5490,
+      "sha256": "b1ab6aaf7396300714cd6b368a66fb7a0637c6f3d693b3fc26bd6a38d7308502"
+    },
+    {
+      "path": "tools/windows_installer/seal/sitecustomize.py",
+      "bytes": 137,
+      "sha256": "36679466097e90fd5e8919fdc8ececedb74f332470884375e36b9f121b9777b1"
     },
     {
       "path": "tools/windows_installer/worldward.ico",

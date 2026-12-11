@@ -59,6 +59,12 @@ built with NSIS 3) wraps that same package in a setup wizard: it installs for th
 current user without an administrator prompt, adds Start menu and desktop
 shortcuts and an uninstaller, opens the game in its own window through
 `WorldWard.exe` (the usual host, shown in Edge or Chrome app mode), and keeps saves on upgrade and on uninstall unless
-the player asks to delete them. `tools/build_claude_artifact.py` builds the in-browser
+the player asks to delete them. The installer seals the game's files by default
+(`tools/windows_installer/seal`): code and data are stored scrambled and are
+unscrambled only as the game reads them, so every integrity check still sees the
+released bytes. Pages the browser loads, licences, launchers and the split
+historical archive stay as they are. This hides the files from casual browsing; it
+is not protection, because the reader ships with the game. `--plain` builds the
+installer without sealing. `tools/build_claude_artifact.py` builds the in-browser
 edition (Pyodide) from `tools/claude_artifact/`. Write packages outside the
 checkout; none contains saves or settings.

@@ -7,6 +7,11 @@ WorldWard.exe, which opens the game in its own window instead of a browser tab. 
 for the current user without an administrator prompt. Uninstalling removes only
 the files listed at build time, so saves are kept unless the player asks.
 
+By default the game's code and data are sealed: stored scrambled, and unscrambled
+only as the game reads them (tools/windows_installer/seal). Every file the game reads
+is byte for byte the released one, so its own integrity checks pass unchanged. It is a
+cover against casual browsing, not protection. --plain leaves the files readable.
+
 Needs NSIS 3 (makensis): `apt install nsis` on Linux, or https://nsis.sourceforge.io
 on Windows. Never includes user data, saves or settings.
 """
@@ -24,6 +29,9 @@ import tempfile
 import zipfile
 
 from verify_development import ROOT
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'windows_installer' / 'seal'))
+import _worldward_pack as pack  # noqa: E402
 
 PREFIX = 'WorldWard/'
 INSTALLER = ROOT / 'tools' / 'windows_installer'
@@ -81,6 +89,127 @@ def stage_package(package: Path, stage: Path) -> list[str]:
     return files
 
 
+# Left readable: the packaged Python, the launchers, the pages the browser loads, the
+# licences and notices people must be able to read, the edition, and the split
+# historical archive (binary pieces whose size and identity the game checks on disk).
+PLAIN_FOLDERS = ('runtime/', 'WorldWard/static/', 'catalog/historical_details/parts/')
+PLAIN_FILES = {'LICENSE', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'VERSION.json'}
+PLAIN_SUFFIXES = ('.cmd', '.ps1', '.exe', '.ico')
+SITE_PACKAGES = 'runtime/python/Lib/site-packages'
+
+
+def stays_plain(relative: str) -> bool:
+    return (relative.startswith(PLAIN_FOLDERS) or relative in PLAIN_FILES
+            or relative.lower().endswith(PLAIN_SUFFIXES) or 'licenses' in PurePosixPath(relative).parts)
+
+
+def seal_stage(stage: Path, files: list[str], seed: str) -> tuple[list[str], dict[str, str]]:
+    """Seal the staged game files in place. Returns the files added and each sealed
+    file's original SHA-256, for the check that follows."""
+    key = pack.make_key(seed)
+    originals: dict[str, str] = {}
+    data_files: list[str] = []
+    for relative in sorted(files):
+        if stays_plain(relative):
+            continue
+        path = stage.joinpath(*PurePosixPath(relative).parts)
+        content = path.read_bytes()
+        if not content:
+            continue
+        originals[relative] = hashlib.sha256(content).hexdigest()
+        if relative.endswith('.py'):
+            path.write_bytes(pack.seal_python(content))
+        else:
+            path.write_bytes(pack.combine(content, 0, key))
+            data_files.append(relative)
+    site = stage.joinpath(*PurePosixPath(SITE_PACKAGES).parts)
+    if not site.is_dir():
+        raise SystemExit('The packaged Python has no site-packages folder')
+    added = []
+    for name in ('_worldward_pack.py', 'sitecustomize.py'):
+        if (site / name).exists():
+            raise SystemExit('The packaged Python already has ' + name)
+        (site / name).write_bytes((INSTALLER / 'seal' / name).read_bytes())
+        added.append(SITE_PACKAGES + '/' + name)
+    (site / '_worldward_sealed.txt').write_text('\n'.join([seed] + data_files) + '\n', encoding='utf-8')
+    added.append(SITE_PACKAGES + '/_worldward_sealed.txt')
+    return added, originals
+
+
+CHECK_SEALED = r'''
+import hashlib, json, pathlib, sys
+import _worldward_pack as pack
+root = pathlib.Path(sys.argv[1])
+originals = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8'))
+assert open is pack.sealed_open, 'the sealed-file reader did not start'
+for name, expected in originals.items():
+    path = root.joinpath(*name.split('/'))
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise SystemExit('Sealed file does not read back as released: ' + name)
+    with open(path, 'rb') as stream:   # in pieces, from the middle, as some readers do
+        stream.seek(max(0, path.stat().st_size // 2 - 7)); middle = stream.tell(); piece = stream.read(5000)
+    if not name.endswith('.py') and hashlib.sha256(path.read_bytes()[middle:middle + 5000]).digest() != hashlib.sha256(piece).digest():
+        raise SystemExit('Sealed file does not read back in pieces: ' + name)
+    raw = pack._real_open(path, 'rb').read()
+    if len(raw) > 64 and hashlib.sha256(raw).hexdigest() == expected:
+        raise SystemExit('File was not sealed: ' + name)
+print(json.dumps({'sealed_files_read_back': len(originals)}))
+'''
+
+
+def check_sealed_stage(stage: Path, originals: dict[str, str], work: Path, expected: set[str]) -> None:
+    """Read every sealed file back through the reader, then run the game's own checks
+    and start its host from the sealed files. Uses the packaged Python on Windows."""
+    site = stage.joinpath(*PurePosixPath(SITE_PACKAGES).parts)
+    packaged = stage / 'runtime' / 'python' / 'python.exe'
+    python = str(packaged) if os.name == 'nt' else sys.executable
+    environment = {**os.environ, 'PYTHONPATH': str(site), 'PYTHONDONTWRITEBYTECODE': '1'}
+    record = work / 'originals.json'
+    record.write_text(json.dumps(originals), encoding='utf-8')
+    checks = [
+        [python, '-B', '-c', CHECK_SEALED, str(stage), str(record)],
+        [python, '-B', str(stage / 'FulcrumEngine' / 'runtime' / 'irgs.py'), 'verify'],
+        [python, '-B', str(stage / 'WorldWard' / 'app_integrity.py')],
+        [python, '-B', str(stage / 'catalog' / 'verify_catalog.py')],
+        [python, '-B', '-c', HOST_CHECK, str(stage / 'WorldWard')],
+    ]
+    for command in checks:
+        result = subprocess.run(command, capture_output=True, text=True, env=environment, cwd=str(stage / 'WorldWard'))
+        if result.returncode != 0:
+            raise SystemExit('The sealed package failed its check (' + ' '.join(command[2:4])[:80] + '):\n'
+                             + result.stdout[-2000:] + result.stderr[-3000:])
+    # The checks must leave nothing behind: no caches, logs or saves reach the installer.
+    for leftover in sorted(stage.rglob('*'), key=lambda path: -len(path.parts)):
+        relative = leftover.relative_to(stage).as_posix()
+        if leftover.is_file() and relative not in expected:
+            leftover.unlink()
+        elif leftover.is_dir() and not any(leftover.iterdir()):
+            leftover.rmdir()
+
+
+HOST_CHECK = r'''
+import json, pathlib, sys, tempfile, threading, urllib.request
+sys.path.insert(0, sys.argv[1])
+import server   # also puts the Engine on the import path
+from release_integrity import verify_release
+from app_integrity import verify_app
+from catalog_paths import verify_catalog
+verify_release(); verify_app(); verify_catalog()
+with tempfile.TemporaryDirectory() as saves:
+    host = server.make_server(port=0, folder=pathlib.Path(saves))
+    threading.Thread(target=host.serve_forever, daemon=True).start()
+    try:
+        base = 'http://127.0.0.1:%d' % host.server_port
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        assert json.load(opener.open(base + '/api/catalog', timeout=30))['core']['id'] == 'IRGS-CORE-3.3'
+        assert opener.open(base + '/', timeout=30).status == 200
+        assert 'campaigns' in json.load(opener.open(base + '/api/campaigns', timeout=30))
+    finally:
+        host.shutdown(); host.server_close()
+print(json.dumps({'sealed_host': 'answered'}))
+'''
+
+
 def removal_list(files: list[str]) -> str:
     """NSIS macros that remove exactly the installed files, then folders left empty."""
     folders = {PurePosixPath(*PurePosixPath(f).parts[:n]).as_posix()
@@ -121,6 +250,7 @@ def main() -> None:
     parser.add_argument('--package', type=Path, help='an existing package_windows.py ZIP; built when omitted')
     parser.add_argument('--python-nupkg', type=Path, help='local copy of the pinned NuGet package')
     parser.add_argument('--makensis', type=Path)
+    parser.add_argument('--plain', action='store_true', help='leave the game files readable (no sealing)')
     args = parser.parse_args()
     version = json.loads((ROOT / 'VERSION.json').read_text(encoding='utf-8'))['version']
     output = (args.output or ROOT.parent / f'WorldWard-{version}-Setup.exe').resolve()
@@ -139,6 +269,10 @@ def main() -> None:
         package_sha256 = hashlib.sha256(package.read_bytes()).hexdigest()
         stage = work / 'stage'
         files = stage_package(package, stage)
+        if not args.plain:
+            added, originals = seal_stage(stage, files, 'edition ' + version)
+            files += added
+            check_sealed_stage(stage, originals, work, set(files))
         common = {'VERSION': version, 'VERSION4': version4(version), 'ICON': INSTALLER / 'worldward.ico'}
         files += add_window_launcher(makensis, stage, common)
         file_list = work / 'installed_files.nsh'
@@ -156,7 +290,7 @@ def main() -> None:
     checksum = digest.hexdigest()
     output.with_name(output.name + '.sha256').write_text(checksum + '  ' + output.name + '\n', encoding='utf-8')
     print(json.dumps({'status': 'packaged', 'installer': str(output), 'sha256': checksum, 'bytes': output.stat().st_size,
-                      'installed_files': len(files), 'windows_package_sha256': package_sha256, 'edition': version}))
+                      'installed_files': len(files), 'sealed': not args.plain, 'windows_package_sha256': package_sha256, 'edition': version}))
 
 
 if __name__ == '__main__':
