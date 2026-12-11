@@ -4,6 +4,17 @@ import { PortraitPanel } from "@/components/PortraitPanel";
 import { ShareDialog } from "@/components/ShareDialog";
 import { elapsedLabel } from "@/lib/ww";
 
+// Oren's offer, due time and any lapse exactly as the engine's latest inspection records them; nothing is computed here.
+const OrenNotes = ({ receipts }) => {
+  const last = Math.max(...receipts.map((x) => x.recorded_at ?? -1));
+  const lines = receipts.filter((x) => (x.recorded_at ?? -1) === last && /Oren/.test(x.text || ""));
+  if (!lines.length) return null;
+  return (
+    <div data-testid="side-oren"><p className="tactical-label mb-2">Oren · engine inspection</p>
+      {lines.map((x, i) => <p key={i} className="text-sm text-ash leading-relaxed mb-2" data-testid={`side-oren-text-${i}`}>{x.text}</p>)}</div>
+  );
+};
+
 const Row = ({ k, v, testid }) => (v ? <div className="flex justify-between gap-3 text-sm border-b border-line/60 py-1.5"><span className="text-dust">{k}</span><span className="text-parchment text-right" data-testid={testid}>{v}</span></div> : null);
 
 export const SidePanel = ({ cid, meta, view, onPortrait }) => {
@@ -33,6 +44,7 @@ export const SidePanel = ({ cid, meta, view, onPortrait }) => {
           <p className="text-xs text-dust mt-2">People here: {(s.people || []).join(", ")}</p>
         </div>
       )}
+      {s?.receipts?.length > 0 && <OrenNotes receipts={s.receipts} />}
       <div className="flex flex-col gap-3">
         <Link to={`/chronicle/${cid}`} className="inline-flex items-center gap-2 text-sm text-ash hover:text-gold" data-testid="play-chronicle-link"><ScrollText size={14} /> Open the Chronicle</Link>
         <ShareDialog pid={cid} title={meta?.name} />

@@ -19,6 +19,7 @@ import ai_services as ai
 import worldward
 import payments
 import commerce
+import narration
 import emails
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
@@ -355,6 +356,7 @@ app.include_router(worldward.router)
 app.include_router(worldward.public)
 app.include_router(payments.router)
 app.include_router(commerce.router)
+app.include_router(narration.router)
 app.include_router(emails.router)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:

@@ -618,7 +618,8 @@ async def chronicle(cid: str, request: Request, user: dict = Depends(auth.get_cu
 async def list_results(cid: str, user: dict = Depends(auth.get_current_user)):
     await _owned(cid, user)
     docs = await db.ww_results.find({"campaign_id": cid}, {"_id": 0}).sort("created_at", 1).to_list(2000)
-    return [{**{k: d.get(k) for k in ("request_id", "family", "declaration", "text", "status", "elapsed", "narration", "created_at")},
+    return [{**{k: d.get(k) for k in ("request_id", "family", "declaration", "text", "status", "elapsed", "narration",
+                                      "narration_status", "narration_notice", "created_at")},
              "image_url": _file_url(d.get("image_path")), "video_url": _file_url(d.get("video_path"))} for d in docs]
 
 
@@ -694,16 +695,18 @@ def _scene_text(view: dict) -> str:
 
 @router.post("/campaigns/{cid}/results/{rid}/narrate")
 async def narrate(cid: str, rid: str, user: dict = Depends(auth.get_current_user)):
+    """Narrate (or retry narrating) a stored engine result. Always 200: a cap, spend limit, provider failure or
+    grounding failure returns the status and notice, and the engine text stays the record. No engine action runs."""
+    import narration
     await _owned(cid, user)
     d = await _result_doc(cid, rid)
-    if d.get("narration"):
-        return {"request_id": rid, "narration": d["narration"]}
-    view = await host(f"playthrough/{cid}")
-    text = await ai.narrate_result(_scene_text(view), d.get("declaration") or "", d["text"])
-    if not text:
-        raise HTTPException(status_code=502, detail="AI narration is unavailable right now. The engine result stands as recorded.")
-    await db.ww_results.update_one({"campaign_id": cid, "request_id": rid}, {"$set": {"narration": text}})
-    return {"request_id": rid, "narration": text}
+    if not d.get("narration_scene") and not d.get("narration"):
+        try:
+            d["narration_scene"] = _scene_text(await host(f"playthrough/{cid}"))
+        except HTTPException:
+            d["narration_scene"] = ""  # engine unreachable: narrate from the stored result alone
+        await db.ww_results.update_one({"campaign_id": cid, "request_id": rid}, {"$set": {"narration_scene": d["narration_scene"]}})
+    return await narration.narrate(user, d, d.get("narration_scene") or "")
 
 
 @router.post("/campaigns/{cid}/suggest")

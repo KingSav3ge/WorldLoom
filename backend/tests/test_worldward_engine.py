@@ -288,7 +288,9 @@ class TestAI:
         res = requests.get(f"{API}/ww/campaigns/{hyw}/results", headers=player, timeout=T).json()
         n = requests.post(f"{API}/ww/campaigns/{hyw}/results/{res[0]['request_id']}/narrate", headers=player, timeout=T)
         assert n.status_code == 200, n.text
-        assert n.json()["narration"]
+        # Narration is presentation: narrated, or a notice (limit, provider failure, grounding) with the engine text kept.
+        assert n.json()["status"] in ("narrated", "limited", "unavailable", "withheld")
+        assert bool(n.json()["narration"]) == (n.json()["status"] == "narrated")
         assert view(player, hyw)["revision"] == rev
 
 

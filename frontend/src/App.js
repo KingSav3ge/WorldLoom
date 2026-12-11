@@ -19,6 +19,7 @@ import Store from "@/pages/Store";
 import Storybook from "@/pages/Storybook";
 import Marketplace from "@/pages/Marketplace";
 import About from "@/pages/About";
+import AdminNarration from "@/pages/AdminNarration";
 import LegalPlaceholder from "@/pages/LegalPlaceholder";
 
 function AppRouter() {
@@ -41,6 +42,7 @@ function AppRouter() {
         <Route path="/store" element={<Store />} />
         <Route path="/payment/success" element={<PaymentSuccess />} />
         <Route path="/billing" element={<Billing />} />
+        <Route path="/admin/narration" element={<AdminNarration />} />
         <Route path="/creator" element={<Creator />} />
         <Route path="/marketplace" element={<Marketplace />} />
       </Route>

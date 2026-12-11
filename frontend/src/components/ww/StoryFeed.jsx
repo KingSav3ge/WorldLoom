@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Clapperboard, Feather, ImageIcon, Volume2 } from "lucide-react";
+import { Clapperboard, ImageIcon, Volume2 } from "lucide-react";
+import { AutoNarrateToggle, NarrationBlock, useAutoNarrate } from "@/components/ww/Narration";
 import { Switch } from "@/components/ui/switch";
 import { api, errMsg, fileUrl } from "@/lib/api";
 import { elapsedLabel, STATUS_LABEL } from "@/lib/ww";
@@ -87,14 +88,8 @@ const ResultEntry = ({ cid, r, onChange }) => {
       </div>
       {r.video_url && <video src={fileUrl(r.video_url)} controls playsInline loop className="w-full max-w-xl aspect-video gold-frame bg-void" data-testid={`feed-video-${r.request_id}`} />}
       {r.image_url && !r.video_url && <img src={fileUrl(r.image_url)} alt="" className="w-full max-w-xl aspect-[3/2] object-cover gold-frame" data-testid={`feed-image-${r.request_id}`} />}
-      {r.narration && (
-        <div className="bg-surface/40 border border-line p-4" data-testid={`feed-narration-${r.request_id}`}>
-          <p className="tactical-label !text-arcane mb-1">AI narration · not engine fact</p>
-          <p className="font-prose text-lg text-ash whitespace-pre-line">{r.narration}</p>
-        </div>
-      )}
+      <NarrationBlock cid={cid} r={r} onChange={onChange} />
       <div className="flex flex-wrap gap-4">
-        {!r.narration && <Tool onClick={() => run("narrate")} icon={Feather} label="Narrate (AI)" busy={busy === "narrate"} testid={`feed-narrate-${r.request_id}`} />}
         <Tool onClick={() => play(r.narration || r.text)} icon={Volume2} label="Read aloud" testid={`feed-read-${r.request_id}`} />
         {r.image_url && !r.video_url && <Animate cid={cid} r={r} onChange={onChange} />}
         {!r.image_url && <Tool onClick={() => run("paint")} icon={ImageIcon} label="Paint this moment" busy={busy === "paint"} testid={`feed-paint-${r.request_id}`} />}
@@ -107,10 +102,12 @@ export const StoryFeed = ({ cid, view, results, onChange }) => {
   const blocks = view.opening?.blocks || [];
   const receipts = view.settlement?.receipts || [];
   const [autoRead, setAutoRead] = useVoicePref("autoRead", false);
+  const [autoNarrate, setAutoNarrate] = useVoicePref("autoNarrate", true);
   useAutoRead(results, autoRead);
+  useAutoNarrate(cid, results, autoNarrate, onChange);
   return (
     <div className="space-y-8" data-testid="story-feed" aria-label="Your story, oldest to newest">
-      <AutoReadToggle on={autoRead} setOn={setAutoRead} />
+      <div className="flex flex-wrap gap-6"><AutoReadToggle on={autoRead} setOn={setAutoRead} /><AutoNarrateToggle on={autoNarrate} setOn={setAutoNarrate} /></div>
       {(blocks.length > 0 || receipts.length > 0) && (
         <section className="space-y-2" data-testid="feed-opening">
           <p className="tactical-label">Opening · received records</p>

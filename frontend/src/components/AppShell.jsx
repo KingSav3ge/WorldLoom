@@ -76,6 +76,7 @@ export const AppShell = () => {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/billing")} data-testid="nav-account-billing">Billing & invoices</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/creator")} data-testid="nav-account-creator">Creator payouts</DropdownMenuItem>
+                {user?.role === "admin" && <DropdownMenuItem onClick={() => navigate("/admin/narration")} data-testid="nav-admin-narration">Narration settings (admin)</DropdownMenuItem>}
                 <DropdownMenuItem onClick={async () => { await signOut(); navigate("/login"); }} data-testid="nav-logout-button">
                   <LogOut size={14} className="mr-2" /> Sign out
                 </DropdownMenuItem>
