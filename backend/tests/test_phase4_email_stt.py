@@ -70,7 +70,7 @@ class TestEmail429:
         finally:
             mdb.gifts.delete_many({"gift_code": code})
 
-    def test_refund_webhook_succeeds_while_receipt_is_rate_limited(self, secret):
+    def test_refund_webhook_succeeds_while_receipt_is_rate_limited(self, secret):  # noqa: F811
         _, buyer, buyer_email = player()
         tag = uuid.uuid4().hex[:8]
         sid, pi = f"cs_TEST_p4_{tag}", f"pi_TEST_p4_{tag}"
