@@ -36,6 +36,7 @@ A story-driven historical simulation where every gameplay outcome comes from the
 | F-21 | What's New shows markdown headings properly; old "3.5.0" and "IRGS" labels replaced with WorldWard and the current version | all | 5 |
 | F-22 | Guided first day in Rise: checklist panel (camp, shelter, food), tip cards beside Play with Skip, and highlights on the matching engine-listed action. Only the first Rise game; "Replay guide" in settings | player | 5 |
 | F-23 | Distinct OpenAI TTS voices: Elin, Oren, a fixed narrator voice, and one default voice for everyone else, chosen by the engine-marked speaker | player | 5 |
+| F-24 | Household tab next to the story feed on Play, showing only engine-published data. Rise: household, people, camp/shelter, stores (available/reserved/seed), work, provision, needs lines verbatim. 1415: character + inspectable inventory. "Coming with the next engine update" for health, skills, ledger, animals. Plus a written engine request listing the needed fields | player | 6 |
 | F-16 | Sustained play journey (automated): rise-needs-3 over 3 in-game days, with save, reload and continue; 1415 over 20 turns. Asserts no dead ends, stock conserved, story feed reloads identically. Report kept in `test_reports/` | admin | 3 |
 
 ## Phases
