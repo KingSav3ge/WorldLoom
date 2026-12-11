@@ -32,6 +32,10 @@ Change the name where a person reads it. Leave it where a program reads it.
   window title, start-up screen, error messages, the name in Windows' list of
   installed apps, and the download name `WorldLoom-<edition>-Setup.exe`), and the
   claude.ai artifact edition's title and messages.
+- The icon: the user's WorldLoom icon (gold star over an arched loom) replaces the
+  placeholder in the Windows installer, shortcuts and game window. The source
+  drawing is `tools/windows_installer/worldloom-icon.svg`, for anyone who needs
+  it for a browser tab icon or a store listing.
 - The joined smoke check now accepts a page that says WorldLoom, so the app's
   title can change without failing the release check.
 
@@ -99,4 +103,3 @@ records and stay as written. After editing, refresh the catalogue's pins.
 - **Renaming folders and files** such as `WorldWard/`, `Start-WorldWard.cmd` and
   `WorldWard.exe`, and the Windows install folder. Saves live inside these
   folders, so a rename needs a tested move of existing saves.
-- **The icon** is still the placeholder sailing boat.

@@ -5075,8 +5075,8 @@
     },
     {
       "path": "docs/WORLDLOOM_RENAME_HANDOFF.md",
-      "bytes": 7293,
-      "sha256": "8f1539d87f1adae0cd84cf4ae61926ba3857202377ec3be6f80d0e1cb766cbd3"
+      "bytes": 7528,
+      "sha256": "928a72b958b0a8c7d16d072540c771998358629f78a5ef618a8aa9dbe6a8b750"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -5779,9 +5779,14 @@
       "sha256": "5183f7d091c436a732b1c8dcceaab6a85ebe4c4285e5d286770569970a8b4897"
     },
     {
+      "path": "tools/windows_installer/worldloom-icon.svg",
+      "bytes": 1269,
+      "sha256": "b71d61f5d2992a2a7a583e05c5d1250026e6a106bbb0c5111984c22eea14dcbf"
+    },
+    {
       "path": "tools/windows_installer/worldward.ico",
-      "bytes": 27262,
-      "sha256": "d848741cbfc302ad05f7fe21e481a8df6ab60e23cb18695466500b8f3fe43d1d"
+      "bytes": 114986,
+      "sha256": "8c21e521b3e37bd3e4ed69867e57df80fc4c54046a94990ac65b624200e4dc4b"
     }
   ]
 }
