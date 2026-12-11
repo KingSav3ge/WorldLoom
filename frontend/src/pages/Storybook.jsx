@@ -40,7 +40,7 @@ export default function Storybook() {
   if (isError) {
     return (
       <div className="min-h-screen grid place-items-center bg-void text-center p-8" data-testid="story-unavailable">
-        <div><p className="font-heading text-3xl text-parchment">This storybook has been closed.</p>
+        <div><p className="font-heading text-3xl text-parchment">Storybook not found.</p>
           <p className="text-ash mt-3">The author is no longer sharing it.</p></div>
       </div>
     );

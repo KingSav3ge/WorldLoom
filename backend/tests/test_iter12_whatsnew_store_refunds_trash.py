@@ -123,7 +123,7 @@ class TestTrashShares:
             assert requests.post(f"{API}/ww/campaigns/{cid}/trash", headers=h, timeout=T).status_code == 200
             assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 404
             card = requests.get(f"{API}/s/{sid}", timeout=T)
-            assert card.status_code == 404 and "no longer shared" in card.text
+            assert card.status_code == 404 and "not found" in card.text.lower()
             assert requests.post(f"{API}/ww/campaigns/{cid}/restore", headers=h, timeout=T).status_code == 200
             assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 200
             assert requests.get(f"{API}/s/{sid}", timeout=T).status_code == 200

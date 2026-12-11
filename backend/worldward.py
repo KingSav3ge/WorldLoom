@@ -537,7 +537,7 @@ class FollowOut(BaseModel):
 async def _live_share(share_id: str) -> dict:
     share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
     if not share or not await _shareable(share["campaign_id"]):
-        raise HTTPException(status_code=404, detail="This storybook is no longer shared")
+        raise HTTPException(status_code=404, detail="Storybook not found. The author is no longer sharing it.")
     return share
 
 
@@ -889,7 +889,7 @@ async def public_story(share_id: str):
     share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
     book = await _shared_book(share) if share else None
     if not book:
-        raise HTTPException(status_code=404, detail="This storybook is no longer shared")
+        raise HTTPException(status_code=404, detail="Storybook not found. The author is no longer sharing it.")
     return {**book, "mode": share["mode"], "shared_at": share["created_at"]}
 
 
@@ -908,7 +908,7 @@ async def share_card(share_id: str, request: Request):
         image = book.get("cover_image") or ""
         video = f"{origin}{book['cover_video']}" if book.get("cover_video") else ""
     else:
-        title, desc, image, video = "WorldWard storybook", "This storybook is no longer shared.", "", ""
+        title, desc, image, video = "WorldWard storybook", "Storybook not found. The author is no longer sharing it.", "", ""
     t, d, i, u = (escape(x, quote=True) for x in (title, desc, image, target))
     html = (f'<!doctype html><html><head><meta charset="utf-8"><title>{t}</title><meta name="description" content="{d}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="WorldWard">'
