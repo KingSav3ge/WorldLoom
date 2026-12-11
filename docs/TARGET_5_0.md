@@ -80,7 +80,7 @@ recovery with snapshots preserved; do not guess mappings or expand access.
 The original initial plan is preserved byte-for-byte in
 provenance/coordination/target_5_0/INITIAL_PLAN_3f174ff.md. Existing owner handoffs
 continue to reference its immutable link:
-https://github.com/KingSav3ge/WorldWard/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md.
+https://github.com/KingSav3ge/WorldLoom/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md.
 Its dated pending statuses are superseded by the actual receipts, not rewritten.
 Repository reports do not wake chats or prove task completion.
 

@@ -31,8 +31,8 @@ never part of the source or any package.
 | Folder | Contents | Developed in |
 | --- | --- | --- |
 | `FulcrumEngine/` | The Fulcrum Engine: Core runtime, world data, campaigns, tests | [Fulcrum-Engine](https://github.com/KingSav3ge/Fulcrum-Engine) |
-| `WorldWard/` | The WorldLoom app: local host, interface, saves, tests | [WORLDWARD-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB) |
-| `catalog/` | Campaign catalogue data and designs | [WorldWard-Catalog](https://github.com/KingSav3ge/WorldWard-Catalog) |
+| `WorldWard/` | The WorldLoom app: local host, interface, saves, tests | [WORLDLOOM-APP-WEB](https://github.com/KingSav3ge/WORLDLOOM-APP-WEB) |
+| `catalog/` | Campaign catalogue data and designs | [WorldLoom-Catalog](https://github.com/KingSav3ge/WorldLoom-Catalog) |
 | `Emergent/` | The WorldLoom web app (FastAPI and React): accounts, Library, store | the `Emergent` branch of this repository |
 | `docs/` | Plans, policies, engine API documents (`docs/engine/`) and release notes | this repository and the Engine |
 | `tools/` | Joining, verification, packaging and browser qualification | this repository |

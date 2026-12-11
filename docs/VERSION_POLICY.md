@@ -16,7 +16,7 @@ TARGET_5_0.md carries forward the original A4 functional criteria; no intervenin
 Publish the requested Alpha only after the coordinator qualifies the exact all-three set.
 This instruction-only component update leaves VERSION.json at the coordinated edition.
 
-Every push to unified `KingSav3ge/WorldWard/main` increases the coordinated version,
+Every push to unified `KingSav3ge/WorldLoom/main` increases the coordinated version,
 including guide-only or QA-only publications. The next edition is 3.5 (canonical metadata: 3.5.0). Only a substantial
 milestone satisfying the functional Alpha gates may be assessed as the requested
 5.0.0 Alpha candidate; record its evidence and limits.

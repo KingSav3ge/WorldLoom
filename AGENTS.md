@@ -6,13 +6,13 @@ material; they do not by themselves authorize changes to selected rules.
 
 ## Repositories and ownership
 
-- `KingSav3ge/WorldWard` (`main`) is the joined product. It holds exact reviewed
+- `KingSav3ge/WorldLoom` (`main`) is the joined product. It holds exact reviewed
   commits of the three components, plus joining, verification and packaging tools.
 - Engine source (`FulcrumEngine/`, `docs/engine/`) is developed in
   `KingSav3ge/Fulcrum-Engine`. App source (`WorldWard/`, `Start-WorldWard.cmd`) is
-  developed in `KingSav3ge/WORLDWARD-APP-WEB`, which pins the Engine and Catalog
+  developed in `KingSav3ge/WORLDLOOM-APP-WEB`, which pins the Engine and Catalog
   as the `Engine/` and `Catalog/` submodules. Catalogue data and designs
-  (`catalog/`) are developed in `KingSav3ge/WorldWard-Catalog`.
+  (`catalog/`) are developed in `KingSav3ge/WorldLoom-Catalog`.
 - The WorldLoom web app (FastAPI and React) is developed by Emergent on the
   `Emergent` branch and brought into `Emergent/` in `main` after review. It runs a
   verified copy of this joined release; never commit that copy (`Emergent/worldward/`)

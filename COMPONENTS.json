@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "joined_repository": "https://github.com/KingSav3ge/WorldWard.git",
+  "joined_repository": "https://github.com/KingSav3ge/WorldLoom.git",
   "joined_branch": "main",
   "engine": {
     "repository": "https://github.com/KingSav3ge/Fulcrum-Engine.git",
@@ -12,7 +12,7 @@
     ]
   },
   "app": {
-    "repository": "https://github.com/KingSav3ge/WORLDWARD-APP-WEB.git",
+    "repository": "https://github.com/KingSav3ge/WORLDLOOM-APP-WEB.git",
     "branch": "main",
     "commit": "906d60e90bcac0ecced97c1a9881bba9cb055221",
     "source_paths": [
@@ -23,7 +23,7 @@
     "catalog_dependency": "Catalog submodule, pinned to catalog.commit"
   },
   "catalog": {
-    "repository": "https://github.com/KingSav3ge/WorldWard-Catalog.git",
+    "repository": "https://github.com/KingSav3ge/WorldLoom-Catalog.git",
     "branch": "main",
     "commit": "e19241babcade5b3e616b425272d0f5363e7fbe0",
     "source_paths": [

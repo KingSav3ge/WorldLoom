@@ -26,17 +26,17 @@
     {
       "path": "AGENTS.md",
       "bytes": 4210,
-      "sha256": "2513265df4864d2eb9c147a9a1ffa0f6a1635e67ee06caeefe0c6bc8b9d3e64f"
+      "sha256": "28b7d8dde4a75f92c75d03f865e3792e9b7a51cf26b12ecee59133655552cb10"
     },
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "c5015ec6baf750ad8f9dbb37cc15bc8e2561a4982ea0abf01b5ec85df7455443"
+      "sha256": "2295aa77fe6ebd5462a6a6e883be00e9ebdb22386760e30b8564779c1612a976"
     },
     {
       "path": "COORDINATION.json",
       "bytes": 8075,
-      "sha256": "e57796daa6dac9056785d37004e01e30a12492eebb0fcb5dbbbf49c061b659b5"
+      "sha256": "c939375636fa1c5d3269fe5e12d840fbbc62063e9f20f3c1d4320358567c2ec0"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -2426,7 +2426,7 @@
     {
       "path": "README.md",
       "bytes": 2676,
-      "sha256": "57ca5eb8ab50bcc2efcdf7326bb61907750fcc8d4c32e33ea14f2f9bca7b0983"
+      "sha256": "0cdd29118c4c61d4badf87159844af02f32925ea666c65b4f31c1c8ff4646652"
     },
     {
       "path": "Start-WorldWard.cmd",
@@ -5031,7 +5031,7 @@
     {
       "path": "docs/COMPONENT_REPOSITORIES.md",
       "bytes": 6105,
-      "sha256": "ffca79d11d280043cb52ad70b27d9ca8190c0e84edfc030b050141e1c5bf5f2c"
+      "sha256": "af1d03418cf65f605fc4a5ac5c998c88d7bf85501e934d4b2afcb9506cbb1a8d"
     },
     {
       "path": "docs/CONTINUATION_STATUS.md",
@@ -5046,7 +5046,7 @@
     {
       "path": "docs/EMERGENT_HANDOFF.md",
       "bytes": 3975,
-      "sha256": "051777fdb161e1d66c3fbb7181189112bed84a4734fba7ce2243596fa12492b6"
+      "sha256": "9627691f6d34dae0317301051015efb2d6402a416d48f05246a23e8c8d1e33ef"
     },
     {
       "path": "docs/IRGS_Unified_Master_Codex_Instruction_v1_4_CMRR.md",
@@ -5066,12 +5066,12 @@
     {
       "path": "docs/TARGET_5_0.md",
       "bytes": 6122,
-      "sha256": "5f2c98f18cfd6cdb27d62f968c8c3b832451ce6877c21ec7963241eb3daf1b64"
+      "sha256": "4a72f14a25c77edded110db4c57917e8e7f141d5d93a26696f502d97af5ffc25"
     },
     {
       "path": "docs/VERSION_POLICY.md",
       "bytes": 2876,
-      "sha256": "7c44c5f728d3a43801dcf0cc5ec62ffee2fbf7d9eac199d67d15e03205f11390"
+      "sha256": "3c16fb4ceadde59a96e1359a46c35e13efbb40740c21418d122c11057b9061db"
     },
     {
       "path": "docs/WORLDLOOM_RENAME_HANDOFF.md",
