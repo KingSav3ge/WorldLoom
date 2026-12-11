@@ -32,6 +32,10 @@ A story-driven historical simulation where every gameplay outcome comes from the
 | F-17 | Fix the auto-read race: existing results must not be read aloud on page load when /results loads after /campaigns (first chat iter 16) | player | 4 |
 | F-18 | Emails fail gracefully on Resend 429: no user action (billing, gameplay, gifts) breaks; cron batches are throttled with retries | all | 4 |
 | F-19 | ShareDialog fits on small screens (no overflow) | player | 4 |
+| F-20 | Admin email log page: every email with status (sent/failed/paused), filters, and Resend on failed ones, with an optional changed address | admin | 5 |
+| F-21 | What's New shows markdown headings properly; old "3.5.0" and "IRGS" labels replaced with WorldWard and the current version | all | 5 |
+| F-22 | Guided first day in Rise: checklist panel (camp, shelter, food), tip cards beside Play with Skip, and highlights on the matching engine-listed action. Only the first Rise game; "Replay guide" in settings | player | 5 |
+| F-23 | Distinct OpenAI TTS voices: Elin, Oren, a fixed narrator voice, and one default voice for everyone else, chosen by the engine-marked speaker | player | 5 |
 | F-16 | Sustained play journey (automated): rise-needs-3 over 3 in-game days, with save, reload and continue; 1415 over 20 turns. Asserts no dead ends, stock conserved, story feed reloads identically. Report kept in `test_reports/` | admin | 3 |
 
 ## Phases

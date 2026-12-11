@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { SustainedPlayPanel } from "@/components/SustainedPlayPanel";
+import { VoiceCastPanel } from "@/components/VoiceCastPanel";
 
 const Field = ({ label, k, v, set, step = "1" }) => (
   <label className="block space-y-1.5"><span className="tactical-label">{label}</span>
@@ -95,6 +96,7 @@ export default function AdminNarration() {
       {s && <Settings s={s} setS={setS} save={save} busy={busy} />}
       {u && <Usage u={u} />}
       <Eval run={run} start={start} />
+      <VoiceCastPanel />
       <SustainedPlayPanel />
     </div>
   );

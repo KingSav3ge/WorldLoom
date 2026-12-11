@@ -1,5 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { Hexagon, LogOut, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -41,8 +43,13 @@ const MobileMenu = ({ last }) => {
   );
 };
 
+// The running WorldWard edition, as reported by the engine host (VERSION.json).
+export const useEdition = () => useQuery({ queryKey: ["ww-status"], staleTime: 300000,
+  queryFn: () => api.get("/ww/status").then((r) => r.data) }).data?.build?.edition;
+
 export const AppShell = () => {
   const { user, signOut } = useAuth();
+  const edition = useEdition();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const last = pathname.match(/^\/(?:play|chronicle)\/([^/]+)/)?.[1] || localStorage.getItem(LAST_PLAY_KEY);
@@ -72,11 +79,13 @@ export const AppShell = () => {
                 <span className="text-sm text-ash hidden sm:inline" data-testid="nav-user-name">{user?.name}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-tome/95 backdrop-blur-md border-line">
-                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldWard 3.5.0 · Fulcrum Engine</span></DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldWard {edition || "…"} · Fulcrum Engine</span></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/billing")} data-testid="nav-account-billing">Billing & invoices</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/creator")} data-testid="nav-account-creator">Creator payouts</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/settings")} data-testid="nav-account-settings">Settings</DropdownMenuItem>
                 {user?.role === "admin" && <DropdownMenuItem onClick={() => navigate("/admin/narration")} data-testid="nav-admin-narration">Narration & engine checks (admin)</DropdownMenuItem>}
+                {user?.role === "admin" && <DropdownMenuItem onClick={() => navigate("/admin/email-log")} data-testid="nav-admin-email-log">Email log (admin)</DropdownMenuItem>}
                 <DropdownMenuItem onClick={async () => { await signOut(); navigate("/login"); }} data-testid="nav-logout-button">
                   <LogOut size={14} className="mr-2" /> Sign out
                 </DropdownMenuItem>

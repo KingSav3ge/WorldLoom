@@ -21,12 +21,13 @@ import payments
 import commerce
 import narration
 import emails
+import guide
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("irgs.server")
 
-app = FastAPI(title="IRGS", openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
+app = FastAPI(title="WorldWard", openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
 api = APIRouter(prefix="/api")
 
 SCENARIO_MAP = {s["id"]: s for s in SCENARIOS}
@@ -55,8 +56,17 @@ class ConceptVisibilityIn(BaseModel):
 
 class TTSIn(BaseModel):
     text: str
-    voice: Optional[str] = None
+    voice: Optional[str] = None  # ElevenLabs premium voice id only; OpenAI voices come from the cast
+    speaker: Optional[str] = None  # the engine's speaker attribution; none means narration / engine result text
     engine: str = "openai"
+
+
+class VoiceCastIn(BaseModel):
+    elin: str
+    oren: str
+    narrator: str
+    default: str
+    force_tts_failure: bool = False
 
 
 class CheckoutIn(BaseModel):
@@ -112,7 +122,7 @@ def _to_jpeg(data: bytes) -> bytes:
 # ---------------------------------------------------------------- auth
 @api.get("/")
 async def root():
-    return {"app": "IRGS", "version": "3.3.E", "line": "Emergent continuation of Core 3.3 (website & app)", "engine_reference": "3.3.C (Codex engine line)", "status": "ok"}
+    return {"app": "WorldWard", "version": "3.3.E", "line": "Emergent continuation of Core 3.3 (website & app)", "engine_reference": "3.3.C (Codex engine line)", "status": "ok"}
 
 
 @api.post("/auth/register")
@@ -248,27 +258,68 @@ async def voice_options(user: dict = Depends(auth.get_current_user)):
     }
 
 
+VOICE_CAST_KEY = "voice_cast"
+DEFAULT_CAST = {"elin": "shimmer", "oren": "onyx", "narrator": "fable", "default": "alloy"}
+
+
+async def _voice_settings() -> tuple:
+    doc = await db.app_settings.find_one({"key": VOICE_CAST_KEY}, {"_id": 0}) or {}
+    saved = doc.get("value") or {}
+    cast = {k: saved[k] if saved.get(k) in ai.TTS_VOICES else v for k, v in DEFAULT_CAST.items()}
+    return cast, bool(doc.get("force_tts_failure"))
+
+
+def cast_role(speaker: Optional[str]) -> str:
+    """Elin and Oren by their engine actor ids; any other attributed speaker is "default"; no speaker is the narrator."""
+    if not speaker:
+        return "narrator"
+    return speaker if speaker in ("elin", "oren") else "default"
+
+
+@api.get("/voice/cast")
+async def get_voice_cast(user: dict = Depends(auth.get_current_user)):
+    cast, forced = await _voice_settings()
+    return {"cast": cast, "voices": ai.TTS_VOICES, **({"force_tts_failure": forced} if user.get("role") == "admin" else {})}
+
+
+@api.put("/admin/voice/cast")
+async def put_voice_cast(body: VoiceCastIn, user: dict = Depends(auth.get_current_user)):
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    cast = body.model_dump(exclude={"force_tts_failure"})
+    if any(v not in ai.TTS_VOICES for v in cast.values()):
+        raise HTTPException(status_code=400, detail=f"Voices must be one of {', '.join(ai.TTS_VOICES)}")
+    if len(set(cast.values())) != len(cast):
+        raise HTTPException(status_code=400, detail="Give Elin, Oren, the narrator and everyone else four different voices")
+    await db.app_settings.update_one({"key": VOICE_CAST_KEY}, {"$set": {"value": cast, "force_tts_failure": body.force_tts_failure,
+                                                                        "updated_at": now_iso()}}, upsert=True)
+    return {"cast": cast, "voices": ai.TTS_VOICES, "force_tts_failure": body.force_tts_failure}
+
+
 @api.post("/voice/tts")
 async def tts(body: TTSIn, user: dict = Depends(auth.get_current_user)):
     if not body.text.strip():
         raise HTTPException(status_code=400, detail="Nothing to read aloud")
     if body.engine not in ("openai", "elevenlabs"):
         raise HTTPException(status_code=400, detail="Unknown voice engine")
-    mocked = False
-    voice = body.voice or "fable"
-    downgraded = False
+    cast, forced = await _voice_settings()
+    role = cast_role(body.speaker)
+    voice, mocked, downgraded = cast[role], False, False
     if body.engine == "elevenlabs" and not await _has_premium_voice(user):
-        body.engine, voice, downgraded = "openai", "fable", True
+        body.engine, downgraded = "openai", True
     if body.engine == "elevenlabs":
-        el = next((v for v in ai.ELEVEN_VOICES if v["id"] == voice), ai.ELEVEN_VOICES[0])
+        el = next((v for v in ai.ELEVEN_VOICES if v["id"] == body.voice), ai.ELEVEN_VOICES[0])
         voice = el["fallback"]
         mocked = True
     try:
+        if forced:
+            raise RuntimeError("test hook: forced TTS failure")
         audio = await ai.tts_speak(body.text, voice)
     except Exception as e:
         logger.error(f"tts failed: {e}")
-        raise HTTPException(status_code=502, detail="Narration voice is unavailable right now")
-    return {"audio_base64": audio, "format": "mp3", "engine": body.engine, "mocked": mocked, "downgraded": downgraded}
+        raise HTTPException(status_code=503, detail="Voice is unavailable right now. The text is shown; play continues.")
+    return {"audio_base64": audio, "format": "mp3", "engine": body.engine, "voice": voice, "role": role,
+            "mocked": mocked, "downgraded": downgraded}
 
 
 @api.post("/voice/stt")
@@ -358,6 +409,7 @@ app.include_router(payments.router)
 app.include_router(commerce.router)
 app.include_router(narration.router)
 app.include_router(emails.router)
+app.include_router(guide.router)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:
     # the app is served same-origin; cross-origin access exists only for an explicit allowlist

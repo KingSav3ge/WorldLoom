@@ -12,6 +12,7 @@ import { ProcessPanel } from "@/components/ww/ProcessPanel";
 import { ReviewDialog } from "@/components/ww/ReviewDialog";
 import { SidePanel } from "@/components/ww/SidePanel";
 import { LAST_PLAY_KEY } from "@/components/AppShell";
+import { GuidePanel, useGuide } from "@/components/ww/Guide";
 
 const DONE = ["completed_successfully", "completed_unsuccessfully", "declared_not_resolved"];
 
@@ -21,6 +22,7 @@ export default function Play() {
   const draftKey = `ww-draft:${cid}`, pendingKey = `ww-pending:${cid}`;
   const { data, error, refetch } = useQuery({ queryKey: ["ww-campaign", cid], queryFn: () => api.get(`/ww/campaigns/${cid}`).then((r) => r.data) });
   const { data: results = [], isSuccess: resultsLoaded, refetch: refetchResults } = useQuery({ queryKey: ["ww-results", cid], queryFn: () => api.get(`/ww/campaigns/${cid}/results`).then((r) => r.data) });
+  const { data: guide, refetch: refetchGuide } = useGuide(cid, data?.meta?.kind === "rise");
   const [draft, setDraftState] = useState(readLocal(draftKey)?.text || "");
   const [capId, setCapId] = useState("");
   const [review, setReview] = useState(null);
@@ -44,7 +46,7 @@ export default function Play() {
   );
   const locked = meta.status !== "active";
   const blocked = busy || locked || !!pending || !!view.pending_declaration;
-  const refresh = () => { refetch(); refetchResults(); qc.invalidateQueries({ queryKey: ["ww-campaigns"] }); };
+  const refresh = () => { refetch(); refetchResults(); if (meta.kind === "rise") refetchGuide(); qc.invalidateQueries({ queryKey: ["ww-campaigns"] }); };
 
   const prepare = async (family, body, meta2, variant) => {
     setBusy(true);
@@ -121,11 +123,15 @@ export default function Play() {
               <Button size="sm" variant="outline" className="border-line" disabled={busy} onClick={withdrawDeclaration} data-testid="play-withdraw-declaration">Withdraw recorded intent</Button>
             </div>
           )}
-          <Composer cid={cid} view={view} draft={draft} setDraft={setDraft} capId={capId} setCapId={setCapId} onReview={reviewIntent} blocked={blocked} />
+          <Composer cid={cid} view={view} draft={draft} setDraft={setDraft} capId={capId} setCapId={setCapId} onReview={reviewIntent} blocked={blocked}
+            highlight={guide?.show && !guide.complete ? guide.next?.highlight_capability_id : null} />
           <CommunicationPanel view={view} blocked={blocked} onPrepare={reviewSpeech} />
           <ProcessPanel view={view} blocked={blocked} onPrepare={reviewProcess} />
         </main>
-        <div className="lg:col-span-4"><SidePanel cid={cid} meta={meta} view={view} onPortrait={refetch} /></div>
+        <div className="lg:col-span-4 space-y-6">
+          <div className="lg:sticky lg:top-24 z-10"><GuidePanel cid={cid} guide={guide} /></div>
+          <SidePanel cid={cid} meta={meta} view={view} onPortrait={refetch} />
+        </div>
       </div>
       <ReviewDialog review={review} busy={busy} onConfirm={confirm} onWithdraw={() => setReview(null)}
         onEdit={() => { if (review.family === "intent") setDraft(review.packet.intention); setReview(null); }} />

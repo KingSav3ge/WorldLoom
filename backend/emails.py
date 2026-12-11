@@ -130,8 +130,9 @@ async def _post(payload: dict, hooks: dict) -> tuple:
     return resp.status_code, body if isinstance(body, dict) else {"message": str(body)[:300]}
 
 
-async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
-    """Send one email. Retries a 429 with backoff, and records every outcome in Mongo `email_log`."""
+async def send_email(*, to: str, subject: str, html: str, kind: str = "email", resend_of: Optional[str] = None,
+                     email_id: Optional[str] = None) -> Optional[str]:
+    """Send one email. Retries a 429 with backoff, and records every outcome (with its content, for resends) in `email_log`."""
     _assert_safe_email(subject, html)
     payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
@@ -152,9 +153,10 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
     status = "sent" if 0 < code < 400 else ("paused" if reason in ("insufficient_credits", "integration_disabled", "daily_limit_reached") else "failed")
     if status != "sent":
         (logger.warning if status == "paused" else logger.error)(f"Email {status}: {code} {reason} {body.get('message', '')}")
-    await db.email_log.insert_one({"email_id": uuid.uuid4().hex, "to": to, "subject": subject, "status": status, "attempts": attempts,
-                                   "http_status": code, "reason": reason or body.get("message", "")[:200],
-                                   "provider_id": body.get("id") if status == "sent" else None, "created_at": now_iso()})
+    await db.email_log.insert_one({"email_id": email_id or uuid.uuid4().hex, "to": to, "subject": subject, "kind": kind, "html": html,
+                                   "status": status, "attempts": attempts, "http_status": code,
+                                   "reason": "" if status == "sent" else (reason or body.get("message", "")[:200]),
+                                   "provider_id": body.get("id") if status == "sent" else None, "resend_of": resend_of, "created_at": now_iso()})
     return body.get("id") if status == "sent" else None
 
 
@@ -210,7 +212,7 @@ async def send_gift_reminders(origin: str) -> dict:
                                        f"{origin}/gift/{g['gift_code']}", n + 1, unsub_link(origin, g["buyer_id"], "gift_reminders"))
         await asyncio.sleep(SEND_GAP_SECONDS)
         try:
-            ok = await send_email(to=buyer["email"], subject=subject, html=html)
+            ok = await send_email(to=buyer["email"], subject=subject, html=html, kind="gift_reminder")
         except Exception as e:  # one bad send never stops the job
             logger.error(f"Gift reminder for {g['gift_code']} failed: {e}")
             ok = None
@@ -280,10 +282,10 @@ def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple
             f'We never ask for your password or card details by email.{_unsub_html(unsub)}</p></td></tr></table>')
 
 
-async def _safe_send(to: str, subject: str, html: str) -> bool:
+async def _safe_send(to: str, subject: str, html: str, kind: str) -> bool:
     await asyncio.sleep(SEND_GAP_SECONDS)  # pace sends so a batch does not hit the rate limit
     try:
-        return bool(await send_email(to=to, subject=subject, html=html))
+        return bool(await send_email(to=to, subject=subject, html=html, kind=kind))
     except Exception as e:  # email never breaks the action that triggered it
         logger.error(f"Email '{subject}' failed: {e}")
         return False
@@ -330,10 +332,59 @@ async def put_email_hooks(body: EmailHooksIn, user: dict = Depends(auth.get_curr
     return body.model_dump()
 
 
+EMAIL_TYPES = {"gift_reminder": "Gift reminder", "gift_claimed": "Gift claimed", "refund_receipt": "Refund receipt",
+               "gift_ended": "Gift ended (friend)", "plan_ending": "Plan ending", "new_chapter": "New chapter", "email": "Other"}
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 @router.get("/admin/email/log")
-async def email_log(limit: int = 50, user: dict = Depends(auth.get_current_user)):
+async def email_log(limit: int = 50, status: Optional[str] = None, kind: Optional[str] = None,
+                    user: dict = Depends(auth.get_current_user)):
+    """Newest first. Rows from before content was stored (no html) cannot be resent."""
     _admin_only(user)
-    return await db.email_log.find({}, {"_id": 0}).sort("created_at", -1).to_list(max(1, min(limit, 500)))
+    q = {k: v for k, v in (("status", status), ("kind", kind)) if v}
+    if kind == "email":
+        q["kind"] = {"$in": ["email", None]}
+    rows = await db.email_log.find(q, {"_id": 0}).sort("created_at", -1).to_list(max(1, min(limit, 500)))
+    return [{**{k: v for k, v in r.items() if k != "html"}, "kind": r.get("kind") or "email",
+             "resendable": r["status"] == "failed" and bool(r.get("html"))} for r in rows]
+
+
+@router.get("/admin/email/types")
+async def email_types(user: dict = Depends(auth.get_current_user)):
+    _admin_only(user)
+    return [{"id": k, "label": v} for k, v in EMAIL_TYPES.items()]
+
+
+class ResendIn(BaseModel):
+    to: str
+
+
+@router.post("/admin/email/log/{email_id}/resend")
+async def resend(email_id: str, body: ResendIn, user: dict = Depends(auth.get_current_user)):
+    """Send a failed email's stored content again, to the same or an edited address. Adds a new row (resend_of); the original is unchanged."""
+    _admin_only(user)
+    to = body.to.strip()
+    if not EMAIL_RE.match(to) or len(to) > 254:
+        raise HTTPException(status_code=400, detail="Enter a valid email address")
+    orig = await db.email_log.find_one({"email_id": email_id}, {"_id": 0})
+    if not orig:
+        raise HTTPException(status_code=404, detail="Email not found")
+    if orig["status"] != "failed":
+        raise HTTPException(status_code=409, detail="Only a failed email can be resent")
+    if not orig.get("html"):
+        raise HTTPException(status_code=409, detail="This email was logged before its content was kept, so it cannot be resent")
+    new_id = uuid.uuid4().hex
+    try:
+        await send_email(to=to, subject=orig["subject"], html=orig["html"], kind=orig.get("kind") or "email",
+                         resend_of=email_id, email_id=new_id)
+    except Exception as e:  # logged below as a failed row
+        logger.error(f"Resend of {email_id} failed: {e}")
+        await db.email_log.insert_one({"email_id": new_id, "to": to, "subject": orig["subject"], "kind": orig.get("kind") or "email",
+                                       "html": orig["html"], "status": "failed", "attempts": 0, "http_status": 0, "reason": str(e)[:200],
+                                       "provider_id": None, "resend_of": email_id, "created_at": now_iso()})
+    row = await db.email_log.find_one({"email_id": new_id}, {"_id": 0, "html": 0})
+    return {**row, "resendable": False}
 
 
 @router.post("/admin/email/gift-reminders")
@@ -360,7 +411,7 @@ async def notify_gift_claimed(gift_code: str) -> None:
     length = f' ({g["months"]} month{"s" if g["months"] > 1 else ""})' if g.get("months") else ""
     html = _letter(buyer.get("name"), [f"Good news: {who} has claimed the gift you bought, <strong>{escape(g['title'])}</strong>{escape(length)}.",
                                        "It is now on their account, ready to use."], "You won't get any more reminders about this gift.")
-    if not await _safe_send(buyer["email"], f"Your {EMAIL_FROM_NAME} gift was claimed", html):
+    if not await _safe_send(buyer["email"], f"Your {EMAIL_FROM_NAME} gift was claimed", html, "gift_claimed"):
         await db.gifts.update_one({"gift_code": gift_code}, {"$set": {"claimed_email_sent": False}})
 
 
@@ -384,7 +435,7 @@ async def send_refund_receipts(session_id: str) -> None:
         if t.get("gift"):
             lines.append("Because this was a gift, your friend's access to it has ended.")
         if buyer.get("email") and not await _safe_send(buyer["email"], f"Your {EMAIL_FROM_NAME} refund receipt",
-                                                       _letter(buyer.get("name"), lines, "Keep this email as your refund receipt.")):
+                                                       _letter(buyer.get("name"), lines, "Keep this email as your refund receipt."), "refund_receipt"):
             await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"receipt_sent_for": took.get("receipt_sent_for")}})
     gift = await db.gifts.find_one_and_update({"session_id": session_id, "claimed_by": {"$ne": None}, "friend_note_sent": {"$ne": True}},
                                               {"$set": {"friend_note_sent": True}}) if t.get("gift") else None
@@ -393,7 +444,7 @@ async def send_refund_receipts(session_id: str) -> None:
         html = _letter(friend.get("name"), [f"The gift <strong>{escape(gift['title'])}</strong> from {escape(buyer.get('name') or 'your friend')} "
                                             "has been refunded to them, so it is no longer on your account.",
                                             "Your campaigns and stories are not affected."], "This is a one-time notice.")
-        if friend.get("email") and not await _safe_send(friend["email"], f"A {EMAIL_FROM_NAME} gift on your account has ended", html):
+        if friend.get("email") and not await _safe_send(friend["email"], f"A {EMAIL_FROM_NAME} gift on your account has ended", html, "gift_ended"):
             await db.gifts.update_one({"session_id": session_id}, {"$set": {"friend_note_sent": False}})
 
 
@@ -426,7 +477,7 @@ async def send_plan_ending_reminders(origin: str) -> int:
                                        "You can subscribe again in the Store at any time."],
                        "You get this reminder once, shortly before your plan ends.", ("Open the Store", f"{origin}/store"),
                        unsub_link(origin, e["user_id"], "plan_ending"))
-        if await _safe_send(u["email"], f"Your {EMAIL_FROM_NAME} Narrator Plan ends on {end.strftime('%d %B')}", html):
+        if await _safe_send(u["email"], f"Your {EMAIL_FROM_NAME} Narrator Plan ends on {end.strftime('%d %B')}", html, "plan_ending"):
             sent += 1
         else:
             await db.entitlements.update_one({"user_id": e["user_id"], "item_id": e["item_id"]}, {"$set": {"ending_reminded_for": None}})
@@ -484,7 +535,7 @@ async def notify_new_chapter(cid: str, chapter: int) -> None:
                 "Every page is a result recorded by the Fulcrum Engine."],
                 "You follow this storybook. Unfollow on the storybook page or turn these emails off on your Billing page.",
                 ("Read the new chapter", f"{f['origin']}/story/{share['share_id']}"), unsub_link(f["origin"], f["user_id"], "new_chapters"))
-            if not await _safe_send(reader["email"], f"New chapter in {camp.get('name') or 'a storybook you follow'}", html):
+            if not await _safe_send(reader["email"], f"New chapter in {camp.get('name') or 'a storybook you follow'}", html, "new_chapter"):
                 await db.chapter_notices.update_one({"share_id": share["share_id"], "user_id": f["user_id"], "chapter": chapter},
                                                     {"$set": {"sent": False}})
 
