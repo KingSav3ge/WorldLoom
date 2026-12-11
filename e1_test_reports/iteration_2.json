@@ -1,0 +1,92 @@
+{
+  "iteration": 2,
+  "mode": "retest",
+  "passed": 11,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "notes": [
+    "Previous high CORS bug resolved: all browser checks run without page.route and assert same-host /api calls",
+    "Hosted Stripe payment and own-key refunds are still not automatable (spec deviation)"
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_credits.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_engine_refresh.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_gift_seconds.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_repeat_refunds.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_share_trash.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_simulated_checkout.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Backend regression suite",
+      "name": "e1_tests/test_tscheck_subscription_refund_webhook.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest e1_tests: 10 passed in 17.9s"
+    },
+    {
+      "criterion": "Login at preview URL with no reroute; JRN-1/JRN-2 Quick game",
+      "name": "admin-library-quick-game",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "page.route prelude removed; frontend/.env REACT_APP_BACKEND_URL now preview host. Admin login -> 1415 and Rise cards visible, Quick game action shown in feed and Chronicle. Guard asserts no /api request goes to a foreign host. Only 401s from pre-login session probes in the console, no CORS errors"
+    },
+    {
+      "criterion": "JRN-8/JRN-9 trashed share wording",
+      "name": "storybook-link-hidden-in-trash",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Shows 'Storybook not found.' while trashed (expected 404), and the link works again after restore. No reroute"
+    },
+    {
+      "criterion": "JRN-10 store Stripe-only checkout",
+      "name": "store-stripe-only-checkout",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Passed without the reroute. The first run hit preview 429s; it passed after a 60s pause (a known spec deviation). One earlier run was a test_error from my own prelude edit: ORIGIN const was removed, then restored"
+    },
+    {
+      "criterion": "JRN-12/JRN-13 about credits and legal links",
+      "name": "about-credits-and-legal-links",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "About, privacy and signup legal links render. No reroute"
+    }
+  ]
+}

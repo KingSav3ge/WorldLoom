@@ -1,0 +1,21 @@
+{
+  "iteration": 3,
+  "phase": "2",
+  "note": "LIGHT PASS as requested: reused builder tests (tests/test_narration_phase2.py, tests/test_rise_needs3.py run with REACT_APP_BACKEND_URL=http://localhost:8001) plus one browser check. 7/7 pytest passed. Admin settings restored to Free 20 / Plan 200 / $5, all test hooks off.",
+  "passed": 5,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "Builder tests fail to import without REACT_APP_BACKEND_URL in the env (rise3_helpers.py reads os.environ directly). Default it or load frontend/.env."},
+    {"type": "note", "severity": "low", "detail": "Browser UI parts of JRN-14 (Rise setup copy and engine review before Create), JRN-15/16 (Oren engine-inspection panel) and JRN-22 (feed notice text) were checked only at the API level in this light pass. They still need a browser/human check."},
+    {"type": "note", "severity": "low", "detail": "On /admin/narration, Playwright fill() on the Free cap number input reverted to 20 on blur. Real typing (click, select all, type) persisted correctly, so this was counted as a test-tool artifact, not a bug."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-14 rise-needs-3 setup", "name": "tests/test_rise_needs3.py::test_rise_needs_3_review_create_and_listed_actions", "lane": "backend", "status": "passed", "evidence": "POST /api/ww/rise/preview -> needs_setup.id rise-needs-3 with summary and limits; unknown profile -> 400/422; create -> view lists forage/accept_deal/decline_deal/oren_work"},
+    {"criterion": "JRN-15/16 forage and Oren from engine", "name": "tests/test_rise_needs3.py (Oren offer path)", "lane": "backend", "status": "passed", "evidence": "receipts contain 'Oren offers you'; Accept Oren's offer -> completed; latest receipt has 'You owe Oren ... due in'"},
+    {"criterion": "JRN-19/20 caps", "name": "admin-narration-cap-persists", "lane": "browser", "status": "passed", "evidence": "Admin set Free cap to 2 at /admin/narration, PUT 200 with body free_daily_cap 2, value still 2 after reload, then restored to 20. Backend test test_user_cap_then_limit_notice passed: status limited with LIMIT_NOTICE, and the next action still commits"},
+    {"criterion": "JRN-22 provider failure and retry", "name": "tests/test_narration_phase2.py::test_provider_failure_fallback_then_retry_without_rerun", "lane": "backend", "status": "passed", "evidence": "force failure -> status unavailable with UNAVAILABLE_NOTICE; retry -> narrated; revision and results count unchanged"},
+    {"criterion": "JRN-23/25 grounding and logging", "name": "tests/test_narration_phase2.py::test_grounding_failure_discards_and_logs", "lane": "backend", "status": "passed", "evidence": "override 'Marta hands you 7 gold coins' -> withheld; narration_grounding_failures row with rule_reasons; narration_calls rows have provider/model/tokens/cost_usd"}
+  ]
+}

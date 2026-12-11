@@ -1,0 +1,36 @@
+{
+  "iteration": 1,
+  "passed": 10,
+  "failed": 0,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "high",
+      "title": "Frontend calls a foreign backend host; login and every API call fail with a CORS error at the preview URL",
+      "evidence": "frontend/.env REACT_APP_BACKEND_URL=https://ee34e940-42e1-413e-971e-d4956a8e2327.preview.emergentagent.com, but preview_url is https://web-app-next--4en2mrd2.preview.emergentagent.com. Browser console on /login: 'Access to XMLHttpRequest at https://ee34e940-.../api/auth/login from origin https://web-app-next--4en2mrd2... has been blocked by CORS policy: No Access-Control-Allow-Origin header'. Preflight OPTIONS to the ee34 host -> HTTP 400. Library never loads (start-card-hyw-1415 not found). The backend at the preview host is healthy (GET /api/ww/status -> 200). All browser checks only pass because they reroute ee34e940 requests to the preview host via page.route. Fix: point REACT_APP_BACKEND_URL at the preview host (or add the preview origin to CORS_ORIGINS) and rebuild/restart the frontend."
+    }
+  ],
+  "notes": [
+    "JRN-8 wording: the storybook page for a trashed campaign says 'This storybook has been closed. The author is no longer sharing it.' (testid story-unavailable). The journey expects the link to show 'not found'. Behaviour is correct (APIs return 404, page hidden, restored after restore); only the wording differs.",
+    "JRN-6/7: a refund within the limit passes validation but returns 503 'Refunds need your own Stripe key'. That is expected under the shared sk_test_emergent key (spec deviation), so it was not counted as a bug. Over-limit and fully-refunded rejections were verified over HTTP.",
+    "JRN-5: no Stripe webhook secret is set in this environment. The suite adds a temporary test-only secret (app_settings key stripe_webhook_secret, flag tscheck=true), sends self-signed charge.refunded events, then removes the secret.",
+    "Residue: one 'tscheck Will' 1415 campaign under the admin account (created by the UI gameplay check). Other tscheck-* users, campaigns and shares exist under fresh tscheck accounts. No seeded data was touched."
+  ],
+  "action_items": [
+    {"type": "env_config", "severity": "high", "detail": "Fix REACT_APP_BACKEND_URL / CORS so the app at preview_url can reach its backend, then re-run the browser checks with the page.route proxy prelude removed."},
+    {"type": "infra_flaky", "severity": "low", "detail": "The preview dev server sometimes returns 429 on src/index.js under repeated loads. storybook-link-hidden-in-trash failed twice for this reason and passed after a pause."}
+  ],
+  "checks": [
+    {"criterion": "JRN-1/JRN-2 app runs and gameplay goes through engine", "name": "admin-library-quick-game", "lane": "browser", "status": "passed", "evidence": "Admin login -> 1415 and Rise cards shown, no library-engine-error. Quick 1415 start -> 'Look around the quay' -> Review -> confirm -> feed-result-* visible -> Chronicle entry visible. Passes only with the CORS reroute workaround (see bug)."},
+    {"criterion": "JRN-4 gift time in seconds", "name": "e1_tests/test_tscheck_gift_seconds.py", "lane": "backend", "status": "passed", "evidence": "gift_seconds(1)=2628000 and remove_gift exact. POST /api/gifts/{code}/claim -> 200 banked=true gift_seconds=2628000. effective_expires_at - expires_at = exactly 2628000s."},
+    {"criterion": "JRN-6/JRN-7 repeat partial refunds", "name": "e1_tests/test_tscheck_repeat_refunds.py", "lane": "backend", "status": "passed", "evidence": "GET /api/admin/payments row remaining=5.99 refundable=true. POST refund {amount:6.0} -> 400 '$6.00 is more than the $5.99 left to refund on this purchase'. Within limit -> 503 (shared key, row unchanged). Fully refunded -> 400 'Nothing is left to refund on this purchase'."},
+    {"criterion": "JRN-5 subscription refund webhook", "name": "e1_tests/test_tscheck_subscription_refund_webhook.py", "lane": "backend", "status": "passed", "evidence": "Signed charge.refunded with invoice id -> 200, Narrator Plan tx payment_status=refunded. Unmatched event -> listed at GET /api/admin/stripe/unmatched-refunds (admin). Non-admin -> 403."},
+    {"criterion": "JRN-8/JRN-9 share link vs Trash", "name": "e1_tests/test_tscheck_share_trash.py", "lane": "backend", "status": "passed", "evidence": "Live share: /api/public/stories and /api/s -> 200. After trash -> 404/404. After restore -> 200/200."},
+    {"criterion": "JRN-8/JRN-9 share link vs Trash", "name": "storybook-link-hidden-in-trash", "lane": "browser", "status": "flaky", "evidence": "Run 1 failed on missing CORS workaround (test setup). Runs 2-3 failed on preview server 429 for src/index.js. Run 4 passed: story-unavailable shown while trashed, story-title back after restore. Wording is 'closed', not 'not found' (see notes)."},
+    {"criterion": "JRN-10 simulated checkout retired", "name": "e1_tests/test_tscheck_simulated_checkout.py", "lane": "backend", "status": "passed", "evidence": "GET /api/store/items stripe_configured=true providers=[]. POST /api/store/checkout -> 410 'retired'. Entitlement unchanged."},
+    {"criterion": "JRN-10 simulated checkout retired", "name": "store-stripe-only-checkout", "lane": "browser", "status": "passed", "evidence": "Narrator Plan Subscribe -> dialog shows only store-checkout-stripe-btn, no coming-soon providers. Direct /api/store/checkout -> 410. No active plan."},
+    {"criterion": "JRN-11 zero-downtime engine refresh", "name": "e1_tests/test_tscheck_engine_refresh.py", "lane": "backend", "status": "passed", "evidence": "Non-admin refresh -> 403. Admin POST /api/ww/admin/engine/refresh?force=true -> started=true. State reached updated. /api/ww/library polled every 0.3s: 0 failed requests. Port set == {8765, 8766}."},
+    {"criterion": "JRN-12/JRN-13 credits and terms", "name": "e1_tests/test_tscheck_credits.py", "lane": "backend", "status": "passed", "evidence": "GET /api/public/credits -> 200, react=MIT, >=20 libraries, services include Stripe."},
+    {"criterion": "JRN-12/JRN-13 credits and terms", "name": "about-credits-and-legal-links", "lane": "browser", "status": "passed", "evidence": "/about shows react MIT and services incl. Stripe. Footer Privacy -> 'Terms coming before launch'. Sign-up Terms link opens a popup reading the same. Checkout-dialog Terms link verified in store-stripe-only-checkout."}
+  ]
+}
