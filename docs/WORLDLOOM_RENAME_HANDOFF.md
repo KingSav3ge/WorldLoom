@@ -43,7 +43,7 @@ Change the name where a person reads it. Leave it where a program reads it.
 |---|---|
 | `static/index.html` | Browser tab title "WorldWard · Your story" and the brand link in the header |
 | `static/app.js` | The edition label ("WorldWard 3.5.9.8 ..."), and the notices "WorldWard is running again." and "WorldWard has stopped. Start it again with Start-WorldWard.cmd ..." (keep the file name in that sentence) |
-| `static/preview.js` | The landing screen wording |
+| `static/preview.js` | The landing screen: the big `WORLDWARD` title, the wordmark link, "EXPLORE WORLDWARD" and the credit line |
 | `server.py` | The printed message "No WorldWard page for a while; stopping the host." and the `--exit-when-idle` help text |
 | `README.md`, `OPERATOR_SETUP.md`, `PROCESS_BRIDGE.md`, `responses/README.md` | The product name in prose |
 | `LICENSE` at the top of the repository | Product name, to match the engine and joined licence (the joined repository does not carry this file, so it was not checked here) |
