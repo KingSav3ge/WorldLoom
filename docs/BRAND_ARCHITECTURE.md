@@ -31,4 +31,4 @@ names such as `WorldWard/`, `Start-WorldWard.cmd` and `WorldWard.exe`, the
 Windows install folder and entry, saved data, Engine APIs and component
 identities keep their names, so earlier installs, saves and rule profiles keep
 working. Release records written before 11 December 2026 keep the name WorldWard
-as written. Renaming the repositories is a separate decision for the user.
+as written.
