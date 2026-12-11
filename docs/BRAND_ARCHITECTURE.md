@@ -24,8 +24,9 @@ Fulcrum/Fulqrum overlap (a game publisher's registered mark) is why Fulcrum is
 used for the engine only and not as the product name. This record does not
 approve a public release.
 
-This is a change of displayed name only. Repositories (`KingSav3ge/WorldWard`,
-`KingSav3ge/WORLDWARD-APP-WEB`, `KingSav3ge/WorldWard-Catalog`), folder and file
+The GitHub repositories were renamed on 11 December 2026 (`WorldLoom`,
+`WorldLoom-Catalog`, `WorldLoom-APP-WEB`; `Fulcrum-Engine` unchanged).
+Otherwise this is a change of displayed name only: folder and file
 names such as `WorldWard/`, `Start-WorldWard.cmd` and `WorldWard.exe`, the
 Windows install folder and entry, saved data, Engine APIs and component
 identities keep their names, so earlier installs, saves and rule profiles keep

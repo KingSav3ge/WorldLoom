@@ -40,7 +40,7 @@ refresh it with `python3 scripts/vendor_fulcrum.py /path/to/WorldWard`.
   Ordinary speech is received testimony; an offer is not consent or transfer.
   AI output may only propose a listed action for review; it never commits.
 - Component ownership: Engine work in Fulcrum-Engine, interface and host work in
-  WORLDLOOM-APP-WEB (`IRGS_Web/`), campaign data in WorldLoom-Catalog. WorldWard
+  WorldLoom-APP-WEB (`IRGS_Web/`), campaign data in WorldLoom-Catalog. WorldWard
   joins exact reviewed commits; every joined `main` publication increments the
   edition (next after 3.5.3 is 3.5.4).
 - Preserve technical paths, schema and fixture IDs, original archives, saves
@@ -51,8 +51,8 @@ refresh it with `python3 scripts/vendor_fulcrum.py /path/to/WorldWard`.
 ## Running and checking the App
 
 ```bash
-git clone --recurse-submodules https://github.com/KingSav3ge/WORLDLOOM-APP-WEB.git
-cd WORLDLOOM-APP-WEB
+git clone --recurse-submodules https://github.com/KingSav3ge/WorldLoom-APP-WEB.git
+cd WorldLoom-APP-WEB
 python -B tools/verify_components.py --component app
 python -B IRGS_Web/server.py --port 8766
 ```

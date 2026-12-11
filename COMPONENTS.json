@@ -12,7 +12,7 @@
     ]
   },
   "app": {
-    "repository": "https://github.com/KingSav3ge/WORLDLOOM-APP-WEB.git",
+    "repository": "https://github.com/KingSav3ge/WorldLoom-APP-WEB.git",
     "branch": "main",
     "commit": "906d60e90bcac0ecced97c1a9881bba9cb055221",
     "source_paths": [

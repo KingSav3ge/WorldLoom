@@ -26,12 +26,12 @@
     {
       "path": "AGENTS.md",
       "bytes": 4210,
-      "sha256": "28b7d8dde4a75f92c75d03f865e3792e9b7a51cf26b12ecee59133655552cb10"
+      "sha256": "1025335ea3984441b65a867e6e710237388423ae68b3f8537e50861eff1a970e"
     },
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "2295aa77fe6ebd5462a6a6e883be00e9ebdb22386760e30b8564779c1612a976"
+      "sha256": "69dc2843eefd225368ca6fd8d83581e087976cf266415fcc5a6d51f21356ba3a"
     },
     {
       "path": "COORDINATION.json",
@@ -2426,7 +2426,7 @@
     {
       "path": "README.md",
       "bytes": 2676,
-      "sha256": "0cdd29118c4c61d4badf87159844af02f32925ea666c65b4f31c1c8ff4646652"
+      "sha256": "97d30757174cc6995cfd69335466c8da584b15ec73b3cc1e2b919833350f7b7b"
     },
     {
       "path": "Start-WorldWard.cmd",
@@ -5020,18 +5020,18 @@
     },
     {
       "path": "docs/BRAND_ARCHITECTURE.md",
-      "bytes": 2004,
-      "sha256": "8f2a9160aa5192b698b7b0782f7e7ec43718f57cf8c295a9561b890e0bdd042f"
+      "bytes": 2053,
+      "sha256": "c2854b6df5d9da0c3142b9ee91d0a5dc88dfc9eca89ce8cd1c3763a6ec804237"
     },
     {
       "path": "docs/BRAND_DIRECTION.md",
-      "bytes": 1515,
-      "sha256": "fc42dd4a54cd8c562d0fd5d8d0edac5d19fc9108788fca99b1263edc11a7ab4e"
+      "bytes": 1719,
+      "sha256": "7719f92c863f46a7033688f7d544c6daae6829cbf8bacb73fceb3cb99cffc0b8"
     },
     {
       "path": "docs/COMPONENT_REPOSITORIES.md",
       "bytes": 6105,
-      "sha256": "af1d03418cf65f605fc4a5ac5c998c88d7bf85501e934d4b2afcb9506cbb1a8d"
+      "sha256": "0a0be26c3fc037785e824429061ecf043c1d571ec0148f2f993c5c72eab9d868"
     },
     {
       "path": "docs/CONTINUATION_STATUS.md",
@@ -5046,7 +5046,7 @@
     {
       "path": "docs/EMERGENT_HANDOFF.md",
       "bytes": 3975,
-      "sha256": "9627691f6d34dae0317301051015efb2d6402a416d48f05246a23e8c8d1e33ef"
+      "sha256": "e8fadd760b55dc497a0d047b2988ef94b84ef83d8da4e1423fd570d07331f180"
     },
     {
       "path": "docs/IRGS_Unified_Master_Codex_Instruction_v1_4_CMRR.md",
@@ -5075,8 +5075,8 @@
     },
     {
       "path": "docs/WORLDLOOM_RENAME_HANDOFF.md",
-      "bytes": 7528,
-      "sha256": "928a72b958b0a8c7d16d072540c771998358629f78a5ef618a8aa9dbe6a8b750"
+      "bytes": 7725,
+      "sha256": "5a107f6e9325e1332470e496078afb257b4c75b093285ce24a70a4983805ee35"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",

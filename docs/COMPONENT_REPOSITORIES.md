@@ -5,14 +5,14 @@ The user selected this layout on 22 October 2026. `KingSav3ge/WorldLoom/main` re
 | Repository | Owned source | Dependency |
 | --- | --- | --- |
 | `KingSav3ge/Fulcrum-Engine` | `IRGS_3_3/`, `engine/`, Engine milestones and source provenance | No App checkout is needed for Core verification or runtime tests. |
-| `KingSav3ge/WORLDLOOM-APP-WEB` | `IRGS_Web/`, root `Start-IRGS.cmd` | `Engine/` and `Catalog/` are Git submodules pinned to qualified Engine and Catalog commits. |
+| `KingSav3ge/WorldLoom-APP-WEB` | `IRGS_Web/`, root `Start-IRGS.cmd` | `Engine/` and `Catalog/` are Git submodules pinned to qualified Engine and Catalog commits. |
 | `KingSav3ge/WorldLoom-Catalog` | `IRGS_Catalog/`: campaign listings, preview records and catalogue design documents | No Engine or App needed for source verification. |
 | `KingSav3ge/WorldLoom` | Full sources of all three components plus integration tooling | `COMPONENTS.json` records the integrated component commits. No submodule is needed to run the joined checkout. |
 
 ## Work on the app
 
 ```bash
-git clone --recurse-submodules https://github.com/KingSav3ge/WORLDLOOM-APP-WEB.git
+git clone --recurse-submodules https://github.com/KingSav3ge/WorldLoom-APP-WEB.git
 cd IRGS-APP-WEB
 python -B tools/verify_components.py --component app
 python -B IRGS_Web/server.py --port 8766

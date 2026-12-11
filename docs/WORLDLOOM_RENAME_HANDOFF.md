@@ -13,8 +13,7 @@ Change the name where a person reads it. Leave it where a program reads it.
 - **Change:** page titles, headings, logos and wordmarks (`WORLDWARD` becomes
   `WORLDLOOM`), buttons, messages, emails, receipts, store and billing names,
   legal pages, READMEs and the product name in documents.
-- **Leave alone:** repository names and links (`KingSav3ge/WorldWard`,
-  `WORLDWARD-APP-WEB`, `WorldWard-Catalog`), folder and file names (`WorldWard/`,
+- **Leave alone:** folder and file names (`WorldWard/`,
   `Start-WorldWard.cmd`, `worldward.py`), save data, database names, record ids,
   web addresses and API paths, environment variable names, test ids, and release
   notes written before 11 December 2026. Changing these can break saves, pins
@@ -41,7 +40,7 @@ Change the name where a person reads it. Leave it where a program reads it.
 
 ## For Emergent
 
-### A. The local app (repository WORLDWARD-APP-WEB, folder `WorldWard/`)
+### A. The local app (repository WorldLoom-APP-WEB, folder `WorldWard/`)
 
 | Where | What to change |
 |---|---|
@@ -73,7 +72,7 @@ After editing, refresh the app's pins (`tools/refresh_component_releases.py --co
 Leave alone: the `worldward/` vendored folder and `VENDOR.json`, `backend/worldward.py`
 and its routes, `scripts/*worldward*`, database and collection names, and test ids.
 
-## For Codex (repository WorldWard-Catalog)
+## For Codex (repository WorldLoom-Catalog)
 
 The catalogue's player-facing data (`data/`, `responses/`) does not use the name,
 so no campaign title or listing changes. What remains is prose:
@@ -93,13 +92,20 @@ or checked fixtures, and changing them would break their recorded checksums.
 Dated research notes (`prior_v1/`, `CHANGES-v2.md`, `CONTINUATION_V2.md`) are
 records and stay as written. After editing, refresh the catalogue's pins.
 
+## Repositories renamed on 11 December 2026
+
+The user renamed the GitHub repositories: `WorldWard` is now `WorldLoom`,
+`WorldWard-Catalog` is now `WorldLoom-Catalog`, and `WORLDWARD-APP-WEB` is now
+`WorldLoom-APP-WEB`. `Fulcrum-Engine` keeps its name. Old addresses redirect.
+In each checkout run `git remote set-url origin
+https://github.com/KingSav3ge/<new-name>.git`; in the app repository also run
+`git submodule sync` once its `.gitmodules` names `WorldLoom-Catalog`. Scripts
+that name `KingSav3ge/WorldWard` (for example `Emergent/scripts/refresh_worldward.sh`
+and `vendor_fulcrum.py`) should name `KingSav3ge/WorldLoom`. Local folder names
+need not change.
+
 ## Not done, needs the user's decision
 
-- **Renaming the GitHub repositories.** GitHub redirects old links for a while,
-  but the three component repositories pin each other by address, the app
-  repository uses submodules, every checkout on every computer points at the old
-  address, and Emergent's vendoring scripts name it. A rename should be one
-  planned step with all four repositories updated together.
 - **Renaming folders and files** such as `WorldWard/`, `Start-WorldWard.cmd` and
   `WorldWard.exe`, and the Windows install folder. Saves live inside these
   folders, so a rename needs a tested move of existing saves.

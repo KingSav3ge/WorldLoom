@@ -10,7 +10,7 @@ material; they do not by themselves authorize changes to selected rules.
   commits of the three components, plus joining, verification and packaging tools.
 - Engine source (`FulcrumEngine/`, `docs/engine/`) is developed in
   `KingSav3ge/Fulcrum-Engine`. App source (`WorldWard/`, `Start-WorldWard.cmd`) is
-  developed in `KingSav3ge/WORLDLOOM-APP-WEB`, which pins the Engine and Catalog
+  developed in `KingSav3ge/WorldLoom-APP-WEB`, which pins the Engine and Catalog
   as the `Engine/` and `Catalog/` submodules. Catalogue data and designs
   (`catalog/`) are developed in `KingSav3ge/WorldLoom-Catalog`.
 - The WorldLoom web app (FastAPI and React) is developed by Emergent on the
