@@ -20,7 +20,7 @@ export default function Play() {
   const qc = useQueryClient();
   const draftKey = `ww-draft:${cid}`, pendingKey = `ww-pending:${cid}`;
   const { data, error, refetch } = useQuery({ queryKey: ["ww-campaign", cid], queryFn: () => api.get(`/ww/campaigns/${cid}`).then((r) => r.data) });
-  const { data: results = [], refetch: refetchResults } = useQuery({ queryKey: ["ww-results", cid], queryFn: () => api.get(`/ww/campaigns/${cid}/results`).then((r) => r.data) });
+  const { data: results = [], isSuccess: resultsLoaded, refetch: refetchResults } = useQuery({ queryKey: ["ww-results", cid], queryFn: () => api.get(`/ww/campaigns/${cid}/results`).then((r) => r.data) });
   const [draft, setDraftState] = useState(readLocal(draftKey)?.text || "");
   const [capId, setCapId] = useState("");
   const [review, setReview] = useState(null);
@@ -106,7 +106,7 @@ export default function Play() {
             <p className="font-prose text-lg text-ash">{view.scene?.description?.value}</p>
             {locked && <p className="text-crimson text-sm" data-testid="play-archived-note">This campaign is {meta.status}. Restore it on the Campaigns page to act.</p>}
           </header>
-          <StoryFeed cid={cid} view={view} results={results} onChange={refetchResults} />
+          <StoryFeed cid={cid} view={view} results={results} loaded={resultsLoaded} onChange={refetchResults} />
           {pending && (
             <div className="border border-gold/50 p-4 space-y-2" data-testid="play-pending">
               <p className="text-parchment">A confirmed request has no reply yet.</p>

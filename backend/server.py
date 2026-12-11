@@ -145,7 +145,7 @@ async def me(user: dict = Depends(auth.get_current_user)):
 async def logout(request: Request, response: Response):
     token = request.cookies.get("session_token")
     if token:
-        await db.user_sessions.delete_one({"session_token": token})
+        await db.user_sessions.update_one({"session_token": token}, {"$set": {"revoked_at": now_iso()}})  # soft delete
     response.delete_cookie("access_token", path="/", secure=True, samesite="lax")
     response.delete_cookie("session_token", path="/", secure=True, samesite="lax")
     return {"ok": True}
@@ -157,10 +157,10 @@ async def catalogue(user: dict = Depends(auth.get_current_user)):
     """Content Library v0.5 (IRGS-Catalog). Players see playable records only; admins also see unreleased concepts."""
     is_admin = user.get("role") == "admin"
     show = await _concepts_visible()
-    wished = {w["concept_id"] async for w in db.wishlists.find({"user_id": user["user_id"]}, {"_id": 0, "concept_id": 1})}
+    wished = {w["concept_id"] async for w in db.wishlists.find({"user_id": user["user_id"], "removed_at": None}, {"_id": 0, "concept_id": 1})}
     counts = {}
     if is_admin:
-        async for row in db.wishlists.aggregate([{"$group": {"_id": "$concept_id", "n": {"$sum": 1}}}]):
+        async for row in db.wishlists.aggregate([{"$match": {"removed_at": None}}, {"$group": {"_id": "$concept_id", "n": {"$sum": 1}}}]):
             counts[row["_id"]] = row["n"]
     out = []
     for r in CATALOGUE_V05["records"]:
@@ -204,13 +204,13 @@ async def _wishable(concept_id: str, user: dict):
 async def add_wishlist(concept_id: str, user: dict = Depends(auth.get_current_user)):
     await _wishable(concept_id, user)
     await db.wishlists.update_one({"user_id": user["user_id"], "concept_id": concept_id},
-                                  {"$setOnInsert": {"created_at": now_iso()}}, upsert=True)
+                                  {"$setOnInsert": {"created_at": now_iso()}, "$set": {"removed_at": None}}, upsert=True)
     return {"concept_id": concept_id, "wishlisted": True}
 
 
 @api.delete("/catalogue/{concept_id}/wishlist")
 async def remove_wishlist(concept_id: str, user: dict = Depends(auth.get_current_user)):
-    await db.wishlists.delete_one({"user_id": user["user_id"], "concept_id": concept_id})
+    await db.wishlists.update_one({"user_id": user["user_id"], "concept_id": concept_id}, {"$set": {"removed_at": now_iso()}})  # soft delete
     return {"concept_id": concept_id, "wishlisted": False}
 
 
@@ -273,8 +273,8 @@ async def tts(body: TTSIn, user: dict = Depends(auth.get_current_user)):
 
 @api.post("/voice/stt")
 async def stt(file: UploadFile = File(...), language: Optional[str] = Form(None), user: dict = Depends(auth.get_current_user)):
-    if language and not re.fullmatch(r"[a-z]{2}", language):
-        raise HTTPException(status_code=400, detail="Language must be a two-letter code such as en or fr")
+    if language and language not in ai.STT_LANGUAGES:
+        raise HTTPException(status_code=400, detail=f"Speech recognition does not support the language code '{language[:10]}'. Use a supported code such as en or fr, or leave it empty to detect automatically.")
     data = await file.read(25 * 1024 * 1024 + 1)
     if not data:
         raise HTTPException(status_code=400, detail="Empty recording")

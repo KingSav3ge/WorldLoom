@@ -56,26 +56,27 @@ export const ShareDialog = ({ pid, title = "", triggerClassName = "" }) => {
           <Share2 size={14} className="mr-2" /> Share storybook
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-tome border-line overflow-hidden [&>*]:min-w-0" data-testid="share-storybook-dialog">
+      <DialogContent className="bg-tome border-line overflow-x-hidden [&>*]:min-w-0 w-[calc(100vw-1.5rem)] max-w-lg p-4 sm:p-6" data-testid="share-storybook-dialog">
         <DialogHeader>
           <DialogTitle className="font-heading text-parchment">Share as an illustrated storybook</DialogTitle>
           <DialogDescription className="text-ash">Anyone with the link can read it. They can't edit anything. Use the envelope to email a link from your own email app.</DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-          <Button disabled={!!busy} onClick={() => create("snapshot")} data-testid="share-create-snapshot-button" className="h-auto py-3 flex-col items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Button disabled={!!busy} onClick={() => create("snapshot")} data-testid="share-create-snapshot-button" className="h-auto py-3 flex-col items-start whitespace-normal">
             <span>Snapshot</span><span className="text-[11px] opacity-80 font-normal">Frozen at this moment</span>
           </Button>
-          <Button disabled={!!busy} variant="outline" onClick={() => create("live")} data-testid="share-create-live-button" className="h-auto py-3 flex-col items-start border-line">
+          <Button disabled={!!busy} variant="outline" onClick={() => create("live")} data-testid="share-create-live-button" className="h-auto py-3 flex-col items-start whitespace-normal border-line">
             <span>Live link</span><span className="text-[11px] text-ash font-normal">Updates as you play</span>
           </Button>
         </div>
         <ul className="space-y-2 min-w-0" data-testid="share-links-list">
           {shares.length === 0 && <li className="text-xs text-dust">No active links.</li>}
           {shares.map((s) => (
-            <li key={s.share_id} className="flex items-center gap-2 border border-line px-3 py-2 text-xs min-w-0 overflow-hidden" data-testid={`share-link-${s.share_id}`}>
+            <li key={s.share_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border border-line px-3 py-2 text-xs min-w-0" data-testid={`share-link-${s.share_id}`}>
               <Link2 size={12} className="text-gold" />
               <span className="uppercase font-mono text-gold">{s.mode}</span>
-              <a href={shareUrl(s.share_id)} target="_blank" rel="noreferrer" className="truncate flex-1 min-w-0 text-ash hover:text-parchment">{shareUrl(s.share_id)}</a>
+              <a href={shareUrl(s.share_id)} target="_blank" rel="noreferrer" className="order-last basis-full break-all text-ash hover:text-parchment" data-testid={`share-url-${s.share_id}`}>{shareUrl(s.share_id)}</a>
+              <span className="flex-1" />
               <button onClick={() => copy(s.share_id)} data-testid={`share-copy-${s.share_id}`}><Copy size={13} className="text-ash hover:text-parchment" /></button>
               <a href={mailto(s.share_id, title)} title="Email this link" aria-label="Email this link" data-testid={`share-email-${s.share_id}`}><Mail size={13} className="text-ash hover:text-gold" /></a>
               <button onClick={() => revoke(s.share_id)} data-testid={`share-revoke-${s.share_id}`}><X size={13} className="text-crimson" /></button>

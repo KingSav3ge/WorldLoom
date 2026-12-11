@@ -18,15 +18,17 @@ const play = async (text) => {
 };
 
 // Reads each newly recorded engine result aloud; results already on screen are never re-read.
-const useAutoRead = (results, on) => {
+// Seeds the seen set only from loaded results (not the [] placeholder), so nothing already recorded is read on load.
+const useAutoRead = (results, loaded, on) => {
   const seen = useRef(null);
   useEffect(() => {
+    if (!loaded) return;
     const ids = results.map((r) => r.request_id);
     if (seen.current === null) { seen.current = new Set(ids); return; }
     const fresh = results.filter((r) => !seen.current.has(r.request_id));
     ids.forEach((id) => seen.current.add(id));
     if (on && fresh.length) play(fresh.map((r) => r.text).join("\n\n"));
-  }, [results, on]);
+  }, [results, loaded, on]);
 };
 
 const AutoReadToggle = ({ on, setOn }) => (
@@ -98,13 +100,13 @@ const ResultEntry = ({ cid, r, onChange }) => {
   );
 };
 
-export const StoryFeed = ({ cid, view, results, onChange }) => {
+export const StoryFeed = ({ cid, view, results, loaded = true, onChange }) => {
   const blocks = view.opening?.blocks || [];
   const receipts = view.settlement?.receipts || [];
   const [autoRead, setAutoRead] = useVoicePref("autoRead", false);
   const [autoNarrate, setAutoNarrate] = useVoicePref("autoNarrate", true);
-  useAutoRead(results, autoRead);
-  useAutoNarrate(cid, results, autoNarrate, onChange);
+  useAutoRead(results, loaded, autoRead);
+  useAutoNarrate(cid, results, loaded, autoNarrate, onChange);
   return (
     <div className="space-y-8" data-testid="story-feed" aria-label="Your story, oldest to newest">
       <div className="flex flex-wrap gap-6"><AutoReadToggle on={autoRead} setOn={setAutoRead} /><AutoNarrateToggle on={autoNarrate} setOn={setAutoNarrate} /></div>

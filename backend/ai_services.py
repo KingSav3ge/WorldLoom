@@ -102,6 +102,11 @@ async def tts_speak(text: str, voice: str = "fable") -> str:
     return audio_b64
 
 
+# ISO 639-1 codes Whisper transcribes (the Voice Language select offers a subset of these).
+STT_LANGUAGES = frozenset("af ar az be bg bs ca cs cy da de el en es et fa fi fr gl he hi hr hu hy id is it ja kk kn ko lt lv mi "
+                          "mk mr ms ne nl no pl pt ro ru sk sl sr sv sw ta th tl tr uk ur vi zh".split())
+
+
 async def stt_transcribe(audio_bytes: bytes, filename: str = "audio.webm", language: Optional[str] = None) -> str:
     """OpenAI Whisper transcription of a spoken action; a known language improves accuracy."""
     from emergentintegrations.llm.openai import OpenAISpeechToText

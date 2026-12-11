@@ -7,9 +7,10 @@ import { api, errMsg } from "@/lib/api";
 const narrate = (cid, rid) => api.post(`/ww/campaigns/${cid}/results/${rid}/narrate`, {}, { timeout: 150000 });
 
 // Narrates each newly recorded result once; results already on screen are left alone. Play is never blocked.
-export const useAutoNarrate = (cid, results, on, onChange) => {
+export const useAutoNarrate = (cid, results, loaded, on, onChange) => {
   const seen = useRef(null);
   useEffect(() => {
+    if (!loaded) return;
     const ids = results.map((r) => r.request_id);
     if (seen.current === null) { seen.current = new Set(ids); return; }
     const fresh = results.filter((r) => !seen.current.has(r.request_id) && !r.narration && !r.narration_status);
@@ -19,7 +20,7 @@ export const useAutoNarrate = (cid, results, on, onChange) => {
       for (const r of fresh) { try { await narrate(cid, r.request_id); } catch { /* the engine text stays */ } }
       onChange();
     })();
-  }, [cid, results, on, onChange]);
+  }, [cid, results, loaded, on, onChange]);
 };
 
 export const AutoNarrateToggle = ({ on, setOn }) => (

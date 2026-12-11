@@ -578,7 +578,7 @@ async def _live_share(share_id: str) -> dict:
 @router.get("/stories/{share_id}/follow", response_model=FollowOut)
 async def follow_status(share_id: str, user: dict = Depends(auth.get_current_user)):
     share = await _live_share(share_id)
-    f = await db.story_follows.find_one({"share_id": share_id, "user_id": user["user_id"]}, {"_id": 0})
+    f = await db.story_follows.find_one({"share_id": share_id, "user_id": user["user_id"], "removed_at": None}, {"_id": 0})
     return {"following": bool(f), "can_follow": share["mode"] == "live" and share["user_id"] != user["user_id"]}
 
 
@@ -591,13 +591,13 @@ async def follow(share_id: str, request: Request, user: dict = Depends(auth.get_
         raise HTTPException(status_code=400, detail="This is your own storybook")
     host_name = (request.headers.get("x-forwarded-host") or request.headers.get("host", "")).split(",")[0].strip()
     await db.story_follows.update_one({"share_id": share_id, "user_id": user["user_id"]}, {"$set": {
-        "share_id": share_id, "user_id": user["user_id"], "origin": f"https://{host_name}", "created_at": now_iso()}}, upsert=True)
+        "share_id": share_id, "user_id": user["user_id"], "origin": f"https://{host_name}", "created_at": now_iso(), "removed_at": None}}, upsert=True)
     return {"following": True, "can_follow": True}
 
 
 @router.delete("/stories/{share_id}/follow", response_model=FollowOut)
 async def unfollow(share_id: str, user: dict = Depends(auth.get_current_user)):
-    await db.story_follows.delete_one({"share_id": share_id, "user_id": user["user_id"]})
+    await db.story_follows.update_one({"share_id": share_id, "user_id": user["user_id"]}, {"$set": {"removed_at": now_iso()}})  # soft delete
     return {"following": False, "can_follow": True}
 
 

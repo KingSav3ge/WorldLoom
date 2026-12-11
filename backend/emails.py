@@ -5,6 +5,7 @@ import os
 import re
 import ipaddress
 import logging
+import uuid
 from datetime import datetime, timedelta, timezone
 from html import escape
 from html.parser import HTMLParser
@@ -15,6 +16,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
 
 load_dotenv()
 
@@ -107,28 +109,53 @@ def _assert_safe_email(subject: str, html: str) -> None:
                 raise ValueError(f"Anchor text {m.group(1)!r} differs from link host {real!r} (G3)")
 
 
+BACKOFF_SECONDS = (2, 4, 8)  # a 429 is retried up to 3 times
+TEST_HOOKS_KEY = "email_test_hooks"  # admin-only: {"force_429": bool, "fast_backoff": bool}
+
+
+async def _test_hooks() -> dict:
+    doc = await db.app_settings.find_one({"key": TEST_HOOKS_KEY}, {"_id": 0, "value": 1}) or {}
+    return doc.get("value") or {}
+
+
+async def _post(payload: dict, hooks: dict) -> tuple:
+    if hooks.get("force_429"):
+        return 429, {"code": "rate_limited", "message": "test hook: forced 429"}
+    async with httpx.AsyncClient(timeout=30) as client:
+        resp = await client.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": EMAIL_KEY}, json=payload)
+    try:
+        body = resp.json()
+    except ValueError:
+        body = {"message": resp.text[:300]}
+    return resp.status_code, body if isinstance(body, dict) else {"message": str(body)[:300]}
+
+
 async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
+    """Send one email. Retries a 429 with backoff, and records every outcome in Mongo `email_log`."""
     _assert_safe_email(subject, html)
     payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
         payload["contact_email"] = EMAIL_REPLY_TO
-    for attempt in range(3):
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": EMAIL_KEY}, json=payload)
-        if resp.status_code != 429 or attempt == 2:
-            break
-        await asyncio.sleep(3 * (attempt + 1))  # rate limited: back off and try again
-    if resp.status_code >= 400:
+    hooks = await _test_hooks()
+    attempts, code, body = 0, 0, {}
+    for attempt in range(len(BACKOFF_SECONDS) + 1):
+        attempts += 1
         try:
-            code = resp.json().get("code", "")
-        except ValueError:
-            code = ""
-        if code in ("insufficient_credits", "integration_disabled", "daily_limit_reached"):
-            logger.warning(f"Email paused: {code} ({resp.status_code}): {resp.text[:300]}")
-        else:
-            logger.error(f"Email send failed: {resp.status_code} {resp.text[:300]}")
-        return None
-    return resp.json().get("id")
+            code, body = await _post(payload, hooks)
+        except httpx.HTTPError as e:
+            code, body = 0, {"message": str(e)[:300]}
+            break
+        if code != 429 or attempt == len(BACKOFF_SECONDS):
+            break
+        await asyncio.sleep(0.05 if hooks.get("fast_backoff") else BACKOFF_SECONDS[attempt])  # rate limited: back off
+    reason = body.get("code", "")
+    status = "sent" if 0 < code < 400 else ("paused" if reason in ("insufficient_credits", "integration_disabled", "daily_limit_reached") else "failed")
+    if status != "sent":
+        (logger.warning if status == "paused" else logger.error)(f"Email {status}: {code} {reason} {body.get('message', '')}")
+    await db.email_log.insert_one({"email_id": uuid.uuid4().hex, "to": to, "subject": subject, "status": status, "attempts": attempts,
+                                   "http_status": code, "reason": reason or body.get("message", "")[:200],
+                                   "provider_id": body.get("id") if status == "sent" else None, "created_at": now_iso()})
+    return body.get("id") if status == "sent" else None
 
 
 # ---------------------------------------------------------------- gift reminders
@@ -159,9 +186,10 @@ def due_gifts_filter(now: datetime) -> dict:
     return {"status": "unclaimed", "$or": ors}
 
 
-async def send_gift_reminders(origin: str) -> int:
+async def send_gift_reminders(origin: str) -> dict:
+    """Weekly reminders, paced under the provider limit. A failed send is retried next run. Returns the counts."""
     now = datetime.now(timezone.utc)
-    sent = 0
+    sent = failed = skipped = 0
     async for g in db.gifts.find(due_gifts_filter(now), {"_id": 0}):
         n = int(g.get("reminders_sent") or 0)
         # Claim this reminder slot atomically so overlapping runs never send twice.
@@ -172,24 +200,28 @@ async def send_gift_reminders(origin: str) -> int:
             continue
         if not await wants(g["buyer_id"], "gift_reminders"):
             await db.gifts.update_one({"gift_code": g["gift_code"]}, {"$set": {"reminders_sent": n}})  # opted out: no email
+            skipped += 1
             continue
         buyer = await db.users.find_one({"user_id": g["buyer_id"]}, {"_id": 0, "email": 1, "name": 1})
         if not (buyer or {}).get("email"):
+            skipped += 1
             continue
         subject, html = _reminder_html(buyer.get("name"), g["title"], g.get("recipient_name", ""),
                                        f"{origin}/gift/{g['gift_code']}", n + 1, unsub_link(origin, g["buyer_id"], "gift_reminders"))
         await asyncio.sleep(SEND_GAP_SECONDS)
         try:
             ok = await send_email(to=buyer["email"], subject=subject, html=html)
-        except (httpx.HTTPError, ValueError) as e:
+        except Exception as e:  # one bad send never stops the job
             logger.error(f"Gift reminder for {g['gift_code']} failed: {e}")
             ok = None
         if ok:
             sent += 1
         else:
+            failed += 1
             await db.gifts.update_one({"gift_code": g["gift_code"]}, {"$set": {"reminders_sent": n}})  # retry next run
-    logger.info(f"Gift reminders sent: {sent}")
-    return sent
+    counts = {"sent": sent, "failed": failed, "skipped": skipped}
+    logger.info(f"Gift reminders: {counts}")
+    return counts
 
 
 def _origin(request: Request) -> str:
@@ -200,10 +232,11 @@ def _origin(request: Request) -> str:
 @router.post("/cron/gift-reminders")
 async def cron_gift_reminders(request: Request, tasks: BackgroundTasks):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
-    if not await _accept_cron(request, "gift-reminders"):
+    run_id = await _accept_cron(request, "gift-reminders")
+    if not run_id:
         return {"accepted": True, "duplicate": True}
-    tasks.add_task(daily_gift_job, _origin(request))
-    return {"accepted": True}
+    tasks.add_task(daily_gift_job, _origin(request), run_id)  # counts are stored on the cron_runs record
+    return {"accepted": True, "run_id": run_id}
 
 
 @router.post("/cron/plan-ending")
@@ -215,8 +248,8 @@ async def cron_plan_ending(request: Request, tasks: BackgroundTasks):
     return {"accepted": True}
 
 
-async def _accept_cron(request: Request, job: str) -> bool:
-    """Bearer check and run-id idempotency. False means a duplicate delivery."""
+async def _accept_cron(request: Request, job: str) -> Optional[str]:
+    """Bearer check and run-id idempotency. The run id, or None for a duplicate delivery."""
     auth = request.headers.get("authorization", "")
     token = auth[7:] if auth.startswith("Bearer ") else ""
     if not token or not hmac.compare_digest(token, CRON_SECRET):
@@ -230,7 +263,7 @@ async def _accept_cron(request: Request, job: str) -> bool:
         raise HTTPException(status_code=400, detail="Missing run id")
     res = await db.cron_runs.update_one({"run_id": run_id, "job": job},
                                         {"$setOnInsert": {"run_id": run_id, "job": job, "at": now_iso()}}, upsert=True)
-    return res.upserted_id is not None
+    return run_id if res.upserted_id is not None else None
 
 
 # ---------------------------------------------------------------- shared template
@@ -251,7 +284,7 @@ async def _safe_send(to: str, subject: str, html: str) -> bool:
     await asyncio.sleep(SEND_GAP_SECONDS)  # pace sends so a batch does not hit the rate limit
     try:
         return bool(await send_email(to=to, subject=subject, html=html))
-    except (httpx.HTTPError, ValueError) as e:
+    except Exception as e:  # email never breaks the action that triggered it
         logger.error(f"Email '{subject}' failed: {e}")
         return False
 
@@ -270,9 +303,44 @@ async def retry_missed_emails() -> None:
         await send_refund_receipts(g["session_id"])
 
 
-async def daily_gift_job(origin: str) -> None:
-    await send_gift_reminders(origin)
+async def daily_gift_job(origin: str, run_id: Optional[str] = None) -> dict:
+    counts = await send_gift_reminders(origin)
     await retry_missed_emails()
+    if run_id:
+        await db.cron_runs.update_one({"run_id": run_id, "job": "gift-reminders"}, {"$set": {"counts": counts, "finished_at": now_iso()}})
+    return counts
+
+
+# ---------------------------------------------------------------- admin: email log and test hooks
+class EmailHooksIn(BaseModel):
+    force_429: bool = False
+    fast_backoff: bool = False
+
+
+def _admin_only(user: dict):
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+
+
+@router.put("/admin/email/test-hooks")
+async def put_email_hooks(body: EmailHooksIn, user: dict = Depends(auth.get_current_user)):
+    """Test only: make every send see a 429 from the provider (and back off quickly)."""
+    _admin_only(user)
+    await db.app_settings.update_one({"key": TEST_HOOKS_KEY}, {"$set": {"value": body.model_dump(), "updated_at": now_iso()}}, upsert=True)
+    return body.model_dump()
+
+
+@router.get("/admin/email/log")
+async def email_log(limit: int = 50, user: dict = Depends(auth.get_current_user)):
+    _admin_only(user)
+    return await db.email_log.find({}, {"_id": 0}).sort("created_at", -1).to_list(max(1, min(limit, 500)))
+
+
+@router.post("/admin/email/gift-reminders")
+async def run_gift_reminders(request: Request, user: dict = Depends(auth.get_current_user)):
+    """Admin: run the gift-reminder job now and return its sent/failed/skipped counts."""
+    _admin_only(user)
+    return await send_gift_reminders(_origin(request))
 
 
 async def _user(user_id: Optional[str]) -> dict:
@@ -397,7 +465,7 @@ async def notify_new_chapter(cid: str, chapter: int) -> None:
         return
     author = await _user(camp["user_id"])
     async for share in db.shares.find({"campaign_id": cid, "mode": "live", "active": True}, {"_id": 0, "share_id": 1}):
-        async for f in db.story_follows.find({"share_id": share["share_id"]}, {"_id": 0}):
+        async for f in db.story_follows.find({"share_id": share["share_id"], "removed_at": None}, {"_id": 0}):
             if f["user_id"] == camp["user_id"] or not await wants(f["user_id"], "new_chapters"):
                 continue
             await db.chapter_notices.update_one(

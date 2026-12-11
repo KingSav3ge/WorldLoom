@@ -99,7 +99,7 @@ async def _customer(user: dict) -> Optional[str]:
 
 
 async def _creator_account(item_id: str) -> Optional[str]:
-    link = await db.item_creators.find_one({"item_id": item_id}, {"_id": 0})
+    link = await db.item_creators.find_one({"item_id": item_id, "removed_at": None}, {"_id": 0})
     if not link:
         return None
     cr = await db.creators.find_one({"user_id": link["creator_user_id"], "mode": MODE}, {"_id": 0})
@@ -480,7 +480,7 @@ async def creator_me(user: dict = Depends(auth.get_current_user)):
     c = await db.creators.find_one({"user_id": user["user_id"], "mode": MODE}, {"_id": 0})
     if c and _full_account():
         c = await _refresh_creator(c)
-    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user["user_id"]}, {"_id": 0})]
+    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user["user_id"], "removed_at": None}, {"_id": 0})]
     sales = await db.payment_transactions.find({"item_id": {"$in": items}, "payment_status": "paid", "creator_account": {"$ne": None}},
                                                {"_id": 0, "amount_total": 1, "title": 1, "created_at": 1}).to_list(500)
     return {**_creator_out(c), "available": _full_account(), "share": CREATOR_SHARE,
@@ -542,7 +542,7 @@ def _admin(user: dict):
 async def admin_creators(user: dict = Depends(auth.get_current_user)):
     _admin(user)
     creators = await db.creators.find({"mode": MODE}, {"_id": 0}).to_list(500)
-    links = {d["item_id"]: d["creator_user_id"] async for d in db.item_creators.find({}, {"_id": 0})}
+    links = {d["item_id"]: d["creator_user_id"] async for d in db.item_creators.find({"removed_at": None}, {"_id": 0})}
     tax = await db.app_settings.find_one({"key": "stripe_tax"}, {"_id": 0})
     tax_status = None
     if _full_account():
@@ -563,11 +563,11 @@ async def assign_creator(item_id: str, body: CreatorAssignIn, user: dict = Depen
     if not item or item["kind"] == "subscription":
         raise HTTPException(status_code=400, detail="Creators can be assigned to one-off store items only")
     if not body.creator_user_id:
-        await db.item_creators.delete_one({"item_id": item_id})
+        await db.item_creators.update_one({"item_id": item_id}, {"$set": {"creator_user_id": None, "removed_at": now_iso()}})  # soft delete
         return {"item_id": item_id, "creator_user_id": None}
     if not await db.creators.find_one({"user_id": body.creator_user_id, "mode": MODE}):
         raise HTTPException(status_code=404, detail="That person has not connected Stripe as a creator")
-    await db.item_creators.update_one({"item_id": item_id}, {"$set": {"creator_user_id": body.creator_user_id, "updated_at": now_iso()}}, upsert=True)
+    await db.item_creators.update_one({"item_id": item_id}, {"$set": {"creator_user_id": body.creator_user_id, "updated_at": now_iso(), "removed_at": None}}, upsert=True)
     return {"item_id": item_id, "creator_user_id": body.creator_user_id}
 
 

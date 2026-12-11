@@ -211,7 +211,7 @@ async def _refund(session_id: str, tasks: BackgroundTasks, body: Optional[Refund
 
 # ---------------------------------------------------------------- creator statements
 async def _creator_months(user_id: str) -> dict:
-    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user_id}, {"_id": 0})]
+    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user_id, "removed_at": None}, {"_id": 0})]
     cr = await db.creators.find_one({"user_id": user_id, "mode": MODE}, {"_id": 0})
     txs = await db.payment_transactions.find({"item_id": {"$in": items}, "creator_account": (cr or {}).get("account_id", "-"),
                                               "payment_status": {"$in": ["paid", "refunded", "partially_refunded"]}}, {"_id": 0}) \
