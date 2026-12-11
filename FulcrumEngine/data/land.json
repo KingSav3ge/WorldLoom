@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-land-1",
+ "status": "ADOPTED 10 December 2026, 10:44 PM Halifax: the user chose Decision 6 options 6a-1 (holdings by class), 6b-1 (three fields) and 6c-2 (real seasons, kinder yields) (\"1 / 1 / 2\"), after choosing realistic land as its own step (10:13 PM) and agreeing that the City buys most of its food (\"that's how cities tend to be\"). Opt-in with rules.land; without it fields stay play-scale. Every number below is Claude's, for review.",
+ "profiles": {
+  "land-1": {
+   "label": "realistic land: holdings by class, three fields, one grain harvest a year at 1.5 times real yields (ADOPTED 10 December 2026)",
+   "holding_m2": {
+    "poor": 10000,
+    "modest": 60000,
+    "comfortable": 120000,
+    "wealthy": 240000
+   },
+   "holding_note": "6a-1: a cottager about 1 ha, a half yardland 6 ha, a yardland 12 ha (30 acres), two yardlands 24 ha. Only households that farm (a member works as a farmer) hold arable; craftsmen and townsfolk keep a garden and buy their bread. Where the land fit for the plough within reach runs out, the last households (in household order) get what is left.",
+   "new_household_m2": 10000,
+   "new_household_note": "A new household (a wedding, or movers arriving) takes up a cottager's holding, if the land within reach allows.",
+   "fields": [
+    [
+     "winter",
+     1
+    ],
+    [
+     "spring",
+     1
+    ],
+    [
+     "fallow",
+     1
+    ]
+   ],
+   "fields_note": "6b-1: three fields of equal size; each year after harvest the winter field becomes the spring field, the spring field lies fallow and the fallow field is sown with winter grain. Fallow is grazed: its area adds to the common pasture.",
+   "crops": {
+    "winter": [
+     "wheat",
+     "rye"
+    ],
+    "spring": [
+     "barley",
+     "oats",
+     "pulses"
+    ]
+   },
+   "sow_days": {
+    "winter": [
+     274,
+     330
+    ],
+    "spring": [
+     59,
+     120
+    ],
+    "garden": [
+     75,
+     200
+    ]
+   },
+   "harvest_day": {
+    "winter": 213,
+    "spring": 228
+   },
+   "rotate_day": 260,
+   "calendar_note": "6c-1: winter grain is sown from 1 October to late November and ripens on 1 August; spring grain is sown from 1 March to the end of April and ripens in mid-August; garden vegetables are sown from mid-March to mid-July and take their real growing time, so a bed gives up to two crops a year. Fields turn over in mid-September.",
+   "labour_hours_per_ha": {
+    "sow": 40,
+    "tend": 20,
+    "harvest": 60
+   },
+   "labour_note": "Ploughing, harrowing and sowing about 4 days a hectare for one worker, weeding 2 days, reaping, binding and carting 6 days.",
+   "start_food_days_after_harvest": 30,
+   "start_food_note": "A farming household starts (on 1 January) with its own grain to last until the first harvest plus 30 days, as last year's crop would have left it; its winter field is already sown.",
+   "yield_permille": 1500,
+   "yield_note": "6c-2: harvests are 1.5 times the real yields in data/materials.json (wheat about 4 times its seed, so about 6 times here), so a game is less punishing."
+  }
+ }
+}

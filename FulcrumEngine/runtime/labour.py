@@ -106,7 +106,10 @@ def _field_hours(w, household):
             due = f['tend_needed'] * elapsed // f['grow_seconds'] if f['grow_seconds'] else f['tend_needed']
             total += max(0, due - f['tended'])
         elif f['state'] == 'empty':
-            plan = materials.crop_plan(f['crop'], f['area_m2'])
+            import land
+            if not land.can_sow(w, f):
+                continue  # land-1: not this season's sowing days
+            plan = land.plan(w, f)
             if f.get('seed_ready') or w['stocks'].get(production.seed_account(w, household), {}).get(plan['seed'], 0) >= plan['seed_g']:
                 total += max(0, f['sow_needed'] - f['sow_worked'])
     return total, harvest

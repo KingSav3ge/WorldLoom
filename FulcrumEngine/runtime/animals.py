@@ -35,6 +35,163 @@ def species():
     return data()['species']
 
 
+def profile(w):
+    """The livestock profile a world opted into (rules.livestock), or None for livestock-1."""
+    name = (w.get('rules') or {}).get('livestock')
+    return data().get('profiles', {}).get(name) if name else None
+
+
+def has_team(w, hid):
+    """livestock-2: the household has a full team of adult oxen for the plough."""
+    prof = profile(w)
+    if not prof:
+        return False
+    herd = w.get('herds', {}).get(hid, {}).get('ox')
+    return bool(herd) and len(_adults(w, herd, species()['ox'])) >= prof['ox_team']
+
+
+def class_cap(w, hid, kind):
+    """livestock-3 (PROPOSED 10 December 2026, Decision 5a option 1): the most of an animal a household of its wealth
+    class may keep, or None where no cap applies."""
+    prof = profile(w)
+    caps = (prof or {}).get('class_caps')
+    if not caps or hid not in w['households'] or kind not in caps:
+        return None
+    cap = caps[kind].get(w['households'][hid].get('wealth_class', 'modest'))
+    stint = (prof.get('land_stint') or {}).get('per_10_ha', {}).get(kind)
+    if stint and cap is not None:  # the user, 10 December 2026: "1+2": what the land carries, if they can afford it
+        area = sum(f['area_m2'] for f in w['fields'].values() if f['household'] == hid)
+        carried = area * stint // 100_000
+        if carried > cap and hay_needed(w, hid) == 0:
+            return carried
+    return cap
+
+
+def buy_team_beast(w, household):
+    """livestock-2 (user, 10 December 2026: carriers bring oxen to sell): at the carrier's visit, a household that
+    works a field but lacks its ox team buys one grown ox, if it has the coin and enough food put by."""
+    P = _p()
+    prof = profile(w)
+    if not prof or w['stocks']['trader'].get('ox', 0) <= 0 or has_team(w, household):
+        return False
+    if not any(f['household'] == household for f in w['fields'].values()):
+        return False
+    cap = class_cap(w, household, 'ox')
+    if cap is not None and cap < prof['ox_team']:
+        return False  # livestock-3: a household of its class keeps no plough team
+    if P.food_days_x10(w, household) < prof['buy_ox_when_food_days'] * 10:
+        return False
+    price = P._price(w, 'ox', 1)
+    if w['stocks'][household].get('money', 0) < price:
+        return False
+    P._move(w, 'trader', household, 'ox', 1, 'bought an ox from the carrier')
+    P._pay(w, household, 'trader', price, 'bought an ox from the carrier')
+    herd = w['herds'].setdefault(household, {}).setdefault('ox', {'born': [], 'births_milli': 0, 'milk_until': 0,
+                                                                   'underfed_days': 0})
+    herd['born'].append(w['seconds'] - (species()['ox']['adult_age_days'] + 365) * DAY)
+    herd['born'].sort()
+    P._record(w, (P.living(w, household) or [household])[0], f'bought an ox for {P._display_money(w, price)}',
+              f'livestock-2 (user rule): short of a plough team of {prof["ox_team"]}; at least '
+              f'{prof["buy_ox_when_food_days"]} days of food put by (Claude\'s number)', kind='bought_ox')
+    return True
+
+
+def shelter_bonus(w, hid, kind):
+    """livestock-2 (user, 10 December 2026, 4c option 1): shelter the household owns raises what its home may keep."""
+    prof = profile(w)
+    if not prof or not prof.get('shelter'):
+        return 0
+    owned = {b['type'] for b in w['layout']['buildings'].values() if b.get('owner') == hid}
+    return sum(extra.get(kind, 0) for building, extra in prof['shelter'].items() if building in owned)
+
+
+def _barns(w):
+    return sum(1 for b in w['layout']['buildings'].values() if b['type'] == 'barn' and b.get('owner') == 'community')
+
+
+def barn_hay_room(w):
+    """livestock-2 (4d option 1): how much more hay the settlement's barns can hold for the winter."""
+    prof = profile(w)
+    if not prof or not prof.get('barn_hay') or not _barns(w):
+        return 0
+    import buildings
+    cap = _barns(w) * buildings.building('barn').get('storage_g', 0) * prof['barn_hay']['fill_permille'] // 1000
+    return max(0, cap - w['stocks']['commons-store'].get('hay', 0))
+
+
+def barn_hay_day(w):
+    """True on the settlement's hay day: the work day, in the grazing season, while the barns have room."""
+    prof = profile(w)
+    if not prof or not prof.get('barn_hay'):
+        return False
+    doy = _day_of_year(w)
+    g = data()['grazing_season_days']
+    return g[0] <= doy < g[1] and barn_hay_room(w) > 0
+
+
+def barn_hay_hour(w, person):
+    """An hour's haymaking for the barn: hay from the meadows into the steward's store, with the worker's sickle."""
+    P = _p()
+    hid = w['people'][person]['household']
+    room = barn_hay_room(w)
+    if room <= 0 or w['stocks'][hid].get('sickle', 0) < 1:
+        return False
+    import abilities
+    want = min(room, abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
+    hay = P.land_take(w, 'hay', want)
+    if not hay:
+        return False
+    w['people'][person]['location'] = 'meadow'
+    P._produce(w, 'commons-store', 'hay', hay)
+    import production
+    production.wear(w, hid, ['sickle'], HOUR)
+    return True
+
+
+def share_barn_hay(w):
+    """In winter the barn's hay goes, a day at a time, to households whose grazing animals have none."""
+    P = _p()
+    prof = profile(w)
+    if not prof or not prof.get('barn_hay') or w['stocks']['commons-store'].get('hay', 0) <= 0:
+        return
+    doy = _day_of_year(w)
+    g = data()['grazing_season_days']
+    if g[0] <= doy < g[1]:
+        return
+    given = helped = 0
+    for hid in sorted(w['herds']):
+        if hid not in w['households']:
+            continue
+        want = sum(species()[k].get('hay_g_per_day', 0) * len(h['born']) for k, h in w['herds'][hid].items())
+        short = min(want - w['stocks'][hid].get('hay', 0), w['stocks']['commons-store'].get('hay', 0))
+        if short > 0:
+            P._move(w, 'commons-store', hid, 'hay', short, "a day's hay from the barn")
+            given += short
+            helped += 1
+    if helped:
+        w['barn_hay_given'] = w.get('barn_hay_given', 0) + given
+        if doy % 30 == 0:
+            P._record(w, w.get('governance', {}).get('leader'), f'shared barn hay with {helped} households',
+                      "livestock-2 (user rule): the settlement's barn feeds animals whose owners ran out of hay",
+                      kind='barn_hay_shared')
+
+
+def _born(w, hid, kind, herd):
+    """One animal born. Under livestock-2 a share of calves are bulls, which join the household's oxen."""
+    P = _p()
+    prof = profile(w)
+    if prof and kind == 'cow':
+        herd['bulls_milli'] = herd.get('bulls_milli', 0) + prof['bull_calves_permille']
+        if herd['bulls_milli'] >= 1000:
+            herd['bulls_milli'] -= 1000
+            oxen = w['herds'][hid].setdefault('ox', {'born': [], 'births_milli': 0, 'milk_until': 0, 'underfed_days': 0})
+            P._produce(w, hid, 'ox', 1)
+            oxen['born'].append(w['seconds'])
+            return
+    P._produce(w, hid, kind, 1)
+    herd['born'].append(w['seconds'])
+
+
 def build(w, cast):
     """Record the birth times of the cast's starting animals (spread over their ages)."""
     w['herds'] = {}
@@ -60,6 +217,7 @@ def _adults(w, herd, spec):
 def day(w):
     """One day of every household's livestock."""
     P = _p()
+    share_barn_hay(w)
     doy = _day_of_year(w)
     grazing = data()['grazing_season_days'][0] <= doy < data()['grazing_season_days'][1]
     demand = sum(species()[k]['pasture_m2_per_head'] * len(h['born'])
@@ -74,7 +232,7 @@ def day(w):
         free = sum(2 * HOUR for p in P._able(w, hid)) if hid in w['households'] and plots.free_animal_care(w) else 0
         care_given = w['care_today'].get(hid, 0) + free
         care = min(100, care_given * 100 // care_needed) if care_needed else 100
-        for kind, herd in herds.items():
+        for kind, herd in list(herds.items()):
             spec = species()[kind]
             heads = len(herd['born'])
             if not heads:
@@ -137,8 +295,7 @@ def day(w):
                     herd['births_milli'] += females * spec['births_per_female_per_year_x100'] * 10 // 365
                     while herd['births_milli'] >= 1000:
                         herd['births_milli'] -= 1000
-                        P._produce(w, hid, kind, 1)
-                        herd['born'].append(w['seconds'])
+                        _born(w, hid, kind, herd)
                         if spec.get('milk_days_after_birth'):
                             herd['milk_until'] = max(herd['milk_until'], w['seconds'] + spec['milk_days_after_birth'] * DAY)
             # Old age, and starvation after 10 underfed days (one animal at a time).
@@ -160,13 +317,13 @@ def day(w):
             cull(w, hid, small_only=True)
 
 
-def slaughter(w, hid, kind, why):
-    """Kill one animal (the oldest) for its meat, hide and tallow."""
+def slaughter(w, hid, kind, why, youngest=False):
+    """Kill one animal (the oldest, or the youngest) for its meat, hide and tallow."""
     P = _p()
     herd = w['herds'][hid][kind]
     if not herd['born']:
         return False
-    herd['born'].pop(0)
+    herd['born'].remove(max(herd['born']) if youngest else herd['born'][0])
     P._consume(w, hid, kind, 1)
     for product, grams in species()[kind].get('slaughter', {}).items():
         P._produce(w, hid, product, grams)
@@ -184,9 +341,22 @@ def cull(w, hid, small_only=False):
         import plots
         own = plots.herd_target(w, hid, kind)
         target = own if own is not None else spec.get('herd_target')
-        excess = len(herd['born']) - target if target else 0
+        prof = profile(w)
+        cap = class_cap(w, hid, kind)
+        if cap is not None:  # livestock-3 (proposed): what a household of its class may keep
+            target = min(target, cap) if target is not None else cap
+        if prof and kind == 'ox':  # livestock-2: the team is kept; young bulls beyond it go to slaughter
+            adults = len(_adults(w, herd, spec))
+            keep = max(prof['ox_team'], adults) if adults >= prof['ox_team'] else len(herd['born'])
+            excess = len(herd['born']) - (min(keep, cap) if cap is not None else keep)
+            for _ in range(max(0, excess)):
+                slaughter(w, hid, kind, f'livestock-2: a young bull beyond the team of {prof["ox_team"]}', youngest=True)
+            continue
+        excess = len(herd['born']) - target if target is not None and (target or cap is not None) else 0
         for _ in range(max(0, excess)):
-            slaughter(w, hid, kind, f'livestock-1: above the herd target of {target}')
+            slaughter(w, hid, kind, f'livestock-1: above the herd target of {target}'
+                      + (f' (livestock-3: a {w["households"][hid].get("wealth_class", "modest")} household keeps '
+                         f'up to {cap})' if cap is not None and cap == target else ''))
 
 
 def slaughter_for_food(w, hid):

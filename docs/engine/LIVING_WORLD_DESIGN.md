@@ -2260,7 +2260,10 @@ on a grant may ask a nearby council. The vote and the amounts are Claude's numbe
   built yet: the duke's court waits for outside authority (C4.4). **Permission (user, 2 December 2026,
   10:46 PM Halifax, "Its council votes"):** the largest settlement's council votes on each founding
   (yes if more generous than cautious, or it has plenty); if yes, the councils within a day's walk vote
-  on what to give. Until then the built version (the crowded place's own leader orders it, and a
+  on what to give. **Built (3 December 2026).** Claude's numbers, for review: the givers are every
+  settlement within 30 km of the new site, nearest first; the start-up food is shared out until the
+  founders have been given 60 days in all; each giver that votes yes also gives a tenth of its treasury;
+  the monthly help (1 penny a month per household of the new place) is split among the givers. Until then the built version (the crowded place's own leader orders it, and a
   player may ask) stands in.
 - In Rise the founder asks in person (`ask_help` at the council's settlement), at most once in 30 days.
   In the test game, Greywater Reach's council voted no.
@@ -2313,13 +2316,220 @@ options from working as chosen:
 
 The adopted profiles are unchanged: a 12-day duchy check gives the same result, byte for byte.
 
-**The rerun on the adopted rules (stopped after 2 of 25 years at the user's request).** Year 1:
-6,940 people, 141 deaths and none from hunger, poor short of food on 3.8% of days, coin +16% (+39% on the
-old rules). Year 2: 7,007 people, 173 deaths and none from hunger, poor short on 9.8% of days, coin -9%.
-The carriers keep coin and buy imports. No hamlet was founded in year 2, because no crowded place had 5
-households with 60 days of food. Families still move a lot (Henmere took 173 people and lost 157), which
-needs looking at. Henmere grew to town size and got its own carrier with an empty purse. The yearly files
-are in the project files under `duchy-25-years-proposed/`.
+**The rerun on the adopted rules, 25 years (finished 3 December 2026, code as released in 3.5.9.6).**
+The duchy starved: 6,827 people became 5,896, and 3,054 died of hunger (145 on the old rules). Year kinds:
+15 ordinary, 4 good, 4 poor, 2 bad.
+
+- Two famines, each started by a bad year: the city lost 814 people in year 7; after a recovery (years 18 to
+  22, poor short on 7% to 8% of days), Henmere lost 315 in year 24 and Norhurst 639 in year 25.
+- Coin drains out of the duchy: abroad it earns 160,000 to 200,000 farthings a year after the price drop,
+  while the carriers spend 280,000 to 370,000 on outside goods. Coin fell from 1.77 million to 0.51 million by
+  year 14.
+- Carriers sit on about 400,000 farthings and tens of tonnes of grain while people starve (they buy village
+  grain at 80% and sell at full price). 97% of the city's household coin was in the richest tenth.
+- In bad years the city cannot get food: outside food is capped at one visit per 100 people, and villages keep
+  60 days for themselves.
+- One founding (year 3, five single people); afterwards no crowded place had 5 households with 60 days of food.
+- Families still move 300 to 880 times a year. Hamlet buildings at 0%: 16 of 444 (44 on the old rules).
+
+**The user's answers (3 December 2026, 8:47 AM Halifax), built as profile `carrier-3`:**
+
+- Coin draining away, "Both": outside buyers pay 10% less per 50 tonnes a hub sold them that year, never
+  below 50% (was per 10 t, floor 20%); and carriers buy outside goods only with coin they earned abroad
+  that year, plus one ordinary visit's purse.
+- Food in bad years, "Both": the cap on food from beyond the duchy doubles in a poor year and lifts in a
+  bad one (outside food at full outside prices); and food a carrier has held unsold for 4 visits sells 10%
+  cheaper at each visit after, down to 50% (Claude's numbers from the card, for review).
+
+`carrier-2` keeps its meaning. Rise (`rise-world-1`) now uses `carrier-3`.
+
+**25 years on `carrier-3` (3 December 2026).** 6,827 people became 8,843; 359 died of hunger (3,054 on
+`carrier-2`, 145 on the original rules). The worst year was 7 (bad and wet): 201 hunger deaths, against 986.
+Poor households were short on at most 17.5% of days (the year after a bad year) and on 5% to 10% in
+ordinary years. Coin never fell more than 6.2% in a year, but grew fourfold (tenfold on the original rules),
+and the carriers ended holding about 1.4 million farthings. Five hamlets were founded, all named "New City",
+because the duchy has no place names yet. Families still move about 800 times a year. Hamlet buildings at
+0%: 8 of 472. Files: project files, `duchy-25-years-carrier-3/`. The yearly files and a summary are in the project files
+under `duchy-25-years-proposed/`.
+
+### Stabilising the duchy (4 December 2026; proposals NOT adopted)
+
+The user's direction of 4 December 2026: stop building new systems and make the First Duchy survive 25
+years, with a pass/fail bar run before every release. This branch starts from the `carrier-3` fixes and the
+everyday verbs. It finds the causes of the three problems left open by the 25-year run on `carrier-3`.
+
+- **Hamlets all named "New City" (bug, fixed).** The founding code looked up place names in the wrong
+  file, under the wrong key, so every founding fell back to "New" plus the founding settlement's name. New
+  settlements now take a name built from the duchy's own place-name parts, never one already in use.
+- **Coin grew fourfold.** Every year the carriers sold about 16,000 tonnes of timber, thatch and wattle
+  beyond the duchy (11,000 t of timber in year 1), and brought back about 25 tonnes of goods. Outside
+  buyers took everything at no less than half price, so the duchy's coin grew by the difference. Nothing in
+  the rules limits how much a carrier can sell abroad. The treasuries also grow (113,000 to 1.37 million
+  farthings), because they have little to spend on.
+- **Families moved too often.** In the first year, hungry families who moved arrived with no coin and
+  almost no food. 77% to 86% of them were still short of food in their new home, so after the 90 days of
+  help they moved again. On `carrier-3`, some people moved 7 times in 3 years (Henmere and Saltmere
+  traded the same families back and forth).
+
+**Proposed (Claude's numbers, for the user's choice in the weekly batch):**
+
+- `carrier-4`: outside buyers at a hub take, each year, goods worth no more than that hub's carrier spent
+  beyond the duchy that year, plus 5%. A carrier also stops buying goods other than food from settlements
+  once its cart holds 4 ordinary visits' worth, so it does not pay out coin for goods nobody will take.
+- `carrier-4b` (an alternative): thatch and wattle are never sold beyond the duchy. Tried for one year:
+  timber alone still made coin grow 21%, so it is not recommended.
+- `region-settle-5`: a household that moved because it was hungry stays a full year (was 90 days) before
+  it can move again, so it sees a harvest in its new home.
+- Release pass/fail bars A, B and C (`data/release_bar.json`, recommended B; the user chooses), checked by
+  `tools/duchy_bar.py`. The 25-year run on `carrier-3` fails all three: in year 7, 2.85% of people died of
+  hunger.
+
+**3 years with `carrier-4` and `region-settle-5`, against `carrier-3` and `region-settle-4`:** coin 1.52M to
+1.52M (to 2.42M); hunger deaths 0 (11); people moving in 170, 291 and 228 a year (206, 650 and 433). In year
+2, the settlements' coin fell 10.4%, just over the 10% target: the coin went into the carriers' purses, which
+grew by 175,000. Carriers still keep their profit and have little to spend it on (open).
+
+**Further causes found by the long run (4 to 5 December 2026), proposed in `region-settle-5`, not adopted:**
+
+- `carrier-4` first try hurt the poor in bad years: in the bad year 4 poor households were short on 24.5% of days
+  (11.8% on `carrier-3`), because the poor live through bad years by selling gathered timber, thatch and wattle.
+  So the outside limit and the cart limit now lift in poor and bad years, as the user's outside food cap does.
+- Newcomer floods: in bad years hungry families pour into one place (Thornden took 166 newcomers in year 7 and
+  119 people died of hunger there). Proposed: a place takes newcomers only while those who came in the last 365
+  days are under 10% of its people (a place with none can always take one household). Without it, year 7 had
+  261 hunger deaths; with it, 47.
+- No help for able-bodied poor: the adopted care (kin, steward, almshouse) is for households with nobody able to
+  work, and paid community work happens only when buildings need repair, so families starved beside full
+  treasuries (Henmere, year 6: 67 hunger deaths, 20,334 farthings in its treasury). Proposed relief work: while a
+  household with an able adult holds under 5 days of food and the treasury can pay, the leader hires one adult from
+  it for the day at a labourer's wage, on repairs or else on roads and ditches.
+
+**20 years with `carrier-4` and `region-settle-5` (all of the above).** 6,827 people became 8,527 by year 20; 47
+died of hunger in 20 years (352 in the same 20 years on `carrier-3`); the worst year was the bad year 7, with 20
+(201 on `carrier-3`). Coin went from 1.52 million to 2.20 million (5.88 million by year 20 on `carrier-3`).
+About 300 people moved in a year (about 800). Nine hamlets were founded, each with its own name. The proposed
+bar A passes; bar B fails, because treasuries ran dry by year 8 and poor households were then short on up to
+18.7% of days in ordinary years (years 12, 13 and 17), though almost nobody died. Years 21 to 25 were not run:
+the cloud run stopped at its time limit (about 10 to 17 minutes a year). Files: project files, `duchy-stabilise/`.
+
+**The user's choices on the stabilising decisions (8 December 2026, 10:00 PM Halifax):**
+
+- Decision 1, coin: option 2, nearly balanced trade (`carrier-4` adopted; `carrier-4b` not adopted).
+- Decision 2, moving: option 3 with a 2-year stay: a household that moved because it was hungry stays 730 days
+  (the user's number; 365 was proposed) before it can move again, and a place takes newcomers only while those who
+  came in the last 365 days are under 10% of its people (Claude's number, for review). In `region-settle-5`.
+- Decision 3, help for hungry families who can work: option 2, relief work paid by the treasury (the 5 days of food
+  is Claude's number, for review). In `region-settle-5`.
+- Decision 4, the release bar: bar B ("hard but not fatal", `data/release_bar.json`, every number Claude's, for
+  review). Before every release, run `python -B tools/duchy_years.py --proposed --carrier carrier-4 --settle
+  region-settle-5 --years 25 --out DIR` and then `python -B tools/duchy_bar.py DIR`, which exits 1 when bar B fails.
+  The 20-year run (with the proposed 365-day stay) passed bar A but failed bar B on poor households short of food
+  in years 12, 13 and 17, after the treasuries ran dry.
+
+New Rise games (`rise-world-1`) now use `region-settle-5` and `carrier-4`; a saved game keeps the profiles it
+started with, and `region-settle-4` and `carrier-3` keep their meaning. The 25-year run with the 2-year stay has
+not been run yet (long runs go on the user's computer).
+
+**What wears the duchy down (10 December 2026).** The 25-year run on the user's computer (1-year stay) failed every
+bar: 156 hunger deaths in year 24 and 445 in year 25, poor households short of food on 27-32% of days in years 23-25.
+The adopted version (2-year stay), run in the cloud, failed bar B already in year 12 (poor short 17.7%). Three things
+wear the duchy down from year 1: the home-plot cuts of `plots-2` multiply and round down, so herds ratchet to nothing
+(cows 437 to 11 by year 20) and nothing ever makes a new ox; the treasuries take in only about 29,000 farthings a year
+across the duchy (year 14: hamlet due 17,017, heirless coin 4,906, market tolls 4,118, market sales 3,069) and are
+empty by year 8; and households with no farmer in the small places go hungry (22% short) even after full harvests.
+Options were put to the user in the doc "Duchy wear-down: rule options".
+
+**The user's answers (10 December 2026, 6:28 PM Halifax):**
+
+- Animals: "Livestock need other uses, cows produce milk, produce offspring, are slaughtered for beef. Oxen are used
+  to pull carts. Goats and Sheep for Milk and wool, etc, etc. Settlements can build barns, stables, hitching posts,
+  etc, etc." Livestock uses and farm buildings are to be designed as options with numbers, described in this
+  engine's own terms. Until then the home-plot cuts are
+  built as the recommended option 1B (`plots-3`, PROPOSED, not chosen): only the largest cut applies, and a home keeps
+  at least 1 of each animal its allowance gives it (Claude's floor).
+- Treasuries: taxes ("There are only two things in life that are certain.... death... and... TAXESSSSSSSS"), taken
+  as option 2D: every household pays 1 farthing a month to its settlement's treasury, everywhere, if it has it (the
+  hamlet rate of 2 December), and carriers pay a toll of 5% of the coin that changes hands at each visit to that
+  settlement's treasury (5% is Claude's number, for review). In `region-settle-6` and `carrier-5`.
+- Hamlets: "Largest settlements are gonna learn the hard way that being the largest and the boss, means supporting
+  and coordinating the smaller ones." Built in `region-settle-6`: each month the largest settlement's treasury must
+  send each smaller settlement in the region the coin for relief work for its hungry households that its own
+  treasury cannot cover: 10 days of a labourer's wage per hungry household, up to half of the largest settlement's
+  treasury in a month (10 days and half are Claude's numbers, for review). There is no vote: it is the duty of the
+  largest.
+
+**What livestock are for: the user's choices (10 December 2026, 6:50 PM Halifax, "3 / 2 / 1 / 1/2/3").** To be built
+as the opt-in profile `livestock-2` (`livestock-1` keeps its meaning); every number below is Claude's, for review.
+
+- 4a, option 3, where new oxen come from: both. Half of all calves are bulls; a household short of its team raises
+  one as an ox (ready at 3 years, the age already in the data) and the rest go to market or slaughter. Carriers also
+  bring grown oxen and horses from beyond the duchy to sell at markets.
+- 4b, option 2, what oxen and horses do: carts and ploughs. Each carrier's cart needs a pair of oxen or one horse,
+  and the carrier buys new beasts from settlements as its own age; without a team the cart stops. A farm with an ox
+  team needs half the ploughing work.
+- 4c, option 1, shelter: a home with a byre may keep 2 more cows or oxen, a sheepfold lets a household keep a flock
+  of up to 20 sheep, and a pigsty 2 more pigs. Homes without shelter keep what they keep today.
+- 4d, options 1, 2 and 3, barns and hitching posts: a settlement with a barn makes hay together on a work day and
+  shares it out in winter to households that run short; a barn also adds storage to the home that builds it; a
+  market with hitching posts and a stable lets carriers stay overnight and call every 5 days instead of 7.
+
+Built (10 December 2026) as `livestock-2` (`data/animals.json`, opted into with `rules.livestock`) and `carrier-6`
+(`data/region_trade.json`); not yet run in a duchy simulation (the user asked for no simulations for now), and new
+Rise games do not use them yet. What each part does, and where it falls short:
+
+- Calves: every second calf is a bull and joins the household's oxen; a team of 2 grown oxen is kept and young bulls
+  beyond it are slaughtered in the slaughter season, youngest first.
+- Ploughs: a household with a team of 2 grown oxen needs half the sowing work.
+- Oxen and horses from carriers: each week at its hub a carrier buys up to 1 ox and 1 horse from beyond the duchy and
+  carries them for sale; at a visit, a household that works a field but lacks its team buys one grown ox if it holds
+  20 days of food and the coin. No one buys horses yet except the carriers themselves.
+- Carts: a carrier sets out with a pair of oxen; a cart moves only behind 2 grown oxen or 1 grown horse. A carrier
+  short of its team first uses a beast it carries for sale, then buys grown oxen at its hub from households with
+  more than their own team. With no team the cart stands idle and the round is missed.
+- Shelter: a household that owns a byre may keep 2 more cows, a pigsty 2 more pigs. Every byre, pigsty and sheepfold
+  in a generated settlement belongs to the community today, and nothing yet makes a household build one, so this
+  has no effect until a rule for building them is chosen. The sheepfold's flock of 20 sheep is already every
+  household's sheep target, so the sheepfold adds nothing.
+- Barns: a settlement with a community barn holds a hay day on its monthly work day in the grazing season while the
+  barns have room (30 t each); each household that can spare an adult with a sickle sends one, unpaid. In winter
+  households whose grazing animals have no hay that day get a day's hay from the barn. A barn's storage for the home
+  that builds it (4d option 2) has no effect: the engine does not limit storage yet.
+- Quick calls: the engine has no hitching-post building, so a hub whose market place also has a stable stands for
+  both, and its carrier's round runs every 5 days instead of 7.
+
+**Realistic herds by class (10 December 2026, 9:58 PM Halifax, the user: "Plot sizes need to be balanced for
+realistic capacities. A poor family having 20 sheep makes little sense").** Options in the doc's Decision 5. Built
+while the user decides, as `livestock-3` (PROPOSED, not chosen): `livestock-2` with caps by wealth class for every
+animal (poor / modest / comfortable / wealthy: sheep 4/20/40/80, cows 1/2/3/6, oxen 0/2/4/4, pigs 2/4/4/10, goats
+2/3/4/6, hens 6/12/16/20; Claude's numbers, read from manor records in C. Dyer, *Peasants Making History*). Fields
+stay play-scale (recommended option 5b-1).
+
+The user's answer (10 December 2026, 10:11 PM Halifax): "1+2. Lower class citizens with a larger plot can hold more,
+if they can afford more." Built into `livestock-3`: a household keeps the larger of its class cap and what the land
+it works carries (per 10 hectares of field: 40 sheep, 5 cows, 5 oxen; Claude's numbers, from yardland stints), but
+more than its class cap only while it holds all the winter hay its grazing animals need (Claude's reading of
+"afford"). With play-scale fields (about 650 m2) the land rarely carries more than the class cap; whether fields
+become realistic acreage is asked separately. Not yet chosen as the default for new games, and not yet simulated.
+
+**Realistic land (10 December 2026).** The user chose realistic land as its own step (10:13 PM Halifax), agreed that
+the City buys most of its food ("that's how cities tend to be"), and chose Decision 6 options 6a-1, 6b-1 and 6c-2
+("1 / 1 / 2", 10:44 PM). Built as `land-1` (`data/land.json`, `runtime/land.py`, opted into with `rules.land`;
+every number Claude's, for review):
+
+- Holdings by class: households with a farmer hold poor 1 ha, modest 6 ha, comfortable 12 ha, wealthy 24 ha, as far
+  as the land fit for the plough within reach allows (the last get what is left). Others keep their garden beds and
+  buy their bread. A new household (a wedding, or movers) takes up 1 ha while land is left.
+- Three fields: a third winter grain (wheat or rye, sown 1 October to late November, ripe 1 August), a third spring
+  grain (barley, oats or pulses, sown March and April, ripe mid-August), a third fallow, grazed (its area adds to
+  the common pasture). Fields turn over in mid-September. A settlement farm's fields take turns the same way.
+- Real seasons, kinder yields: one grain harvest a year at 1.5 times the real yields; garden vegetables only from
+  mid-March to mid-July sowings, at their real growing time. Field work: 40 hours a hectare to plough and sow, 20 to
+  weed, 60 to reap and cart.
+- Start: on 1 January the winter field is sown and a farming household holds its own grain until the first harvest
+  plus 30 days, with seed put by for the spring sowing.
+
+Tested by unit tests only (the user asked for no simulations); it reshapes the whole food economy, so a duchy run is
+needed, with the user's go-ahead, before it becomes the default for new games.
 
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
 
@@ -2352,6 +2562,14 @@ The Rise campaign rebuilt on the region, settlement and carrier systems
   their own settlement, public news where they are, and the carrier's news of its round when
   it calls. Views show only what the founder can see.
 - **Free text:** `freetext-1` with option 1 for F1 to F4, and Grounded contests (adopted).
+- **Everyday play (`rise-world-2`, 3 December 2026, PROVISIONAL):** free text also reads everyday
+  verbs (gather, fetch water, build, sow, tend, harvest, cook, eat, buy, sell, rest), each played by
+  an existing household action while the world's clock runs (`freetext-2`, `runtime/everyday.py`),
+  and the carrier really calls at the player's place. An action the engine cannot read or play gets a
+  question or a reason, never nothing. **Adopted by the user, 3 December 2026:** an action with no
+  length lasts one hour (E1); water becomes a stored supply, 30 minutes and 20 litres a trip, cooking
+  uses it first (E2, rule `water-1`); the founder can deal with the carrier from 10 AM to 4 PM on its
+  visit day (E4); "I eat" means the household's next mealtime (E3). Details: FREE_TEXT_ENGINE_DESIGN.md.
 - **Asking for help:** while visiting a settlement, the founder can ask its council to sponsor their
   new place (see sponsorship above). The council votes; the engine decides.
 - **Commands are atomic and played once:** a request id is played only once, and a command

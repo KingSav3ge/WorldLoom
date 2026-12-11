@@ -118,12 +118,17 @@ def limits(spec, allow, *, wealth, able, level, site=None, short_days=0, hay_sho
     if not c:
         return out, []
     why = []
+    largest_only = c.get('cuts') == 'largest_only'  # plots-3 (PROPOSED 10 December 2026): cuts do not multiply
+    pending = {}
 
     def cut(keys, permille, reason):
         if permille >= 1000:
             return
         for k in keys:
-            out[k] = out[k] * permille // 1000
+            if largest_only:
+                pending[k] = min(pending.get(k, 1000), permille)
+            else:
+                out[k] = out[k] * permille // 1000
         why.append(reason)
 
     a = c['affluence_permille'].get(wealth, 1000)
@@ -150,6 +155,16 @@ def limits(spec, allow, *, wealth, able, level, site=None, short_days=0, hay_sho
         cut(sup['cut_when_short'], sup['cut_permille'], f'short of food for {short_days} days: cannot keep what it has')
     if hay_short:
         cut(sup['grazers'], sup['cut_permille'], 'not enough hay put by for the winter')
+    if largest_only:
+        for k, permille in pending.items():
+            out[k] = out[k] * permille // 1000
+        floor = c.get('floor_animals', 0)
+        no_woods = {k for k, need in c.get('site', {}).get('need_woodland_permille', {}).items()
+                    if site is not None and site.get('woodland_permille', 1000) < need}
+        cap = perm.get('max_home_animals')
+        for k in spec['home_animals']:
+            if allow.get(k, 0) >= floor and k not in no_woods:
+                out[k] = max(out[k], min(floor, cap) if cap is not None else floor)
     if out.get('garden_m2') is not None and allow['garden_m2']:
         out['garden_m2'] = max(spec['garden_bed_m2'], out['garden_m2'])  # every home keeps at least one bed
     return out, why
@@ -321,11 +336,13 @@ def herd_target(w, hid, kind):
     farm = w['plots']['farm']
     if farm and hid == farm['account']:
         return farm['targets'].get(kind)
+    import animals
+    extra = animals.shelter_bonus(w, hid, kind) if hid in w['households'] else 0  # livestock-2: shelter
     if hid in w['households'] and kind in spec['home_animals']:
         home = _home(w, hid)
         allow = home['limits'][kind] if 'limits' in home else spec['allowances'][home['kind']][kind]
-        return allow or None
-    return None
+        return (allow + extra) or None
+    return extra or None
 
 
 # ---------------------------------------------------------------- chores

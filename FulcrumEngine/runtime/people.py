@@ -15,6 +15,7 @@ from pathlib import Path
 
 import abilities
 import animals
+import land
 import community
 import construction
 import demography
@@ -119,6 +120,7 @@ def build(cast=None):
         w['affinity'][a][b] = w['affinity'][b][a] = value
     cooking.build(w)
     feasts.build(w)
+    land.lay_out(w, cast)  # land-1 (user, 10 December 2026): realistic holdings; nothing without rules.land
     for stock in w['stocks'].values():
         for material, q in stock.items():
             w['ledger']['opening'][material] = w['ledger']['opening'].get(material, 0) + q
@@ -286,6 +288,8 @@ def _work(w, person, hour, routine, summary=False):
         return
     if cooking.fuel_hour(w, person, hour):
         return
+    if cooking.water_hour(w, person, hour):
+        return
     if community.hour(w, person, hour):
         return
     if plots.chore_hour(w, person, hour):
@@ -424,8 +428,9 @@ def fields_of(w, household):
     return cache[1].get(household, [])
 
 
-def _farm(w, person, seconds, household=None, plot_only=False):
-    """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none."""
+def _farm(w, person, seconds, household=None, plot_only=False, only=None):
+    """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none.
+    only: 'harvest', 'tend' or 'sow' limits the hour to that job (a player's everyday verb, everyday.py)."""
     p = w['people'][person]
     household = household or p['household']
     mine = fields_of(w, household)
@@ -433,16 +438,21 @@ def _farm(w, person, seconds, household=None, plot_only=False):
         mine = [k for k in mine if w['fields'][k].get('plot')]
     if not any(w['fields'][k]['state'] != 'growing' or w['fields'][k]['tended'] < w['fields'][k]['tend_needed'] for k in mine):
         return False
-    seconds = abilities.effective(w, person, 'work', 'farm', seconds, seconds)
     ripe = [k for k in mine if w['fields'][k]['state'] == 'ripe']
     tend = [k for k in mine if w['fields'][k]['state'] == 'growing' and w['fields'][k]['tended'] < w['fields'][k]['tend_needed']]
     empty = [k for k in mine if w['fields'][k]['state'] == 'empty']
+    if only is not None:
+        assert only in ('harvest', 'tend', 'sow'), only
+        ripe, tend, empty = (ripe if only == 'harvest' else []), (tend if only == 'tend' else []), (empty if only == 'sow' else [])
+        if not (ripe or tend or empty):
+            return False
+    seconds = abilities.effective(w, person, 'work', 'farm', seconds, seconds)
     p['location'] = 'fields'
     if ripe:
         f = w['fields'][ripe[0]]
         f['harvest_worked'] += seconds
         if f['harvest_worked'] >= f['harvest_needed']:
-            plan = materials.crop_plan(f['crop'], f['area_m2'])
+            plan = land.plan(w, f)
             care = max(25, min(100, f['tended'] * 100 // f['tend_needed']))
             crop = plan['harvest_g'] * care // 100 * w['conditions']['harvest_percent'] // 100
             _produce(w, household, plan['food'], crop)
@@ -467,15 +477,21 @@ def _farm(w, person, seconds, household=None, plot_only=False):
         return True
     for key in empty:
         f = w['fields'][key]
-        plan = materials.crop_plan(f['crop'], f['area_m2'])
+        if not land.can_sow(w, f):
+            continue  # land-1: not this season's sowing days
+        plan = land.plan(w, f)
         if f['sow_worked'] == 0 and not f.get('seed_ready'):
             if not production.take_seed(w, household, plan, person):
                 continue
             f['seed_ready'] = True
         f['sow_worked'] += seconds
         production.wear(w, household, ['spade'], seconds)
-        if f['sow_worked'] >= f['sow_needed']:
-            f.update(state='growing', sown_at=w['seconds'], tended=0, sow_worked=0, seed_ready=False)
+        need = f['sow_needed']
+        if animals.has_team(w, f['household']):  # livestock-2: an ox team does much of the ploughing
+            need = need * animals.profile(w)['plough_with_team_permille'] // 1000
+        if f['sow_worked'] >= need:
+            f.update(state='growing', sown_at=w['seconds'], tended=0, sow_worked=0, seed_ready=False,
+                     grow_seconds=land.grow_seconds(w, f, plan))
             _record(w, person, f'sowed {materials.display(plan["seed"], plan["seed_g"])} of {f["crop"]}',
                     'seed-1: seed from the seed store, spare crop, or bought', field=key, kind='sowed')
         return True
@@ -505,11 +521,12 @@ def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bough
             break
         grams = min(w['stocks'][seller][material], materials.grams_for_kcal(material, want_kcal - bought))
         afford = w['stocks'][household].get('money', 0)
-        cost = _price(w, material, grams)
+        pct = w.get('carrier_sells_percent', {}).get(material, 100) if seller == 'trader' else 100  # carrier-3
+        cost = _price(w, material, grams) * pct // 100
         if cost > afford:
             import money
-            grams = min(grams, money.quantity_for(material, afford, w['currency']))
-            cost = _price(w, material, grams)
+            grams = min(grams, money.quantity_for(material, afford * 100 // pct, w['currency']))
+            cost = _price(w, material, grams) * pct // 100
         if grams <= 0 or cost > afford:
             continue
         _move(w, seller, household, material, grams, why)
@@ -568,11 +585,16 @@ def _trader(w):
     for food, grams in feasts.trader_brings(w).items():
         _produce(w, 'trader', food, grams * scale)  # feasts profiles only
     feasts.at_trader(w)
+    flows = w.get('trade_flows', {})
+    turnover_before = flows.get('to_village', 0) + flows.get('from_village', 0)
     # Finite demand each visit; trade-1 adds worked and animal goods (and optionally grain).
     keep, wants = economy.trader_terms(w, spec['keep_g'], spec['buys_up_to_g'], scale)
     grain = economy.grain_terms(w, scale)
     if grain:
         wants.update(grain[1])
+    for material, room in w.get('carrier_buys_up_to', {}).items():  # carrier-4 (proposed): the cart is full
+        if material in wants:
+            wants[material] = min(wants[material], room)
     for household in sorted((h for h in w['households'] if w['households'][h]['auto'] and living(w, h)),
                             key=lambda h: food_days_x10(w, h)):
         head = living(w, household)[0]
@@ -605,6 +627,7 @@ def _trader(w):
             earned += pay
         _repay_credit(w, household)
         _buy_tools_and_seed(w, household)
+        animals.buy_team_beast(w, household)
         if food_days_x10(w, household) < 200 and w['stocks'][household].get('money', 0) > 0:
             want = 30 * daily_need(w, household) - food_kcal(w, household)
             got = _buy_food(w, household, 'trader', want, why='bought from the trader')
@@ -635,6 +658,16 @@ def _trader(w):
                         'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward', kind='defaulted')
                 _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
     community.buy_from_trader(w)
+    toll_percent = w.get('carrier_toll_percent')
+    if toll_percent and incoming is not None:  # carrier-5 (user, 10 December 2026: taxes)
+        flows = w.get('trade_flows', {})
+        turnover = flows.get('to_village', 0) + flows.get('from_village', 0) - turnover_before
+        toll = min(turnover * toll_percent // 100, w['stocks']['trader'].get('money', 0))
+        if toll > 0:
+            _pay(w, 'trader', 'treasury', toll, 'carrier toll')
+            _record(w, None, f'the carrier paid a toll of {_display_money(w, toll)}',
+                    f'carrier-5 (user rule: taxes): {toll_percent}% of the {_display_money(w, turnover)} that changed '
+                    f'hands at this visit goes to the treasury', kind='carrier_toll')
     out = {}
     for material, q in list(w['stocks']['trader'].items()):
         if q:
@@ -664,7 +697,7 @@ def _buy_tools_and_seed(w, household):
     account = production.seed_account(w, household)
     for f in w['fields'].values():
         if f['household'] == household and f['state'] == 'empty':
-            plan = materials.crop_plan(f['crop'], f['area_m2'])
+            plan = land.plan(w, f)
             short = plan['seed_g'] - w['stocks'][account].get(plan['seed'], 0)
             if short > 0:
                 got = buy(plan['seed'], short, 'bought seed from the trader')
@@ -1147,6 +1180,7 @@ def _hour(w):
         _night_theft(w)
     if hour == 5:
         plots.day(w)
+        land.day(w)
         animals.day(w)
         demography.day(w)
         abilities.day(w)
@@ -1239,6 +1273,10 @@ def _work_block(w, person, hour, routine, hours):
     if hours > 1 and w['people'][person].get('fuel_hours', 0) > 0:
         with _span(1):
             if cooking.fuel_hour(w, person, hour):
+                hours -= 1
+    if hours > 1 and w['people'][person].get('water_hours', 0) > 0:
+        with _span(1):
+            if cooking.water_hour(w, person, hour):
                 hours -= 1
     with _span(hours):
         _work(w, person, hour, routine, summary=True)
