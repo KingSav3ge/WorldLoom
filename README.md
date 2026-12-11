@@ -8,7 +8,8 @@ not yet qualified; see [docs/TARGET_5_0.md](docs/TARGET_5_0.md).
 
 ## Play on Windows
 
-Double-click **`Start-WorldWard.cmd`**. It starts a private host on this computer
+Run **`WorldWard-<edition>-Setup.exe`** once, then open **WorldWard** from the Start
+menu or the desktop. Without the installer, double-click **`Start-WorldWard.cmd`**. It starts a private host on this computer
 (`127.0.0.1` only) and opens WorldWard in your browser. Each launch stops any
 earlier WorldWard host and starts a fresh one; closing the WorldWard window, or
 leaving the page closed for two minutes, ends the host. No host is left running.
