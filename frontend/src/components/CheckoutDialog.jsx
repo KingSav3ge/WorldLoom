@@ -4,6 +4,7 @@ import { CreditCard, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
+import { LegalLinks } from "@/components/LegalLinks";
 
 export const CheckoutDialog = ({ item, providers, onClose }) => {
   const [busy, setBusy] = useState(false);
@@ -28,7 +29,8 @@ export const CheckoutDialog = ({ item, providers, onClose }) => {
           <span className="font-mono">{busy ? <Loader2 size={14} className="animate-spin" /> : `$${item?.price?.toFixed(2)} USD${item?.interval ? ` / ${item.interval}` : ""} + tax if applicable`}</span>
         </Button>
         <p className="text-[11px] text-dust -mt-1">Secure Stripe checkout. You get an emailed receipt or invoice.</p>
-        <div className="space-y-3 pt-2" data-testid="store-checkout-coming-soon">
+        <LegalLinks prefix="checkout" lead="By paying you agree to the " />
+        {providers.length > 0 && <div className="space-y-3 pt-2" data-testid="store-checkout-coming-soon">
           {providers.map((p) => (
             <Button key={p.id} variant="outline" disabled aria-disabled="true"
               className="w-full h-11 justify-between border-line opacity-60 cursor-not-allowed" data-testid={`store-checkout-${p.id}-btn`}>
@@ -36,7 +38,7 @@ export const CheckoutDialog = ({ item, providers, onClose }) => {
               <span className="tactical-label">Coming soon</span>
             </Button>
           ))}
-        </div>
+        </div>}
       </DialogContent>
     </Dialog>
   );

@@ -18,6 +18,8 @@ import GiftClaim from "@/pages/GiftClaim";
 import Store from "@/pages/Store";
 import Storybook from "@/pages/Storybook";
 import Marketplace from "@/pages/Marketplace";
+import About from "@/pages/About";
+import LegalPlaceholder from "@/pages/LegalPlaceholder";
 
 function AppRouter() {
   const location = useLocation();
@@ -27,6 +29,8 @@ function AppRouter() {
       <Route path="/login" element={<AuthPage />} />
       <Route path="/story/:shareId" element={<Storybook />} />
       <Route path="/gift/:code" element={<GiftClaim />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/legal/:doc" element={<LegalPlaceholder />} />
       <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
         <Route path="/library" element={<Library />} />
         <Route path="/start/:entryId" element={<StartSetup />} />

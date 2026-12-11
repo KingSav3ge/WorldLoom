@@ -107,7 +107,7 @@ def ensure_turn(h, cid):
 class TestLibrary:
     def test_status(self):
         r = requests.get(f"{API}/ww/status", timeout=T)
-        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.6"
+        assert r.status_code == 200 and r.json()["build"]["edition"] == __import__("json").load(open("/app/worldward/VERSION.json"))["version"]
 
     def test_library(self, admin):
         d = requests.get(f"{API}/ww/library", headers=admin, timeout=T).json()

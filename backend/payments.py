@@ -16,7 +16,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 from db import db, now_iso
-from billing_rules import charge_refund_status, days_between, gift_days, plan_active, plan_expiry
+from billing_rules import banked_seconds, charge_refund_status, gift_seconds, plan_active, plan_expiry, seconds_between
 import auth
 import emails
 from seed_data import STORE_ITEMS
@@ -28,6 +28,7 @@ CREATOR_SHARE = 0.80
 TAX_CODES = {"campaign": "txcd_10302000", "cosmetic": "txcd_10302000", "subscription": "txcd_10103001"}
 
 stripe.api_key = os.environ["STRIPE_API_KEY"]
+STRIPE_CONFIGURED = bool(stripe.api_key)
 # A publishable key cannot run server calls; fall back to the shared test key so checkout keeps working.
 KEY_PROBLEM = "publishable" if stripe.api_key.startswith("pk_") else None
 if KEY_PROBLEM:
@@ -202,20 +203,20 @@ async def _fulfil(session) -> None:
     elif item["kind"] == "subscription":
         expires = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() + 31 * 86400, tz=timezone.utc).isoformat()
     cur = await db.entitlements.find_one({"user_id": res["user_id"], "item_id": item["id"]}, {"_id": 0})
-    # Banked gift days belong to this subscription; a new purchase starts after they were used.
+    # Banked gift time belongs to this subscription; a new purchase starts after it was used.
     same_sub = bool(cur) and cur.get("subscription_id") == s.get("subscription")
-    keep_days = 0
+    keep = 0
     if cur and not same_sub and item["kind"] == "subscription":
         # Unused gift time (a gift-only plan or banked gift days) carries over to the new subscription.
         now = datetime.now(timezone.utc)
         end = plan_expiry(cur)
         if end and end > now:
             paid_end = now if cur.get("provider") == "gift" else max(now, datetime.fromisoformat(cur["expires_at"]))
-            keep_days = days_between(paid_end, end)
+            keep = seconds_between(paid_end, end)
     await db.entitlements.update_one({"user_id": res["user_id"], "item_id": item["id"]}, {"$set": {
         "kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"], "order_id": s["id"],
         "provider": "stripe", "subscription_id": s.get("subscription"), "granted_at": now_iso(), "expires_at": expires,
-        "cancelled": False, "revoked": False, **({} if same_sub else {"gift_days": keep_days, "gift_codes": cur.get("gift_codes", []) if keep_days and cur else []})}}, upsert=True)
+        "cancelled": False, "revoked": False, **({} if same_sub else {"gift_seconds": keep, "gift_codes": cur.get("gift_codes", []) if keep and cur else []})}}, upsert=True)
     await db.orders.insert_one({"order_id": s["id"], "user_id": res["user_id"], "item_id": item["id"], "title": item["title"],
                                 "provider": "stripe", "currency": "USD", "amount": (s.get("amount_total") or 0) / 100,
                                 "status": "paid", "mocked": False, "created_at": now_iso()})
@@ -255,6 +256,16 @@ async def reconcile_partial_refunds() -> int:
     return fixed
 
 
+async def migrate_gift_days() -> int:
+    """Older entitlements banked fractional gift days; store them as whole seconds."""
+    n = 0
+    async for e in db.entitlements.find({"gift_days": {"$exists": True}}, {"_id": 1, "gift_days": 1}):
+        secs = max(0, int(round(float(e.get("gift_days") or 0) * 86400)))
+        await db.entitlements.update_one({"_id": e["_id"]}, {"$inc": {"gift_seconds": secs}, "$unset": {"gift_days": ""}})
+        n += 1
+    return n
+
+
 async def end_access(session_id: str) -> bool:
     """End what a refunded purchase granted, exactly once (admin refund or Stripe Dashboard refund)."""
     t = await db.payment_transactions.find_one_and_update({"session_id": session_id, "access_ended": {"$ne": True}},
@@ -274,40 +285,61 @@ async def end_access(session_id: str) -> bool:
         key = {"user_id": holder, "item_id": t["item_id"]}
         ent = await db.entitlements.find_one(key, {"_id": 0})
         if gift and gift["gift_code"] in ((ent or {}).get("gift_codes") or []):
-            # A banked gift: remove only its days, never the recipient's own paid plan.
-            days = min(gift_days(gift.get("months") or 0), float(ent.get("gift_days") or 0))
-            await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
-            await db.entitlements.update_one({**key, "gift_days": {"$lt": 1e-6}}, {"$set": {"gift_days": 0}})
+            # A banked gift: remove exactly its seconds, never the recipient's own paid plan.
+            secs = min(gift_seconds(gift.get("months") or 0), banked_seconds(ent))
+            await db.entitlements.update_one(key, {"$inc": {"gift_seconds": -secs}, "$pull": {"gift_codes": gift["gift_code"]}})
         elif ent and (gift or ent.get("order_id") == session_id
                       or (t.get("subscription_id") and ent.get("subscription_id") == t["subscription_id"])):
             await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
     return True
 
 
-def _subscription_of_payment(pi: str) -> Optional[str]:
+def _subscription_of_charge(pi: Optional[str], invoice_id: Optional[str]) -> Optional[str]:
     """Subscription charges carry no session payment intent; find the subscription through its invoice."""
-    pays = stripe.InvoicePayment.list(payment={"type": "payment_intent", "payment_intent": pi}, limit=1).data
-    if not pays:
+    if not invoice_id and pi:
+        pays = stripe.InvoicePayment.list(payment={"type": "payment_intent", "payment_intent": pi}, limit=1).data
+        invoice_id = pays[0].invoice if pays else None
+    if not invoice_id:
         return None
-    inv = stripe.Invoice.retrieve(pays[0].invoice)
+    inv = stripe.Invoice.retrieve(invoice_id)
     parent = (inv.get("parent") or {}).get("subscription_details") or {}
     return parent.get("subscription") or inv.get("subscription")
 
 
-async def _refunded_tx(pi: Optional[str]) -> Optional[dict]:
-    if not pi:
-        return None
-    tx = await db.payment_transactions.find_one({"$or": [{"payment_intent_id": pi}, {"refund_payment_intent": pi}]}, {"_id": 0, "session_id": 1})
-    if tx or not _full_account():
+async def _refunded_tx(charge: dict) -> Optional[dict]:
+    """The purchase a refunded charge belongs to: one-off payment intent, then the plan's invoice or subscription."""
+    pi, inv = charge.get("payment_intent"), charge.get("invoice")
+    sub = charge.get("subscription") or ((charge.get("metadata") or {}).get("subscription_id"))
+    ors = [{"payment_intent_id": pi}, {"refund_payment_intent": pi}] if pi else []
+    ors += [{"invoice_id": inv}, {"refund_invoice": inv}] if inv else []
+    tx = await db.payment_transactions.find_one({"$or": ors}, {"_id": 0, "session_id": 1}) if ors else None
+    if tx:
         return tx
-    try:
-        sub = await _s(_subscription_of_payment, pi)
-    except stripe.error.StripeError as e:
-        logger.warning(f"refund lookup failed: {e}")
-        return None
+    if not sub and _full_account() and (pi or inv):
+        try:
+            sub = await _s(_subscription_of_charge, pi, inv)
+        except stripe.error.StripeError as e:
+            logger.warning(f"refund lookup failed: {e}")
     if not sub:
         return None
-    return await db.payment_transactions.find_one({"subscription_id": sub}, {"_id": 0, "session_id": 1}, sort=[("created_at", -1)])
+    return await db.payment_transactions.find_one({"subscription_id": sub, "payment_status": {"$in": ["paid", "partially_refunded", "refunded"]}},
+                                                  {"_id": 0, "session_id": 1}, sort=[("created_at", -1)])
+
+
+async def _log_unmatched(event: dict, charge: dict):
+    """A refund event no purchase could be matched to: kept once per event for admin review."""
+    logger.warning(f"Unmatched Stripe refund {event.get('id')} (charge {charge.get('id')}, invoice {charge.get('invoice')})")
+    await db.stripe_unmatched_events.update_one({"event_id": event.get("id")}, {"$setOnInsert": {
+        "event_id": event.get("id"), "type": event.get("type"), "charge_id": charge.get("id"),
+        "payment_intent": charge.get("payment_intent"), "invoice": charge.get("invoice"), "customer": charge.get("customer"),
+        "amount": (charge.get("amount") or 0) / 100, "amount_refunded": (charge.get("amount_refunded") or 0) / 100,
+        "reviewed": False, "created_at": now_iso()}}, upsert=True)
+
+
+@router.get("/admin/stripe/unmatched-refunds")
+async def unmatched_refunds(user: dict = Depends(auth.get_current_user)):
+    _admin(user)
+    return await db.stripe_unmatched_events.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
 
 
 async def _webhook_secret() -> str:
@@ -345,10 +377,13 @@ async def stripe_webhook(request: Request, tasks: BackgroundTasks):
     elif t == "charge.refunded":
         # A partial refund must stay partial: compare what Stripe refunded with the charge.
         status, refunded = charge_refund_status(obj.get("amount") or 0, obj.get("amount_refunded") or 0, obj.get("refunded"))
-        tx = await _refunded_tx(obj.get("payment_intent"))
-        if tx:
+        tx = await _refunded_tx(obj)
+        if not tx:
+            await _log_unmatched(event, obj)
+        else:
             await db.payment_transactions.update_one({"session_id": tx["session_id"]}, {"$set": {
-                "status": status, "payment_status": status, "refunded_amount": refunded, "refund_payment_intent": obj.get("payment_intent")}})
+                "status": status, "payment_status": status, "refunded_amount": refunded,
+                "refund_payment_intent": obj.get("payment_intent"), "refund_invoice": obj.get("invoice")}})
             await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": status, "refunded_amount": refunded}})
             # Any refund, including one made in the Stripe Dashboard, ends access (once).
             await end_access(tx["session_id"])

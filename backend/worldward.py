@@ -25,65 +25,142 @@ router = APIRouter(prefix="/api/ww")
 ROOT = Path(os.environ["WORLDWARD_ROOT"])
 PORT = int(os.environ["WORLDWARD_PORT"])
 SAVES = os.environ["WORLDWARD_SAVES"]
-BASE = f"http://127.0.0.1:{PORT}/api/"
-HOST_HEADER = f"127.0.0.1:{PORT}"
+PORTS = (PORT, PORT + 1)  # the live host and the second port an update starts on
+DATA = Path(SAVES).parent
+RUN = DATA / "run"  # each host runs from its own copy, so the vendored tree can be swapped under it
+ACTIVE_PORT = DATA / "active_port"
+STAGED = DATA / "stage" / "worldward"
+PREV = DATA / "worldward.prev"
+REFRESH_STATUS = DATA / "refresh_status.json"
+CHECKOUT = Path(os.environ.get("WORLDWARD_CHECKOUT", "/app/upstream_ww/WorldWard"))
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+HOST_LOG = "/var/log/supervisor/worldward.log"
+NOTES_DIR = Path(__file__).resolve().parents[1] / "worldward_notes"
 RID = re.compile(r"^[A-Za-z0-9_-]{1,60}$")
 HYW_COVER = "https://images.pexels.com/photos/2873895/pexels-photo-2873895.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
 RISE_COVER = "https://images.unsplash.com/photo-1580699692353-c8e4d6372a89?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600"
-_state = {"token": None, "proc": None, "library": None}
+
+
+def _saved_port() -> int:
+    try:
+        port = int(ACTIVE_PORT.read_text())
+    except (OSError, ValueError):
+        return PORT
+    return port if port in PORTS else PORT
+
+
+_state = {"token": None, "library": None, "port": _saved_port(), "inflight": 0, "python": None}
+_open = asyncio.Event()  # cleared only while the proxy switches hosts; requests wait instead of failing
+_open.set()
+_host_lock = asyncio.Lock()
+_refresh_lock = asyncio.Lock()
 _locks: dict = {}
 
 
 # ---------------------------------------------------------------- host process
-async def _probe() -> Optional[dict]:
+async def _probe(port: Optional[int] = None) -> Optional[dict]:
+    port = port or _state["port"]
     try:
         async with httpx.AsyncClient(timeout=5) as c:
-            r = await c.get(BASE + "campaigns", headers={"Host": HOST_HEADER})
+            r = await c.get(f"http://127.0.0.1:{port}/api/campaigns", headers={"Host": f"127.0.0.1:{port}"})
             return r.json() if r.status_code == 200 else None
     except httpx.HTTPError:
         return None
 
 
-REFRESH_STATUS = Path(SAVES).parent / "refresh_status.json"
+def _python() -> str:
+    """The engine needs Python 3.12+; use the uv-managed interpreter when the system one is older."""
+    if not _state["python"]:
+        import shutil
+        uv = shutil.which("uv") or "/opt/bin/uv"
+        env = {**os.environ, "HOME": os.environ.get("HOME") or "/root"}
+        find = lambda: subprocess.run([uv, "python", "find", ">=3.12"], capture_output=True, text=True, env=env)  # noqa: E731
+        try:
+            found = find()
+            if found.returncode:
+                subprocess.run([uv, "python", "install", "3.12"], capture_output=True, env=env, timeout=300)
+                found = find()
+            path = found.stdout.strip() if not found.returncode else ""
+        except (OSError, subprocess.SubprocessError):
+            path = ""
+        _state["python"] = path or "python3"
+    return _state["python"]
 
 
-async def refresh_engine():
-    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts.
-    If the swapped-in engine then fails to serve, the previous engine is put back and restarted."""
-    try:
-        await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/refresh_worldward.sh"], timeout=900)
-    except Exception as e:
-        logger.error(f"engine refresh failed: {e}")
-    st = refresh_status()
-    if st.get("state") == "updated":
-        before = (await _probe() or {}).get("campaigns")
-        subprocess.run(["pkill", "-f", "emergent_host.py"])
-        _state["token"] = _state["library"] = None
-        await asyncio.sleep(2)
-        await ensure_host()
-        after = await _probe()
-        if not after or (before is not None and len(after.get("campaigns") or []) != len(before)):
-            await _roll_back(st.get("detail"))
+def _host_pids(port: int) -> list:
+    """Engine hosts serving this port (found by command line and WORLDWARD_PORT, so reloads lose nothing)."""
+    pids = []
+    for proc in Path("/proc").iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if b"emergent_host.py" not in (proc / "cmdline").read_bytes():
+                continue
+            if f"WORLDWARD_PORT={port}".encode() in (proc / "environ").read_bytes().split(b"\0"):
+                pids.append(int(proc.name))
+        except OSError:
+            continue
+    return pids
+
+
+async def _stop(port: int):
+    import signal
+    for pid in _host_pids(port):
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+    for _ in range(50):
+        if not _host_pids(port):
+            return
+        await asyncio.sleep(0.1)
+    for pid in _host_pids(port):
+        os.kill(pid, signal.SIGKILL)
+
+
+def _prepare_run(tree: Path, port: int) -> Path:
+    import shutil
+    run = RUN / str(port)
+    shutil.rmtree(run, ignore_errors=True)
+    shutil.copytree(tree, run, symlinks=True)
+    shutil.copy2(SCRIPTS / "worldward_host.py", run / "emergent_host.py")
+    return run
+
+
+async def _start(port: int, tree: Path) -> bool:
+    """Start a host for `tree` on `port` with the real saves; True once it answers."""
+    await _stop(port)
+    run = await asyncio.to_thread(_prepare_run, tree, port)
+    Path(SAVES).mkdir(parents=True, exist_ok=True)
+    log = open(HOST_LOG, "ab")
+    py = await asyncio.to_thread(_python)
+    proc = subprocess.Popen([py, "-B", str(run / "emergent_host.py")], cwd=str(run), stdout=log, stderr=log,
+                            env={**os.environ, "WORLDWARD_PORT": str(port), "WORLDWARD_SAVES": SAVES}, start_new_session=True)
+    for _ in range(90):
+        await asyncio.sleep(1)
+        if proc.poll() is not None:
+            break
+        if await _probe(port):
+            return True
+    await _stop(port)
+    return False
+
+
+async def ensure_host():
+    """Start (or reuse) the official host on the active port. It keeps running across backend reloads."""
+    async with _host_lock:
+        if await _probe():
+            return
+        await asyncio.to_thread(subprocess.run, ["sh", str(SCRIPTS / "setup_worldward.sh")], check=True)
+        if await _start(_state["port"], ROOT):
+            logger.info(f"WorldWard host is ready on port {_state['port']}")
         else:
-            logger.info(f"Engine updated to main {st.get('detail')}")
-    await ensure_host()
+            logger.error(f"WorldWard host did not start; see {HOST_LOG}")
 
 
-async def _roll_back(commit: Optional[str]):
+def _write_status(state: str, detail: str):
     import json
-    prev = Path(SAVES).parent / "worldward.prev"
-    logger.error(f"Engine main {commit} did not serve the saved campaigns; restoring the previous engine")
-    subprocess.run(["pkill", "-f", "emergent_host.py"])
-    _state["token"] = _state["library"] = None
-    await asyncio.sleep(2)
-    if prev.is_dir():
-        failed = Path(SAVES).parent / "worldward.failed"
-        subprocess.run(["rm", "-rf", str(failed)])
-        ROOT.rename(failed)
-        prev.rename(ROOT)
-    REFRESH_STATUS.write_text(json.dumps({"state": "failed", "detail": f"main {commit} failed after the swap; the previous engine was restored",
-                                          "checked_at": now_iso()}))
-    await ensure_host()
+    REFRESH_STATUS.write_text(json.dumps({"state": state, "detail": detail, "checked_at": now_iso()}))
 
 
 def refresh_status() -> dict:
@@ -94,22 +171,68 @@ def refresh_status() -> dict:
         return {}
 
 
-async def ensure_host():
-    """Start (or reuse) the official host. It keeps running across backend reloads."""
-    if await _probe():
-        return
-    await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/setup_worldward.sh"], check=True)
-    Path(SAVES).mkdir(parents=True, exist_ok=True)
-    log = open("/var/log/supervisor/worldward.log", "ab")
-    _state["proc"] = subprocess.Popen(
-        ["python3", "-B", str(ROOT / "emergent_host.py")], cwd=str(ROOT), stdout=log, stderr=log,
-        env={**os.environ, "WORLDWARD_PORT": str(PORT), "WORLDWARD_SAVES": SAVES}, start_new_session=True)
-    for _ in range(90):
-        await asyncio.sleep(1)
-        if await _probe():
-            logger.info("WorldWard host is ready")
-            return
-    logger.error("WorldWard host did not start; see /var/log/supervisor/worldward.log")
+def _keep_notes():
+    """Keep the official release notes of each edition this app has run (Library "What's new" and archive)."""
+    import json
+    import shutil
+    try:
+        ver = json.loads((ROOT / "VERSION.json").read_text())["version"].replace(".", "_")
+        NOTES_DIR.mkdir(exist_ok=True)
+        shutil.copy2(CHECKOUT / "docs" / "releases" / f"CHANGES_{ver}.md", NOTES_DIR)
+    except (OSError, ValueError, KeyError):
+        pass
+
+
+async def switch_engine(tree: Path, label: str) -> bool:
+    """Zero-downtime swap: start `tree` on the second port, check it, point the proxy at it, then stop the old host.
+    If the new host fails, it is stopped and the old host keeps serving."""
+    old = _state["port"]
+    new = PORTS[1] if old == PORTS[0] else PORTS[0]
+    before = await _probe(old)
+    after = await _probe(new) if await _start(new, tree) else None
+    if not after or (before is not None and len(after.get("campaigns") or []) != len(before.get("campaigns") or [])):
+        await _stop(new)
+        _write_status("failed", f"{label} did not start on port {new}; the previous engine keeps serving")
+        logger.error(f"Engine {label} failed its start on port {new}; still serving from port {old}")
+        return False
+    _open.clear()
+    try:
+        for _ in range(1200):  # let requests already sent to the old host finish (up to 2 minutes)
+            if not _state["inflight"]:
+                break
+            await asyncio.sleep(0.1)
+        _state.update(port=new, token=None, library=None)
+        ACTIVE_PORT.write_text(str(new))
+    finally:
+        _open.set()
+    await _stop(old)
+    logger.info(f"Engine {label} now serves on port {new}; port {old} stopped")
+    return True
+
+
+async def refresh_engine(force: bool = False):
+    """Stage the newest WorldWard main (verified and trial-started by refresh_worldward.sh), then switch to it
+    with no downtime. Runs once per backend start and on an admin request (force re-stages the same main)."""
+    import shutil
+    async with _refresh_lock:
+        await ensure_host()
+        env = {**os.environ, "WORLDWARD_PORT": str(_state["port"]), "WORLDWARD_PYTHON": await asyncio.to_thread(_python),
+               **({"WORLDWARD_REFRESH_FORCE": "1"} if force else {})}
+        try:
+            await asyncio.to_thread(subprocess.run, ["sh", str(SCRIPTS / "refresh_worldward.sh")], timeout=900, env=env)
+        except Exception as e:
+            logger.error(f"engine refresh failed: {e}")
+            _write_status("failed", f"the refresh did not finish ({type(e).__name__}); the running engine stays")
+        st = refresh_status()
+        if st.get("state") == "staged" and STAGED.is_dir():
+            if await switch_engine(STAGED, f"main {st.get('detail')}"):
+                # The vendored tree follows the running engine; no host runs from it, so this swap is safe.
+                shutil.rmtree(PREV, ignore_errors=True)
+                ROOT.rename(PREV)
+                STAGED.rename(ROOT)
+                _keep_notes()
+                _write_status("updated", st.get("detail"))
+        await ensure_host()
 
 
 async def _token(refresh=False) -> str:
@@ -125,15 +248,23 @@ async def _token(refresh=False) -> str:
     return _state["token"]
 
 
+async def _call(path: str, body: Optional[dict], params: Optional[dict], refresh: bool):
+    await _open.wait()
+    _state["inflight"] += 1
+    try:
+        port = _state["port"]
+        headers = {"Host": f"127.0.0.1:{port}", "X-IRGS-Token": await _token(refresh=refresh)}
+        async with httpx.AsyncClient(timeout=60) as c:
+            url = f"http://127.0.0.1:{port}/api/{path}"
+            return await (c.get(url, headers=headers, params=params) if body is None else c.post(url, headers=headers, json=body))
+    finally:
+        _state["inflight"] -= 1
+
+
 async def host(path: str, body: Optional[dict] = None, params: Optional[dict] = None, ok404=False):
     for attempt in (0, 1):
-        headers = {"Host": HOST_HEADER, "X-IRGS-Token": await _token(refresh=attempt == 1)}
         try:
-            async with httpx.AsyncClient(timeout=60) as c:
-                if body is None:
-                    r = await c.get(BASE + path, headers=headers, params=params)
-                else:
-                    r = await c.post(BASE + path, headers=headers, json=body)
+            r = await _call(path, body, params, refresh=attempt == 1)
         except httpx.HTTPError:
             _state["token"] = None
             if attempt:
@@ -229,7 +360,24 @@ class RiseCreateIn(BaseModel):
 @router.get("/status")
 async def status():
     await _token()
-    return {"ready": True, "build": _state.get("build"), "refresh": refresh_status()}
+    return {"ready": True, "build": _state.get("build"), "refresh": refresh_status(), "port": _state["port"]}
+
+
+_bg_refresh: set = set()
+
+
+@router.post("/admin/engine/refresh")
+async def admin_refresh(force: bool = False, user: dict = Depends(auth.get_current_user)):
+    """Admin: stage newest main and switch with no downtime (force re-stages the running main). Poll /api/ww/status."""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    if _refresh_lock.locked():
+        return {"started": False, "detail": "An engine refresh is already running"}
+    _write_status("refreshing", "staging the newest WorldWard main")
+    task = asyncio.create_task(refresh_engine(force=force))
+    _bg_refresh.add(task)
+    task.add_done_callback(_bg_refresh.discard)
+    return {"started": True, "port": _state["port"]}
 
 
 @router.get("/library")
@@ -237,7 +385,6 @@ async def library(user: dict = Depends(auth.get_current_user)):
     lib = await _library()
     return {**lib, "build": _state.get("build"), "refresh": refresh_status(), "covers": {"historical": HYW_COVER, "rise": RISE_COVER}}
 
-NOTES_DIR = Path(__file__).resolve().parents[1] / "worldward_notes"
 
 
 @router.get("/whats-new")
@@ -389,7 +536,7 @@ class FollowOut(BaseModel):
 
 async def _live_share(share_id: str) -> dict:
     share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
-    if not share:
+    if not share or not await _shareable(share["campaign_id"]):
         raise HTTPException(status_code=404, detail="This storybook is no longer shared")
     return share
 
@@ -490,9 +637,8 @@ async def trash(cid: str, user: dict = Depends(auth.get_current_user)):
         return _meta_out(meta)
     async with _lock(cid):
         await host("delete", {"id": cid, "revision": await _revision(cid)})
+        # Shared storybook links answer "not found" while the campaign is in Trash (see _shared_book) and work again on restore.
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"status": "trashed", "updated_at": now_iso()}})
-        # Shared storybook links stop for good; restoring the campaign does not bring them back.
-        await db.shares.update_many({"campaign_id": cid, "active": True}, {"$set": {"active": False, "ended_by": "trash", "ended_at": now_iso()}})
     return _meta_out(await _owned(cid, user))
 
 
@@ -503,6 +649,8 @@ async def restore(cid: str, user: dict = Depends(auth.get_current_user)):
         if meta["status"] == "trashed":
             await host("restore", {"id": cid, "revision": await _revision(cid, trashed=True)})
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"status": "active", "updated_at": now_iso()}})
+        # Links an older release ended at Trash come back too.
+        await db.shares.update_many({"campaign_id": cid, "ended_by": "trash"}, {"$set": {"active": True}, "$unset": {"ended_by": "", "ended_at": ""}})
     return _meta_out(await _owned(cid, user))
 
 
@@ -725,9 +873,15 @@ async def build_storybook(cid: str) -> Optional[dict]:
 public = APIRouter(prefix="/api")
 
 
+async def _shareable(cid: str) -> bool:
+    return bool(await db.ww_campaigns.find_one({"campaign_id": cid, "status": {"$nin": ["deleted", "trashed"]}}, {"_id": 1}))
+
+
 async def _shared_book(share: dict) -> Optional[dict]:
-    live = await build_storybook(share["campaign_id"])
-    return (share.get("snapshot") or live) if live else None
+    """None while the campaign is in Trash or deleted, so every share link answers 404."""
+    if not await _shareable(share["campaign_id"]):
+        return None
+    return share.get("snapshot") or await build_storybook(share["campaign_id"])
 
 
 @public.get("/public/stories/{share_id}")
@@ -762,7 +916,7 @@ async def share_card(share_id: str, request: Request):
             f'<meta property="og:image" content="{i}"><meta name="twitter:card" content="summary_large_image">'
             + (f'<meta property="og:video" content="{escape(video, quote=True)}"><meta property="og:video:type" content="video/mp4">' if video else "") +
             f'<meta http-equiv="refresh" content="0;url={u}"></head><body><a href="{u}">{t}</a></body></html>')
-    return RawResponse(content=html, media_type="text/html")
+    return RawResponse(content=html, media_type="text/html", status_code=200 if book else 404)
 
 
 class ShareIn(BaseModel):

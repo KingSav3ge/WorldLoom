@@ -107,8 +107,8 @@ class TestEmailPrefs:
 class TestGiftPublic:
     def test_preview_fields_and_privacy(self, created):
         buyer = DB.users.find_one({"email": BUYER_EMAIL}, {"_id": 0, "user_id": 1, "name": 1})
-        if not buyer:
-            pytest.skip("buyer missing")
+        if not buyer or not DB.gifts.find_one({"gift_code": "remindtest1"}):
+            pytest.skip("buyer or legacy gift remindtest1 missing")
         r = requests.get(f"{API}/public/gifts/remindtest1", timeout=30)
         assert r.status_code == 200, r.text
         d = r.json()

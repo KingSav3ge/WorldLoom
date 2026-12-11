@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { LegalLinks, SiteFooter } from "@/components/LegalLinks";
 
 const WORLDS = [
   { theme: "manuscript", title: "The Lancastrian Invasion", era: "1415 · Late Medieval", line: "Henry V's fleet waits at Southampton. Nothing has crossed the Channel yet.",
@@ -143,6 +144,7 @@ const AuthCard = () => {
       <Button type="submit" disabled={busy} className="w-full h-11 font-heading tracking-widest active:scale-[0.98] transition-transform" data-testid="auth-submit-button">
         {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
       </Button>
+      {mode === "register" && <LegalLinks prefix="signup" lead="By creating an account you agree to the " />}
       <button type="button" onClick={() => setMode(mode === "login" ? "register" : "login")} className="text-sm text-ash hover:text-gold transition-colors" data-testid="auth-switch-mode-button">
         {mode === "login" ? "New here? Create an account" : "Already have an account? Sign in"}
       </button>
@@ -186,6 +188,7 @@ export default function AuthPage() {
         <p className="text-center pb-6 font-prose italic text-ash text-lg">“Nothing beyond this moment has been decided. The world unfolds only through what you choose.”</p>
         <p className="text-center pb-10 font-mono text-[11px] text-dust tracking-widest" data-testid="app-version-label">IRGS 3.3.E · website & app line of Core 3.3</p>
       </section>
+      <SiteFooter />
     </div>
   );
 }

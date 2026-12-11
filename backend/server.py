@@ -4,6 +4,7 @@ import asyncio
 import logging
 from datetime import datetime, timezone
 import re
+from pathlib import Path
 from typing import Optional, List
 
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Form, Depends
@@ -24,7 +25,7 @@ from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("irgs.server")
 
-app = FastAPI(title="IRGS")
+app = FastAPI(title="IRGS", openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
 api = APIRouter(prefix="/api")
 
 SCENARIO_MAP = {s["id"]: s for s in SCENARIOS}
@@ -291,13 +292,17 @@ async def stt(file: UploadFile = File(...), language: Optional[str] = Form(None)
 async def store_items(user: dict = Depends(auth.get_current_user)):
     ents = await _entitlements(user["user_id"])
     owned = {e["item_id"] for e in ents if e["active"]}
-    return {"items": [{**i, "owned": i["id"] in owned} for i in STORE_ITEMS], "providers": PAYMENT_PROVIDERS}
+    # Where Stripe is configured the simulated providers are not offered at all.
+    return {"items": [{**i, "owned": i["id"] in owned} for i in STORE_ITEMS], "stripe_configured": payments.STRIPE_CONFIGURED,
+            "providers": [] if payments.STRIPE_CONFIGURED else PAYMENT_PROVIDERS}
 
 
 @api.post("/store/checkout")
 async def checkout(user: dict = Depends(auth.get_current_user)):
-    # Simulated providers are retired: Stripe is the only way to buy, so entitlements have one writer.
-    raise HTTPException(status_code=410, detail="PayPal, Paystack and Razorpay are coming soon. Please pay by card.")
+    # The simulated checkout never writes a plan record: Stripe is its only writer.
+    if payments.STRIPE_CONFIGURED:
+        raise HTTPException(status_code=410, detail="The simulated checkout is retired while Stripe is configured. Please pay by card.")
+    raise HTTPException(status_code=410, detail="PayPal, Paystack and Razorpay are coming soon.")
 
 
 @api.get("/store/orders")
@@ -317,6 +322,31 @@ async def cancel_subscription(item_id: str, user: dict = Depends(auth.get_curren
     if not res.matched_count:
         raise HTTPException(status_code=404, detail="Subscription not found")
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- about and credits (public)
+NOTICES = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.md"  # copied from WorldWard main
+WEB_FONTS = ["Fraunces", "Newsreader", "Instrument Sans", "IBM Plex Mono", "IM Fell English", "IM Fell English SC",
+             "Uncial Antiqua", "Alegreya", "Cinzel", "Cormorant Garamond", "Marcellus", "Orbitron", "Exo 2",
+             "Share Tech Mono", "Oswald", "Source Serif 4", "Shippori Mincho", "Bitter", "Lora"]  # index.html
+EXTRA_SERVICES = ["Emergent object storage: portraits, paintings and animated clips you create"]
+
+
+def _notices_section(text: str, heading: str) -> str:
+    part = text.split(heading, 1)[1] if heading in text else ""
+    return re.split(r"\n#{2,3} ", part, maxsplit=1)[0]
+
+
+@api.get("/public/credits")
+async def credits():
+    text = NOTICES.read_text(encoding="utf-8")
+    libs = [{"name": m[0], "version": m[1], "licence": m[2]} for m in
+            re.findall(r"^\| ([^|]+?) \| ([0-9][^|]*?) \| ([^|]+?) \|$", _notices_section(text, "### Front-end libraries"), re.M)]
+    services = [" ".join(s.split()).rstrip(";.") for s in
+                re.findall(r"^- (.+?)(?=^- |^\n|\Z)", _notices_section(text, "### Server libraries and services"), re.M | re.S)]
+    return {"libraries": libs, "services": services + EXTRA_SERVICES,
+            "fonts": {"names": WEB_FONTS, "licence": "SIL Open Font License 1.1", "source": "Google Fonts"},
+            "owner": "Ian Brent Cameron, trading as T!DEMARCH Studios"}
 
 
 # ---------------------------------------------------------------- app wiring
@@ -360,6 +390,7 @@ async def startup():
     await db.play_minutes.create_index([("user_id", 1), ("minute", 1)], unique=True)
     await db.gifts.create_index("gift_code", unique=True)
     await payments.reconcile_partial_refunds()
+    await payments.migrate_gift_days()
     await db.wishlists.create_index([("user_id", 1), ("concept_id", 1)], unique=True)
     try:
         await asyncio.to_thread(init_storage)

@@ -1,0 +1,35 @@
+{
+  "summary": "Phase 1 (F-1..F-9) verification. Backend: full suite 102 passed / 13 skipped / 2 failed (both failures are managed-email 429 'email rate limit exceeded' – confirmed in backend.err.log, not app bugs). New regression file test_iter17_phase1_journeys.py (4 tests, all pass): share links (live + snapshot) 404 on /api/public/stories and /api/s (GET+HEAD) while in Trash and 200 again on the same link after restore; store providers [] + stripe_configured true, checkout 410 'retired' with entitlements unchanged; player gets 403 on engine refresh; two forced engine refreshes each reached 'updated' with 0 failed library requests (~25 ok polls each) and port flipped 8766->8765->8766; only one host left listening. Refund over-limit returns 400 '$6.00 is more than the $5.99 left to refund on this purchase'. Frontend (Playwright, 1920x1080): JRN-1 admin /library shows 1415 + Rise cards, no engine error/refresh warning; JRN-2 new player Quick 1415 start -> listed action 'Look around the quay' -> review -> confirm -> engine result in story feed, Chronicle lists it; JRN-8/9 share dialog live link -> signed-out /story/<id> renders, after Trash shows 'This storybook has been closed' and APIs 404, after Campaigns Restore same link renders again (200); JRN-10 checkout dialog only 'Card (Stripe)', store-checkout-coming-soon absent; JRN-12 footer-about-link on /login, legal pages and app shell, /about signed out lists 57 libraries (react MIT, lucide-react ISC, class-variance-authority Apache-2.0) and the 5 services; JRN-13 signup/checkout/gift-checkout terms+privacy links open new tabs to /legal/terms|privacy with heading 'Terms coming before launch', footer links land on same; no draft terms text shown. Billing renders; gift time label shows '30 days 15 h of gift time' for gift_seconds=2,646,000 (correct). AdminRefunds panel renders partly refunded row 'PARTIALLY REFUNDED · $4.00 · Refund more · up to $5.99' and disables the button when 6 is entered (client-side guard).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "tests/test_iter14_emails.py::TestGiftClaimedEmail::test_claim_sends_once, tests/test_iter15_prefs_follow_gift.py::TestFollow::test_new_chapter_email_once", "issue": "Fail because managed email proxy returns 429 'email rate limit exceeded' (backend.err.log). In test_new_chapter_email_once the 429-skip check sits AFTER `assert out['second'] == []` (the retry after a failed send re-sends), so it fails instead of skipping; consider moving the 429/sent-flag skip check before that assertion. Not an app bug."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Library 'What's new in 3.5.9.8' panel", "issues": ["Release notes render raw markdown headings ('## Rise: everyday play', '## The duchy over many years') and backticked ids as literal text (pre-existing, not phase 1)"]},
+      {"screen": "Chronicle timeline", "issues": ["First 'Established · received evidence' entry dumps raw key/value fields (calendar, ordinal: 2238109, source ref: historical-opening:eb18...:opening, time: null) — reads as debug data (pre-existing)"]},
+      {"screen": "Auth card", "issues": ["Sign-up card brand reads 'IRGS' while footer/nav say WORLDWARD (pre-existing branding inconsistency)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter17_phase1_journeys.py", "/app/backend/tests/test_phase1_fixes.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: in test_iter15_prefs_follow_gift.py::test_new_chapter_email_once move the 429/sent-flag skip before `assert out['second'] == []` so email-quota exhaustion skips instead of failing",
+    "Optional (pre-existing design): render What's new markdown headings properly; hide raw key/value evidence dump in Chronicle"
+  ],
+  "critical_code_review_comments": [
+    "commerce._refund_locks dict grows unbounded per session_id (minor memory leak; per-process lock only, not multi-worker safe).",
+    "worldward.admin_refresh writes 'refreshing' status before task; if refresh_worldward.sh exits without writing a final state (e.g. timeout exception), status may stay 'refreshing' forever — consider writing 'failed' in the except branch of refresh_engine.",
+    "Archived (not trashed) campaigns keep share links live — consistent with spec (only Trash hides), just noting."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter17_phase1_journeys.py"],
+  "success_rate": {"backend": "98% (102/104 non-skipped; 2 failures are email-quota 429)", "frontend": "100% of requested journeys"},
+  "seed_data_creation": "Temporary: payment_transactions cs_TEST_it17_ui (deleted), entitlement sub_TEST_it17 for user_46f0785d625b (deleted), UI campaigns (deleted). Left behind: TEST_ test users test_it17ui_*@example.com (2), test_it17bill_*@example.com and test_it17_*@example.com from pytest registrations (no data attached).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "Admin ww_admin_664b22 / from /app/memory/test_credentials.md worked.",
+  "context_for_next_testing_agent": "Run test_iter17_phase1_journeys.py with `-n0` (pytest.ini adds xdist). Engine refresh test takes ~15s per refresh and leaves host on whichever port it flips to (currently 8766). Stripe hosted checkout and real refunds not exercised (shared key). Email tests are flaky due to 429 email quota."
+}

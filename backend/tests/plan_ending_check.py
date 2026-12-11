@@ -35,7 +35,7 @@ async def main():
             return
     cases = {
         "due_cancelled": {"cancelled": True, "provider": "stripe", "expires_at": (now + timedelta(days=2)).isoformat()},
-        "due_gift_days": {"cancelled": True, "provider": "stripe", "expires_at": (now - timedelta(days=1)).isoformat(), "gift_days": 3},
+        "due_gift_days": {"cancelled": True, "provider": "stripe", "expires_at": (now - timedelta(days=1)).isoformat(), "gift_seconds": 3 * 86400},
         "due_gift": {"cancelled": True, "provider": "gift", "expires_at": (now + timedelta(hours=10)).isoformat()},
         "renewing": {"cancelled": False, "provider": "stripe", "expires_at": (now + timedelta(days=2)).isoformat()},
         "expired": {"cancelled": True, "provider": "stripe", "expires_at": (now - timedelta(hours=2)).isoformat()},

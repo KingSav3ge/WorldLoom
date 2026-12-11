@@ -351,7 +351,7 @@ async def send_plan_ending_reminders(origin: str) -> int:
         if not u.get("email") or not await wants(e["user_id"], "plan_ending"):
             await db.entitlements.update_one({"user_id": e["user_id"], "item_id": e["item_id"]}, {"$set": {"ending_reminded_for": None}})
             continue
-        gifted = e.get("provider") == "gift" or float(e.get("gift_days") or 0) > 0
+        gifted = e.get("provider") == "gift" or int(e.get("gift_seconds") or 0) > 0
         what = "Your gifted Narrator Plan time" if gifted else "Your Narrator Plan"
         html = _letter(u.get("name"), [f"{what} ends on <strong>{escape(end.strftime('%d %B %Y'))}</strong>. It will not renew.",
                                        "After that, standard narration stays free, and premium voices and animated moments pause. "
