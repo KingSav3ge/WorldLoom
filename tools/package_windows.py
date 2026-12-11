@@ -1,4 +1,4 @@
-"""Build a Windows package of WorldWard with Python included.
+"""Build a Windows package of WorldLoom with Python included.
 
 Contains exactly the verified portable development inventory (as
 package_development.py) plus the official CPython for Windows, unpacked into
@@ -39,7 +39,7 @@ def main() -> None:
     parser.add_argument('--python-nupkg', type=Path, help='local copy of the pinned NuGet package')
     args = parser.parse_args()
     version = json.loads((ROOT / 'VERSION.json').read_text())['version']
-    output = (args.output or ROOT.parent / f'WorldWard-{version}-Windows.zip').resolve()
+    output = (args.output or ROOT.parent / f'WorldLoom-{version}-Windows.zip').resolve()
     if output.is_relative_to(ROOT):
         raise SystemExit('Write the package outside the source checkout')
     verification = verify()

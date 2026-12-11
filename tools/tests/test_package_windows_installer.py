@@ -67,7 +67,12 @@ class PackageWindowsInstallerTests(unittest.TestCase):
         self.assertIn('--disable-sync --disable-features=msImplicitSignin', script)
         nsi = (installer.INSTALLER / 'WorldWard.nsi').read_text(encoding='utf-8')
         self.assertIn('"$INSTDIR\\WorldWard.exe"', nsi)
-        self.assertIn('WorldWard (in browser).lnk', nsi)
+        self.assertIn('WorldLoom (in browser).lnk', nsi)
+        # Shown as WorldLoom; the folder, program file and Windows entry keep their names
+        # so an earlier install and its saves carry over.
+        self.assertIn('!define APP_NAME "WorldLoom"', nsi)
+        self.assertIn('InstallDir "$LOCALAPPDATA\\Programs\\WorldWard"', nsi)
+        self.assertIn('Uninstall\\WorldWard"', nsi)
 
 
 if __name__ == '__main__':

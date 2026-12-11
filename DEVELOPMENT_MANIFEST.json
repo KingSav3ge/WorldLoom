@@ -26,7 +26,7 @@
     {
       "path": "AGENTS.md",
       "bytes": 4210,
-      "sha256": "f1f2b34aa1ed5e82d45845587e2a9b90dafa1d43ededa4bcd9e5c5b7e1946ecc"
+      "sha256": "2513265df4864d2eb9c147a9a1ffa0f6a1635e67ee06caeefe0c6bc8b9d3e64f"
     },
     {
       "path": "COMPONENTS.json",
@@ -41,7 +41,7 @@
     {
       "path": "DEVELOPMENT.md",
       "bytes": 2682,
-      "sha256": "08e0073ab14a84b489cabdaa72d16159768e935360b82041a5830b7ff4fdf645"
+      "sha256": "897881d19731d3d11d9b5714b1a49b73af74a7f675c6a2912a23f7774ab6c440"
     },
     {
       "path": "FulcrumEngine/CMRR_3_3_Release.md",
@@ -2421,12 +2421,12 @@
     {
       "path": "LICENSE",
       "bytes": 2299,
-      "sha256": "7192f5786b1b236ce73b9c4d6f96c2532129ae144177e126262aaddeebd603cd"
+      "sha256": "30527ad63a36126cd9559ec4832d7ec57b7b9764906579c8306a38748c27161c"
     },
     {
       "path": "README.md",
       "bytes": 2676,
-      "sha256": "914271d27349fd020b662a4eabf982e249771bfdde48af853e6b998747f7ea0d"
+      "sha256": "57ca5eb8ab50bcc2efcdf7326bb61907750fcc8d4c32e33ea14f2f9bca7b0983"
     },
     {
       "path": "Start-WorldWard.cmd",
@@ -2436,7 +2436,7 @@
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "bytes": 6393,
-      "sha256": "d0328cb0e87172e98b3e9aefa95ce2f343520206eeef2138332334ca81c2f967"
+      "sha256": "15243888cf61e4f0f10321c7dfd862123162d1ea5b825067c056de16b7941abe"
     },
     {
       "path": "VERSION.json",
@@ -5020,13 +5020,13 @@
     },
     {
       "path": "docs/BRAND_ARCHITECTURE.md",
-      "bytes": 1148,
-      "sha256": "61b6b5b75a9df3593afd8758787702b4bc1788fbaeb13c4ff9481b651fbb9f02"
+      "bytes": 2004,
+      "sha256": "8f2a9160aa5192b698b7b0782f7e7ec43718f57cf8c295a9561b890e0bdd042f"
     },
     {
       "path": "docs/BRAND_DIRECTION.md",
-      "bytes": 782,
-      "sha256": "72e7d3997d7f924c7cb3316a211a2b76b0b5340636b1ab778658c6d259939288"
+      "bytes": 1515,
+      "sha256": "fc42dd4a54cd8c562d0fd5d8d0edac5d19fc9108788fca99b1263edc11a7ab4e"
     },
     {
       "path": "docs/COMPONENT_REPOSITORIES.md",
@@ -5066,12 +5066,17 @@
     {
       "path": "docs/TARGET_5_0.md",
       "bytes": 6122,
-      "sha256": "038b32af52c5c994ea031fca388bed904f3f3f634470264aaf13de75ebf8f099"
+      "sha256": "5f2c98f18cfd6cdb27d62f968c8c3b832451ce6877c21ec7963241eb3daf1b64"
     },
     {
       "path": "docs/VERSION_POLICY.md",
       "bytes": 2876,
       "sha256": "7c44c5f728d3a43801dcf0cc5ec62ffee2fbf7d9eac199d67d15e03205f11390"
+    },
+    {
+      "path": "docs/WORLDLOOM_RENAME_HANDOFF.md",
+      "bytes": 7214,
+      "sha256": "05c9ac29ceede97837d121156b4122f4b06e78ae8e23193e281b1560388d65f2"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -5326,17 +5331,17 @@
     {
       "path": "docs/legal/LICENSING.md",
       "bytes": 1532,
-      "sha256": "e19c90e22e8f2bec9f7b2ee23bac77f7cc10f237fba243d4cdbac6a167826ec8"
+      "sha256": "431c0d85e0fc3d5eec29adb40859af6b6aebe87cb2a15c39ec98ed22bbc734b2"
     },
     {
       "path": "docs/legal/PRIVACY_POLICY_DRAFT.md",
       "bytes": 3474,
-      "sha256": "5212982822df5ce74d4ef33340dad41d59be2c1342b271d8b0710fc7ac786a13"
+      "sha256": "9838cc0138f8299845ce3a27c16f88e0b10daba584971641022709aebd7375dc"
     },
     {
       "path": "docs/legal/TERMS_OF_USE_DRAFT.md",
       "bytes": 4137,
-      "sha256": "66c4d6a1097d212ed3a4821743471f8f40fb83ef3853fc2b8e56969562d01f36"
+      "sha256": "6483680e920503b9a60a9c99beb86c45c87a0d4b7907318aa0dc5b294be6d05f"
     },
     {
       "path": "docs/releases/CHANGES_3_4_2.md",
@@ -5521,7 +5526,7 @@
     {
       "path": "tools/build_claude_artifact.py",
       "bytes": 9343,
-      "sha256": "a9dd17bcdb2074921893c30616a9657d1dd61471c9d200387bb798378ee0b03d"
+      "sha256": "4808dca3a8de9214bbdf8d025f862570af543b6cddf961dca71d3e200fdbf802"
     },
     {
       "path": "tools/check_integration_gate.py",
@@ -5536,27 +5541,27 @@
     {
       "path": "tools/claude_artifact/README.md",
       "bytes": 1736,
-      "sha256": "f1c05dd3b1e47a61785d60b12e3ea990f2f9e67005416f210a16c8cdd74a4b11"
+      "sha256": "c9b81ca15c5f13751b8bde306def66a108d8a75ae8352e591a11c1be8a44aa4b"
     },
     {
       "path": "tools/claude_artifact/boot.js",
       "bytes": 11802,
-      "sha256": "96668c8af9022432fd44daac3328847b87e7ea25dc8f283c29bfaeef5b0d4b72"
+      "sha256": "37ba11257d5595d95f8da72dae193e2d2dbd18ec60196d2e6ff6f4d8d6af6361"
     },
     {
       "path": "tools/claude_artifact/bridge.py",
       "bytes": 4362,
-      "sha256": "28894df9fc275ca1083ca1b92f60a1c3833d00b3afc4d1b487184a281204b488"
+      "sha256": "3c0b4573f571e4b4d67e8e687f6bd9edc9b95a46d8eb48dee000d2e14d6abf13"
     },
     {
       "path": "tools/claude_artifact/claude_assist.py",
       "bytes": 5523,
-      "sha256": "f250544ebfcaa8fb518a3c73e3a4d822bc126c9c6cf72dcfd84f3d9684eb6212"
+      "sha256": "290fb4ba97f3a3edb3156ca79c47d87fd2d329db44120242a8cb543aad929439"
     },
     {
       "path": "tools/claude_artifact/page.html",
       "bytes": 3931,
-      "sha256": "c7245dcda0f3b0cfbd34ba320cb635e7eda73330a2baa34771d54f7443dfd410"
+      "sha256": "41fab6d968edfb9c3a370677634d35fcf96c0fe9b3f3d7ffec25dae9c09da0ce"
     },
     {
       "path": "tools/communication_browser_host.py",
@@ -5566,7 +5571,7 @@
     {
       "path": "tools/fetch_windows_python.cmd",
       "bytes": 2102,
-      "sha256": "cf2ecf5a23495aa6f32ad6564da58099bf915787393f9c28aa75ce84af3e7f52"
+      "sha256": "5e60901b314cb5533bfa56bf9b74f2515902a99c64adf982e60b7e624a3f3a58"
     },
     {
       "path": "tools/package_development.py",
@@ -5576,12 +5581,12 @@
     {
       "path": "tools/package_windows.py",
       "bytes": 3889,
-      "sha256": "11b063d87e12ae762b46c9703540af1c6321be3308b4e7c4ae8379df7ca26477"
+      "sha256": "b7c3fe6845898c52d590d433bebaa90d7c803da7c795b99511357bcf25682758"
     },
     {
       "path": "tools/package_windows_installer.py",
       "bytes": 8101,
-      "sha256": "3c05cadbc9abf3c217a4a33d95ce9864b29e1691a80dd56f2c313af3c33047fa"
+      "sha256": "a9809a39d54669b6b9bb8a2aa492158baca3d478744aaf26afb80b3a7b862e69"
     },
     {
       "path": "tools/qa_irgs.py",
@@ -5690,8 +5695,8 @@
     },
     {
       "path": "tools/smoke_development.py",
-      "bytes": 8926,
-      "sha256": "2ba9778a7d07414af395529d248473bd6065510814b8c5201776f6eefc2995a9"
+      "bytes": 8940,
+      "sha256": "7c456ba974085cac765be9cca993736de41db22237186e0ef423bcfa7dec48a8"
     },
     {
       "path": "tools/solo_browser_host.py",
@@ -5725,8 +5730,8 @@
     },
     {
       "path": "tools/tests/test_package_windows_installer.py",
-      "bytes": 3728,
-      "sha256": "e202d9eb0cef7cb5822bf3eeed1fc2194948ca3f3dc2869cb83009fa5aeea2bc"
+      "bytes": 4065,
+      "sha256": "e9001b57eb6b76d782c2db8578afcc41b01b293a5e6d000a76d8700de1494356"
     },
     {
       "path": "tools/tests/test_reference_attachment.py",
@@ -5761,17 +5766,17 @@
     {
       "path": "tools/windows_installer/Launcher.nsi",
       "bytes": 1142,
-      "sha256": "c69fdd05071ec4748c81d14dd05c033267e5bc549dcd0427e6917a4ce19f0dc7"
+      "sha256": "eeecc8c4cb146c1916852a67180536ff16d6bbd689e8015ed8616a2637af64e9"
     },
     {
       "path": "tools/windows_installer/WorldWard-Window.ps1",
       "bytes": 9024,
-      "sha256": "abd08a9fa9db3f46d0672d59612aa823382ce38b6f3a7dfca2758441479d9494"
+      "sha256": "4799ecc821df80f2a5a3b6fda78d172eed121b04afd01b3a93fe8c444ee31d31"
     },
     {
       "path": "tools/windows_installer/WorldWard.nsi",
-      "bytes": 5745,
-      "sha256": "57e5d49692d6e1e2a3eeea3a0c333d2dbf50927606b8ec45818bc178e0295421"
+      "bytes": 6375,
+      "sha256": "5183f7d091c436a732b1c8dcceaab6a85ebe4c4285e5d286770569970a8b4897"
     },
     {
       "path": "tools/windows_installer/worldward.ico",

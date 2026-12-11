@@ -1,4 +1,4 @@
-"""Claude assistance for WorldWard inside a claude.ai artifact.
+"""Claude assistance for WorldLoom inside a claude.ai artifact.
 
 The page's `sample` capability asks Claude on the viewer's own claude.ai plan;
 no API key exists here. The Engine's broker, ledger, route checks and proposal

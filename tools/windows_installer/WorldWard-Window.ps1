@@ -1,4 +1,4 @@
-# Opens WorldWard in its own window instead of a browser tab. Installed beside
+# Opens WorldLoom in its own window instead of a browser tab. Installed beside
 # Start-WorldWard.cmd and run, with no console, by WorldWard.exe.
 #
 # It changes nothing about how the game runs: the usual launcher
@@ -24,7 +24,7 @@ $iconPath = Join-Path $root 'WorldWard.ico'
 $profileFolder = Join-Path $env:LOCALAPPDATA 'WorldWard\window'
 
 function Show-WorldWardError([string]$Message) {
-    [void][System.Windows.Forms.MessageBox]::Show($Message, 'WorldWard',
+    [void][System.Windows.Forms.MessageBox]::Show($Message, 'WorldLoom',
         [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
 }
 
@@ -80,7 +80,7 @@ function Start-GameWindow([string]$Browser) {
 }
 
 function Test-GameWindowOpen([string]$Browser) {
-    # The window is open while any browser process still uses the WorldWard profile.
+    # The window is open while any browser process still uses the WorldLoom profile.
     $name = Split-Path $Browser -Leaf
     $processes = Get-CimInstance Win32_Process -Filter "Name = '$name'" -ErrorAction SilentlyContinue
     foreach ($process in $processes) {
@@ -99,7 +99,7 @@ function Stop-StartedHost($Process) {
 function Show-StartupScreen($HostLauncher) {
     # Returns 'ready', 'stopped' (the launcher gave up) or 'slow' (limit reached).
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = 'WorldWard'
+    $form.Text = 'WorldLoom'
     $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
     $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
     $form.ClientSize = New-Object System.Drawing.Size(460, 190)
@@ -107,7 +107,7 @@ function Show-StartupScreen($HostLauncher) {
     $form.TopMost = $true
     if (Test-Path -LiteralPath $iconPath) { $form.Icon = New-Object System.Drawing.Icon($iconPath) }
     $title = New-Object System.Windows.Forms.Label
-    $title.Text = 'WorldWard'
+    $title.Text = 'WorldLoom'
     $title.Font = New-Object System.Drawing.Font('Georgia', 26)
     $title.ForeColor = [System.Drawing.Color]::FromArgb(231, 201, 139)
     $title.SetBounds(30, 26, 400, 50)
@@ -152,12 +152,12 @@ try {
     try { $held = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $held = $true }
     $browser = Find-WindowBrowser
     if (-not $held) {
-        # WorldWard is already open from here: show its window again and leave it running.
+        # WorldLoom is already open from here: show its window again and leave it running.
         if ($browser -and (Test-WorldWardHost)) { [void](Start-GameWindow $browser) }
         exit 0
     }
     if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) {
-        Show-WorldWardError "WorldWard is not complete in this folder:`n$root`n`nInstall it again."
+        Show-WorldWardError "WorldLoom is not complete in this folder:`n$root`n`nInstall it again."
         exit 1
     }
     [void][System.IO.Directory]::CreateDirectory($profileFolder)
@@ -175,14 +175,14 @@ try {
     if ($result -ne 'ready') {
         Stop-StartedHost $hostLauncher
         $logs = Join-Path $root 'FulcrumEngine\live'
-        Show-WorldWardError ("WorldWard could not start.`n`nIf another WorldWard window is open, close it and " +
-            "try again. Starting 'WorldWard (in browser)' from the Start menu shows the reason in full.`n`n" +
+        Show-WorldWardError ("WorldLoom could not start.`n`nIf another WorldLoom window is open, close it and " +
+            "try again. Starting 'WorldLoom (in browser)' from the Start menu shows the reason in full.`n`n" +
             "Start-up notes are kept in:`n$logs")
         exit 1
     }
     if (-not $browser) {
         # No Edge or Chrome: fall back to the default browser. The host stops by itself
-        # about two minutes after the last WorldWard tab closes.
+        # about two minutes after the last WorldLoom tab closes.
         Start-Process -FilePath $url
         $hostLauncher.WaitForExit()
         exit 0
@@ -193,7 +193,7 @@ try {
     while ((Test-GameWindowOpen $browser) -and -not $hostLauncher.HasExited) { Start-Sleep -Seconds 1 }
     exit 0
 } catch {
-    Show-WorldWardError ('WorldWard could not open: ' + $_.Exception.Message)
+    Show-WorldWardError ('WorldLoom could not open: ' + $_.Exception.Message)
     exit 1
 } finally {
     Stop-StartedHost $hostLauncher

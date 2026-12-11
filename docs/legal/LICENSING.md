@@ -4,7 +4,7 @@ Decided by the user on 9 December 2026.
 
 | What | Licence |
 | --- | --- |
-| WorldWard, the Fulcrum Engine, the WorldWard app and the Catalog: code, data, rules, writing and designs | **Proprietary, all rights reserved.** Ian Brent Cameron, trading as T!DEMARCH Studios. See `LICENSE` in each repository. |
+| WorldLoom, the Fulcrum Engine, the WorldLoom app and the Catalog: code, data, rules, writing and designs | **Proprietary, all rights reserved.** Ian Brent Cameron, trading as T!DEMARCH Studios. See `LICENSE` in each repository. |
 | SCP Foundation campaign drafts (`catalog/design/campaign_drafts/scp_foundation_v1/`) | **CC BY-SA 3.0**, as the source material requires. Keep it as separate content, and show the attribution to players. |
 | Fonts | SIL OFL 1.1 (licence texts in `WorldWard/licenses/`) |
 | Bundled Python (Windows package) | PSF License (included in the package) |

@@ -1,6 +1,6 @@
-# WorldWard
+# WorldLoom
 
-WorldWard is a historical and fictional world simulation played as a story. It is
+WorldLoom is a historical and fictional world simulation played as a story. It is
 developed by **T!DEMARCH Studios** and runs on the **Fulcrum Engine**.
 
 Edition **3.5.4 Pre-Alpha** (see `VERSION.json`). Functional Alpha (target 5.0) is
@@ -8,10 +8,10 @@ not yet qualified; see [docs/TARGET_5_0.md](docs/TARGET_5_0.md).
 
 ## Play on Windows
 
-Run **`WorldWard-<edition>-Setup.exe`** once, then open **WorldWard** from the Start
+Run **`WorldLoom-<edition>-Setup.exe`** once, then open **WorldLoom** from the Start
 menu or the desktop. Without the installer, double-click **`Start-WorldWard.cmd`**. It starts a private host on this computer
-(`127.0.0.1` only) and opens WorldWard in your browser. Each launch stops any
-earlier WorldWard host and starts a fresh one; closing the WorldWard window, or
+(`127.0.0.1` only) and opens WorldLoom in your browser. Each launch stops any
+earlier WorldLoom host and starts a fresh one; closing the WorldLoom window, or
 leaving the page closed for two minutes, ends the host. No host is left running.
 
 The Windows package includes Python. From a source checkout, install Python 3.12
@@ -31,9 +31,9 @@ never part of the source or any package.
 | Folder | Contents | Developed in |
 | --- | --- | --- |
 | `FulcrumEngine/` | The Fulcrum Engine: Core runtime, world data, campaigns, tests | [Fulcrum-Engine](https://github.com/KingSav3ge/Fulcrum-Engine) |
-| `WorldWard/` | The WorldWard app: local host, interface, saves, tests | [WORLDWARD-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB) |
+| `WorldWard/` | The WorldLoom app: local host, interface, saves, tests | [WORLDWARD-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB) |
 | `catalog/` | Campaign catalogue data and designs | [WorldWard-Catalog](https://github.com/KingSav3ge/WorldWard-Catalog) |
-| `Emergent/` | The WorldWard web app (FastAPI and React): accounts, Library, store | the `Emergent` branch of this repository |
+| `Emergent/` | The WorldLoom web app (FastAPI and React): accounts, Library, store | the `Emergent` branch of this repository |
 | `docs/` | Plans, policies, engine API documents (`docs/engine/`) and release notes | this repository and the Engine |
 | `tools/` | Joining, verification, packaging and browser qualification | this repository |
 
