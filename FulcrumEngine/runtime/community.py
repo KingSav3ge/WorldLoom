@@ -181,6 +181,23 @@ def morning(w):
     s = spec()
     w['community_today'] = {}
     leader = w['governance'].get('leader')
+    if leader and w['people'][leader]['alive'] and w.get('relief_work'):
+        _relief(w, leader)
+    if leader and w['people'][leader]['alive'] and (w['seconds'] // DAY) % s['work_day_every_days'] == s['work_day_offset_days']:
+        import animals
+        if animals.barn_hay_day(w):  # livestock-2 (user, 10 December 2026, 4d option 1): hay for the barn
+            sent = []
+            for household, h in sorted(w['households'].items()):
+                if h['auto'] and P.living(w, household) and P.food_days_x10(w, household) >= s['work_day_min_food_days_x10']:
+                    worker = _candidate(w, household)
+                    if worker and worker not in w['community_today'] and w['stocks'][household].get('sickle', 0) >= 1:
+                        w['community_today'][worker] = 'barn hay'
+                        sent.append(worker)
+            if sent:
+                P._record(w, leader, 'called a hay day for the barn',
+                          f'livestock-2 (user rule): the barn has room for winter hay; {len(sent)} households each send '
+                          f'one adult with a sickle, unpaid', workers=len(sent), kind='called_hay_day')
+                return
     if not leader or not w['people'][leader]['alive'] or not work_waiting(w):
         return
     day = w['seconds'] // DAY
@@ -192,7 +209,7 @@ def morning(w):
         for household, h in w['households'].items():
             if h['auto'] and P.living(w, household) and P.food_days_x10(w, household) >= s['work_day_min_food_days_x10']:
                 worker = _candidate(w, household)
-                if worker:
+                if worker and worker not in w['community_today']:
                     w['community_today'][worker] = 'work day'
                     sent.append(worker)
         if sent:
@@ -217,13 +234,41 @@ def morning(w):
         if len(hired) >= places:
             break
         worker = _candidate(w, household)
-        if worker and worker != leader:
+        if worker and worker != leader and worker not in w['community_today']:
             w['community_today'][worker] = 'hired'
             hired.append(worker)
     if hired:
         P._record(w, leader, f'hired {len(hired)} labourers for community work',
                   f'labour-hire-1: {repairs} community buildings need repair, {projects} community projects open; '
                   f'the treasury holds {P._display_money(w, purse)}; a labourer\'s wage by the hour', workers=hired, kind='hired_community_labour')
+
+
+def _relief(w, leader):
+    """Relief work (region-settle-5, PROPOSED 4 December 2026, not adopted): while a household with an able adult
+    holds under `below_food_days` of food and the treasury can pay, the leader hires one adult from it for the day at
+    a labourer's wage. They repair community buildings if any need it; otherwise they work on the roads and
+    ditches, which the engine does not model as goods. Numbers: the profile's 'relief_work'."""
+    P = _p()
+    import production
+    r = w['relief_work']
+    day_wage = production.wage(w, spec()['labourer_wage'], 8 * HOUR)
+    places = w['stocks']['treasury'].get('money', 0) // day_wage if day_wage else 0
+    if places <= 0:
+        return
+    hungry = sorted((P.food_days_x10(w, h), h) for h, v in w['households'].items()
+                    if v['auto'] and P.living(w, h) and P.food_days_x10(w, h) < r['below_food_days'] * 10)
+    hired = []
+    for _, household in hungry:
+        if len(hired) >= places:
+            break
+        worker = _candidate(w, household)
+        if worker and worker != leader:
+            w['community_today'][worker] = 'relief'
+            hired.append(worker)
+    if hired:
+        P._record(w, leader, f'hired {len(hired)} hungry people for relief work',
+                  f'relief work (region-settle-5, proposed): households with under {r["below_food_days"]} days of food '
+                  f'and an able adult; a labourer\'s wage from the treasury', workers=hired, kind='hired_relief_work')
 
 
 def hour(w, person, hour_of_day):
@@ -233,10 +278,18 @@ def hour(w, person, hour_of_day):
     role = w['community_today'].get(person)
     if not role or not P._in_hours(hour_of_day, spec()['hours']) or w['people'][person]['health'] != 'well':
         return False
-    if not work_hour(w, person):
-        del w['community_today'][person]  # nothing left to do: back to their own work
+    if role == 'barn hay':
+        import animals
+        if animals.barn_hay_hour(w, person):
+            return True
+        del w['community_today'][person]  # the barn is full or no hay is left in the meadows
         return False
-    if role == 'hired':
+    if not work_hour(w, person):
+        if role != 'relief':
+            del w['community_today'][person]  # nothing left to do: back to their own work
+            return False
+        w['people'][person]['location'] = 'roads and ditches'
+    if role in ('hired', 'relief'):  # relief work with no repair to do goes on the roads and ditches
         w['community_hours'][person] = w['community_hours'].get(person, 0) + HOUR
     return True
 

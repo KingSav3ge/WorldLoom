@@ -98,7 +98,7 @@ def found(r, cast, index=None, *, profile='region-settle-3', rules=None):
         cast = {**cast, 'rules': {**cast.get('rules', {}), **rules}}
     near = _cover(r, _reach(r, index))
     cast = {**cast, 'site': {'woodland_permille': near.get('woodland', 0) * 1000 // max(1, sum(near.values())),
-                             'cell': index}}
+                             'cell': index, 'arable_m2': near.get('arable', 0)}}
     assert r['day'] % region.data()['calendar']['year_days'] == 0, 'a settlement joins its region at the start of a year'
     w = people.build(cast)
     cells = _reach(r, index)
@@ -110,20 +110,25 @@ def found(r, cast, index=None, *, profile='region-settle-3', rules=None):
         w['straw_thatch'] = dict(prof['straw_thatch'])
     if prof.get('wood_trade'):
         w['wood_trade'] = {**prof['wood_trade'], 'sold': {}, 'since_day': 0}
+    if prof.get('relief_work'):
+        w['relief_work'] = {k: v for k, v in prof['relief_work'].items() if k != 'note'}  # region-settle-5 (proposed)
     if prof.get('classify_new_households', {}).get('enabled'):
         w['classify_new_households'] = True  # region-settle-4: a wedding's household takes the groom's family's class
     if (prof.get('migration') or {}).get('destination', {}).get('work') and w.get('labour'):
         w['labour']['unfilled'] = {}  # region-settle-4: day labour wanted but not found (migration's work test)
     g = data()['grazing_land']
     grazing = (cover.get('pasture', 0) * g['pasture_permille'] + cover.get('heath_moor', 0) * g['heath_moor_permille']) // 1000
-    asked = w.get('pasture_m2', 0)
-    w['pasture_m2'] = min(asked, grazing)
+    fallow = sum(f['area_m2'] for f in w['fields'].values() if f['state'] == 'fallow')  # land-1: grazed fallow
+    asked = w.get('pasture_m2', 0) - fallow
+    w['pasture_m2'] = min(asked, grazing) + fallow
     _record(rs, 'common pasture set', f'the herds would use {asked // 10_000} ha; the grazing within reach is '
             f'{grazing // 10_000} ha, so the common pasture is {w["pasture_m2"] // 10_000} ha', asked_m2=asked, grazing_m2=grazing)
     fields = sum(f['area_m2'] for f in w['fields'].values())
     _record(rs, 'fields placed', f'{len(w["fields"])} fields of {fields // 10_000} ha in all, on the '
-            f'{cover.get("arable", 0) // 10_000} ha of land fit for the plough within reach (play-scale fields, '
-            f'several crops a year, so they need less land than real ones)', fields_m2=fields, arable_m2=cover.get('arable', 0))
+            f'{cover.get("arable", 0) // 10_000} ha of land fit for the plough within reach '
+            + ('(land-1: real holdings, three fields, one grain harvest a year)' if w.get('land_holdings') else
+               '(play-scale fields, several crops a year, so they need less land than real ones)'),
+            fields_m2=fields, arable_m2=cover.get('arable', 0))
     if chosen:
         _record(rs, 'site chosen', chosen, cell=index)
     _record(rs, 'settlement founded', f'on cell ({r["cells"][index]["x"]}, {r["cells"][index]["y"]}): {len(cells)} km² within '

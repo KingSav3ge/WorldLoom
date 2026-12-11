@@ -176,6 +176,9 @@ def _new_field(w, hid, family):
     P = _p()
     family_fields = [f for f in w['fields'].values() if f['household'] == family]
     crop = family_fields[0]['crop'] if family_fields else 'barley'
+    import land
+    if land.new_household(w, hid, crop):  # land-1 (user rule): a cottager's holding while land allows
+        return
     plan100 = materials.crop_plan(crop, 100)
     per_100 = plan100['harvest_g'] * materials.data()['materials'][plan100['food']]['food']['kcal_per_kg'] // 1000
     need = P.daily_need(w, hid)

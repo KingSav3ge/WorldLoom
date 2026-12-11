@@ -138,5 +138,105 @@
   300,
   330
  ],
- "slaughter_rule": "In the slaughter season each household culls animals above its herd target, oldest first; in hunger, any household may slaughter one animal to eat."
+ "slaughter_rule": "In the slaughter season each household culls animals above its herd target, oldest first; in hunger, any household may slaughter one animal to eat.",
+ "profiles": {
+  "livestock-2": {
+   "label": "what livestock are for (the user's choices of 10 December 2026, 6:50 PM Halifax: 4a option 3, 4b option 2, 4c option 1, 4d options 1-3).",
+   "bull_calves_permille": 500,
+   "ox_team": 2,
+   "plough_with_team_permille": 500,
+   "note": "Half of all calves are bulls (bull_calves_permille); a bull calf joins the household's oxen, which are kept up to ox_team adults, and the young beyond the team go to slaughter at the slaughter season (youngest first, so the working team is kept). A household with a team of ox_team adult oxen needs plough_with_team_permille of the sowing work. All numbers are Claude's, for review. At a carrier's visit (carrier-6), a household that works a field but lacks its team buys one grown ox if it holds buy_ox_when_food_days of food.",
+   "adopted": "user, 10 December 2026, 6:50 PM Halifax: \"3 / 2 / 1 / 1/2/3\" on Decision 4 of the wear-down doc",
+   "buy_ox_when_food_days": 20,
+   "shelter": {
+    "byre": {
+     "cow": 2
+    },
+    "pigsty": {
+     "pig": 2
+    },
+    "sheepfold": {
+     "sheep": 0
+    }
+   },
+   "shelter_note": "4c option 1: a household that owns a byre may keep 2 more cows, one that owns a pigsty 2 more pigs. A sheepfold lets a household keep a flock of up to 20 sheep, which is already every household's sheep target, so it adds nothing yet (sheep 0). Today every byre, pigsty and sheepfold in a generated settlement belongs to the community, and nothing yet makes a household build one, so this has no effect until it does. Numbers Claude's, for review.",
+   "barn_hay": {
+    "fill_permille": 1000,
+    "note": "4d option 1: a settlement with a community barn holds a hay day on its monthly work day in the grazing season while the barns have room (each barn holds its storage, 30 t). Every household that can spare an adult with a sickle sends one, unpaid. In winter, households whose grazing animals have no hay that day are given a day's hay from the barn. 4d option 2 (a barn adds storage to the home that builds it) has no effect: the engine does not limit storage yet."
+   }
+  },
+  "livestock-3": {
+   "label": "livestock-2 with caps by wealth class and by land held (the user, 10 December 2026, 10:11 PM Halifax: Decision 5a \"1+2\")",
+   "bull_calves_permille": 500,
+   "ox_team": 2,
+   "plough_with_team_permille": 500,
+   "note": "Half of all calves are bulls (bull_calves_permille); a bull calf joins the household's oxen, which are kept up to ox_team adults, and the young beyond the team go to slaughter at the slaughter season (youngest first, so the working team is kept). A household with a team of ox_team adult oxen needs plough_with_team_permille of the sowing work. All numbers are Claude's, for review. At a carrier's visit (carrier-6), a household that works a field but lacks its team buys one grown ox if it holds buy_ox_when_food_days of food.",
+   "buy_ox_when_food_days": 20,
+   "shelter": {
+    "byre": {
+     "cow": 2
+    },
+    "pigsty": {
+     "pig": 2
+    },
+    "sheepfold": {
+     "sheep": 0
+    }
+   },
+   "shelter_note": "4c option 1: a household that owns a byre may keep 2 more cows, one that owns a pigsty 2 more pigs. A sheepfold lets a household keep a flock of up to 20 sheep, which is already every household's sheep target, so it adds nothing yet (sheep 0). Today every byre, pigsty and sheepfold in a generated settlement belongs to the community, and nothing yet makes a household build one, so this has no effect until it does. Numbers Claude's, for review.",
+   "barn_hay": {
+    "fill_permille": 1000,
+    "note": "4d option 1: a settlement with a community barn holds a hay day on its monthly work day in the grazing season while the barns have room (each barn holds its storage, 30 t). Every household that can spare an adult with a sickle sends one, unpaid. In winter, households whose grazing animals have no hay that day are given a day's hay from the barn. 4d option 2 (a barn adds storage to the home that builds it) has no effect: the engine does not limit storage yet."
+   },
+   "class_caps": {
+    "sheep": {
+     "poor": 4,
+     "modest": 20,
+     "comfortable": 40,
+     "wealthy": 80
+    },
+    "cow": {
+     "poor": 1,
+     "modest": 2,
+     "comfortable": 3,
+     "wealthy": 6
+    },
+    "ox": {
+     "poor": 0,
+     "modest": 2,
+     "comfortable": 4,
+     "wealthy": 4
+    },
+    "pig": {
+     "poor": 2,
+     "modest": 4,
+     "comfortable": 4,
+     "wealthy": 10
+    },
+    "goat": {
+     "poor": 2,
+     "modest": 3,
+     "comfortable": 4,
+     "wealthy": 6
+    },
+    "hen": {
+     "poor": 6,
+     "modest": 12,
+     "comfortable": 16,
+     "wealthy": 20
+    }
+   },
+   "class_caps_note": "The most of each animal a household of each wealth class may keep; above it the slaughter season culls (oxen youngest first). Applied on top of the home-plot limits and herd targets, whichever is lower. Claude's numbers, read from English manor records 1200-1540 (C. Dyer, Peasants Making History): yardland stints of usually 30-60 sheep and 4-9 cattle, 2-4 oxen per quarter- to half-yardland, a cow for most smallholders, 1-4 pigs for most pig keepers, a cottager limited to 4 pigs at Ombersley. A class whose ox cap is under the team does not buy oxen.",
+   "land_stint": {
+    "per_10_ha": {
+     "sheep": 40,
+     "cow": 5,
+     "ox": 5
+    },
+    "note": "A household may keep the larger of its class cap and what the land it works carries: for every 10 hectares of field, 40 sheep, 5 cows and 5 oxen (a yardland of 12 ha carries 48 sheep and 6 of each). It keeps more than its class cap only while it holds all the hay its grazing animals need for the winter (\"if they can afford more\"; the reading of 'afford' as being able to feed them is Claude's). Numbers Claude's, from yardland stints of 30-60 sheep and 4-9 cattle.",
+    "adopted": "user, 10 December 2026, 10:11 PM Halifax: \"1+2 / Lower class citizens with a larger plot can hold more, if they can afford more.\""
+   },
+   "adopted": "user, 10 December 2026, 10:11 PM Halifax: Decision 5a options 1 and 2 together"
+  }
+ }
 }
