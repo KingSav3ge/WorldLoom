@@ -126,9 +126,85 @@ to 16:00 on its visit day (E4), and "I eat" at the next mealtime (E3).
 | --- | --- |
 | `what_happened(game, since_day=None, who=None)` | what the founder saw, was told or inferred since a day, newest last: each item has `kind`, `how` (`saw`, `told`), `text`, and sometimes `where` |
 | `household(game)` | the household's members (age, job, health, away), days of food, stock, seed, fields, projects, home, routine, where the founder is, the day and hour |
+| `household_sheet(game, limit=None)` | the Household tab's data: each member's health, stats and skills, the ledger (coin, debts, goods in and out) and the animals; field set `fulcrum-household-1`, below |
 | `people(game)` | the people the founder can see where they are now |
 | `map_view(game)` | the duchy's settlements (id, name, level, position, road hours from the founder) and roads |
 | `market(game)` | what the carrier serving the founder's present place carries, at published prices |
 | `council(game)` | the leader, council and treasury of the place where the founder is |
 
 All quantities are whole base units (grams, pieces, farthings); the app shows decimals.
+
+## Household sheet (`fulcrum-household-1`, 11 December 2026)
+
+Module: `FulcrumEngine/runtime/household_view.py`. Built for the app's Household tab (needs E1.1 and C7.3).
+One field set, from either Rise:
+
+| Game | Call |
+| --- | --- |
+| Rise on the living duchy (`rise_world`) | `rise_world.household_sheet(game, limit=None)` |
+| The first Rise (Steward Elin, Oren, the clearing; `settlement_runtime`) | `household_view.settlement_household(state, actor, limit=30)`; the local host publishes it as `view.settlement.household` |
+
+These are views. They change nothing and decide nothing, and they show only what the founder can know. The app
+shows the values as given and works nothing out for itself. Fields are only ever added to this set; a changed
+meaning would get a new schema name.
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | `fulcrum-household-1` |
+| `campaign` | `rise-world` or `rise-settlement` |
+| `name`, `elapsed_seconds` | the household's name; the game's clock |
+| `members[]` | `id`, `name`, `player`, `here` (with the founder now, or at home in the living duchy), `age`, `job`, `needs`, `health`, `stats`, `skills` |
+| `sections` | `health`, `skills`, `ledger`, `animals`: each `{available, note}`. When `available` is false the campaign's rules have no such thing; show the `note` and not an empty list |
+| `ledger.money` | `{coins, text}` (farthings and the readable sum), or `null` where the campaign has no coin |
+| `ledger.debts[]` | what the household owes or is owed (below) |
+| `ledger.entries[]` | goods and coin in and out, oldest first, the newest `limit` of them (`limit=0` gives all); `entries_total` counts them all |
+| `animals[]` | `{kind, count, adults, young}` for each kind the household keeps |
+
+What each game fills in:
+
+| Part | Rise on the living duchy | The first Rise |
+| --- | --- | --- |
+| `members[].health` | `{state: well, weak or ill, injuries: [{where, severity, healing, days_since}]}` | `null` (no health rules) |
+| `members[].stats`, `.skills` | the person's stats and skills, 0 to 100 | `null` (no such rules) |
+| `members[].needs` | `{yesterday: fed, underfed..., days_starving}` | for members who are with the founder: `{hungry, tired, soaked, soaked_seconds_left, work_seconds_since_rest, work_seconds_limit}`; `null` for members elsewhere and without a needs profile |
+| `members[].age`, `.job` | given | `null` |
+| `ledger.debts[]` | credit with the carrier (`kind: credit`, `owed_coins`, `owed_text`, `status: open or bad`); wages owed (`wages_owed_by_us`, `wages_owed_to_us`, `owed_barley_g`, `owed_text`) | relief owed to Elin (`kind: footpath_upkeep`) and work owed to Oren (`kind: labour`): `to`, `to_name`, `for` (the grain received), `owed_seconds`, `done_seconds`, `left_seconds`, `status`, `since_seconds`, `due_seconds`. An offer from Oren appears (`status: offered`) only once the founder has heard it |
+| `ledger.entries[]` | `{id, at_seconds, day, direction: in or out, material, quantity, text, with, with_name, why}`; moves between the household's own stores are left out | `{id, at_seconds, direction: in, out or used, material, quantity, unit, with, with_name, why}`: grain lent, foraged and traded, and what the household ate or built with |
+| `animals[]` | the household's herds | always empty, with `sections.animals.available` false |
+
+Stores stay where they were: `household(game)['stock']` in the living duchy and `view.settlement.inventory` in
+the first Rise.
+
+## The first Rise: latest provision and who is speaking (11 December 2026)
+
+These serve the web app's play screen for the first Rise. Module: `household_view.py`.
+
+**Latest provision.** `latest_provision(state, household)` returns the household's newest provision record,
+chosen by its time (`at`), as the rules do. The records live in a dictionary whose order stops being time
+order once a game has been saved and loaded, so a view must never take "the last one" from it. That was the
+cause of the "Last provision" panel staying on day one: the rules were right and the reported value was stale.
+The host's `view.settlement.provision` must call this function.
+
+**Speaker labels.** Every settlement receipt can be read as lines: `receipt_lines(receipt)`, and
+`settlement_receipts(state, actor)` for all of an actor's receipts, oldest first (the same order before and
+after a save), each with `id`, `text`, `recorded_at`, `elapsed_seconds` and `lines`.
+
+```
+{"text": "You describe the camp. Oren declines to move at this time. No departure or labor agreement is made.",
+ "lines": [{"text": "You describe the camp.", "speaker": null, "speaker_name": null, "kind": "narration"},
+           {"text": "Oren declines to move at this time.", "speaker": "oren", "speaker_name": "Oren", "kind": "reported"},
+           {"text": "No departure or labor agreement is made.", "speaker": null, "speaker_name": null, "kind": "narration"}]}
+```
+
+- The lines joined by one space are exactly `text`. The wording of every receipt is unchanged.
+- `speaker` is the character's id (`elin`, `oren`), the same id the engine gives as `originator` on the
+  introductions; `null` is the narrator. `kind` is `reported` (the engine's report of what that character says
+  or decides, in the third person; not a quotation) or `narration`.
+- New receipts with a speaker store `lines` on the receipt itself, so they also reach the app through the
+  existing `view.settlement.receipts`. Receipts made before this change have no labels and read as one
+  narration line.
+- A label is for display and voice only. It decides nothing.
+
+Labelled today: Elin's grant offer and its terms, her relief decisions (lending and each refusal), her
+inspection and her restoring of the right; Oren's offer, his giving of the grain and its terms, his thanks, his
+memory of unpaid work, and his answers to the invitation.

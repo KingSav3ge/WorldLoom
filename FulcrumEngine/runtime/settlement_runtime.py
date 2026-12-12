@@ -46,10 +46,31 @@ def location(s, actor):
     return value if isinstance(value, str) and value.strip() else None
 
 
+def said(speaker, text):
+    """A part of a receipt that reports what a named character says or decides (see notice)."""
+    return (speaker, text)
+
+
 def notice(s, actor, at, key, text):
+    """Record a receipt. `text` is a sentence, or a list of parts: plain sentences (narration) and
+    said(speaker, sentence) parts. The stored text is the parts joined by a space, exactly as before
+    speakers were labelled; when a part has a speaker the receipt also keeps `lines`, each with its
+    speaker (display and voice only: a label decides nothing)."""
     records = s['settlement_receipts'].setdefault(actor, {})
     assert key not in records, 'receipt identity already used'
-    records[key] = {'text': text, 'recorded_at': at, 'elapsed_seconds': s['elapsed_time']['seconds']}
+    parts = [(None, text)] if isinstance(text, str) else [(None, p) if isinstance(p, str) else p for p in text]
+    record = {'text': ' '.join(t for _, t in parts), 'recorded_at': at, 'elapsed_seconds': s['elapsed_time']['seconds']}
+    if any(speaker for speaker, _ in parts):
+        lines = []
+        for speaker, sentence in parts:
+            if lines and lines[-1]['speaker'] == speaker:
+                lines[-1]['text'] += ' ' + sentence
+            else:
+                lines.append({'text': sentence, 'speaker': speaker,
+                              'speaker_name': s['actors'][speaker]['name'] if speaker else None,
+                              'kind': 'reported' if speaker else 'narration'})
+        record['lines'] = lines
+    records[key] = record
 
 
 def _reserved_material(s, household, material, *, excluding=None):
@@ -120,7 +141,7 @@ def _restore_after_discharge(s, household, at, key):
     if _open_obligation(s, household):
         return
     grant['suspended_rights'] = []
-    notice(s, 'founder', at, key, 'Steward Elin confirms the footpath upkeep is done and restores your temporary-dwelling right.')
+    notice(s, 'founder', at, key, [said('elin', 'Steward Elin confirms the footpath upkeep is done and restores your temporary-dwelling right.')])
 
 
 def _steward_inspection(s, at):
@@ -135,8 +156,8 @@ def _steward_inspection(s, at):
                 and 'temporary_dwelling' not in grant.get('suspended_rights', [])):
             grant['suspended_rights'] = ['temporary_dwelling']
             notice(s, 'founder', at, f'steward-inspection:{now}',
-                   'Steward Elin finds your footpath upkeep overdue and suspends your temporary-dwelling right. '
-                   'Your camp right stays. She will restore it when the owed upkeep is done.')
+                   [said('elin', 'Steward Elin finds your footpath upkeep overdue and suspends your temporary-dwelling right. '
+                                 'Your camp right stays. She will restore it when the owed upkeep is done.')])
     s['steward_inspection']['next_at'] += rules['inspection_interval_seconds']
 
 
@@ -180,7 +201,7 @@ def _credit_deal(s, deal_key, seconds, end, at):
         deal['status'] = 'settled_late' if late else 'settled'
         deal['settled_at'] = end
         notice(s, 'founder', at, f'oren-deal-settled:{deal_key}:{end}',
-               'Oren thanks you: the work you owed him is done.' + (' He no longer holds the lapse against you.' if late else ''))
+               [said('oren', 'Oren thanks you: the work you owed him is done.' + (' He no longer holds the lapse against you.' if late else ''))])
 
 
 def _oren_day_start(s, at):
@@ -276,19 +297,19 @@ def inspect_local(s, actor, at, key):
             if deal and deal['status'] == 'offered' and site == 'commons' and location(s, 'oren') == 'commons':
                 if not deal['told']:
                     deal['told'] = True
-                messages.append(f"Oren offers you {deal['grain']} grain portions now for {deal['labour_seconds'] // 3600} hours "
-                                'of work on his repair, due within a day of accepting.')
+                messages.append(said('oren', f"Oren offers you {deal['grain']} grain portions now for {deal['labour_seconds'] // 3600} hours "
+                                             'of work on his repair, due within a day of accepting.'))
             elif deal and deal['status'] == 'open':
                 left = deal['labour_seconds'] - deal['worked_seconds']
                 due = deal['due_at'] - s['elapsed_time']['seconds']
                 messages.append(f'You owe Oren {left // 60} minutes of work on his repair, due in {max(0, due) // 60} minutes.')
             elif deal and deal['status'] == 'lapsed':
                 left = deal['labour_seconds'] - deal['worked_seconds']
-                messages.append(f'Oren remembers the work you did not do: you still owe him {left // 60} minutes.')
+                messages.append(said('oren', f'Oren remembers the work you did not do: you still owe him {left // 60} minutes.'))
         soaked = s['needs'][actor].get('soaked_until', 0) - s['elapsed_time']['seconds']
         if soaked > 0:
             messages.append(f'You are soaked; you can start work again in {soaked // 60} minutes.')
-    notice(s, actor, at, key, ' '.join(messages) or 'You inspect the local surroundings; no new physical effects occur.')
+    notice(s, actor, at, key, messages or 'You inspect the local surroundings; no new physical effects occur.')
 
 
 def _advance(s, seconds, *, causal_at=None):
@@ -406,8 +427,9 @@ def _advance(s, seconds, *, causal_at=None):
                 deal['status'] = 'lapsed'
                 deal['lapsed_at'] = end
                 notice(s, 'founder', at, f'oren-deal-lapsed:{deal_key}',
-                       'The day has passed without the work you promised Oren. He will remember it: no more deals, '
-                       'and no move to your camp, until you have done the work.')
+                       ['The day has passed without the work you promised Oren.',
+                        said('oren', 'He will remember it: no more deals, '
+                                     'and no move to your camp, until you have done the work.')])
         if end == s['oren_routine']['next_end']:
             _oren_day_end(s)
         if end == s['oren_routine']['next_start']:
@@ -433,7 +455,7 @@ def operate_settlement_action(core, s, at, p):
         s['grants']['founding'] = {'issuer': 'steward', 'household': household, 'site': 'clearing',
             'rights': ['camp', 'temporary_dwelling'], 'status': 'offered', 'active': True,
             'source_ref': p['source_ref'], 'offered_to': actor}
-        message = 'Elin offers camp and temporary-dwelling rights at the clearing. Preserve the seasonal footpath. No supplies, forest rights or government authority are included. You have not accepted.'
+        message = [said('elin', 'Elin offers camp and temporary-dwelling rights at the clearing. Preserve the seasonal footpath. No supplies, forest rights or government authority are included.'), 'You have not accepted.']
     elif action == 'accept_grant':
         assert site == 'commons' and location(s, 'elin') == site
         g = s['grants']['founding']
@@ -498,13 +520,14 @@ def operate_settlement_action(core, s, at, p):
             s['migrations']['oren-move'] = {'household': 'oren-home', 'members': ['oren'], 'from': site,
                 'to': 'clearing', 'status': 'agreed', 'source_ref': p['source_ref'],
                 'consent': 'authored-local-choice:finished-repair-and-provisioned'}
-            message = 'You describe the camp. Oren agrees to move after finishing the repair, bringing private goods. Oren has not departed and offers no labor delegation.'
+            message = ['You describe the camp.', said('oren', 'Oren agrees to move after finishing the repair, bringing private goods.'),
+                       'Oren has not departed and offers no labor delegation.']
         else:
             # The received refusal does not disclose private stock or project state.
             # No migration or continuing obligation is created; a later invitation
             # is a new explicit request and is evaluated against the then-current state.
-            message = ('You describe the camp. Oren declines: not while you still owe him the work you promised.' if lapsed else
-                       'You describe the camp. Oren declines to move at this time. No departure or labor agreement is made.')
+            message = (['You describe the camp.', said('oren', 'Oren declines: not while you still owe him the work you promised.')] if lapsed else
+                       ['You describe the camp.', said('oren', 'Oren declines to move at this time.'), 'No departure or labor agreement is made.'])
     elif action == 'arrange_departure':
         # The founder cannot direct a now-player-controlled or absent person,
         # even when an earlier NPC agreement remains in history.
@@ -573,13 +596,13 @@ def operate_settlement_action(core, s, at, p):
         store = s['stocks']['steward-store'].get('grain', 0)
         # Steward Elin's authored decision, made from her own records and store.
         if latest is None or latest['deficit'] <= 0:
-            message = 'Elin declines. The commons store gives relief only after a recorded provision shortfall.'
+            message = [said('elin', 'Elin declines. The commons store gives relief only after a recorded provision shortfall.')]
         elif latest_key in relieved:
-            message = 'Elin declines. She has already given relief for this shortfall.'
+            message = [said('elin', 'Elin declines. She has already given relief for this shortfall.')]
         elif _open_obligation(s, household):
-            message = 'Elin declines. She will give no further relief until the footpath upkeep you owe is finished.'
+            message = [said('elin', 'Elin declines. She will give no further relief until the footpath upkeep you owe is finished.')]
         elif store <= 0:
-            message = 'Elin declines. The commons relief store is empty.'
+            message = [said('elin', 'Elin declines. The commons relief store is empty.')]
         else:
             members = len(s['households'][household]['members'])
             grain = min(rules['relief_grain_per_member'] * members, store)
@@ -591,8 +614,8 @@ def operate_settlement_action(core, s, at, p):
             s['relief_obligations'][key] = {'debtor': household, 'creditor': 'steward', 'kind': 'footpath_upkeep',
                 'grain': grain, 'owed_seconds': owed, 'discharged_seconds': 0, 'status': 'open',
                 'shortfall': latest_key, 'created_at': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
-            message = (f'Elin lends {grain} grain portions from the commons store, and you carry them to your household stores. '
-                       f'You owe {owed // 3600} hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.')
+            message = [said('elin', f'Elin lends {grain} grain portions from the commons store, and you carry them to your household stores. '
+                                    f'You owe {owed // 3600} hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.')]
     elif action == 'path_upkeep':
         assert _needs_on(s), 'the reviewed needs profile is required'
         assert site == 'clearing', 'the footpath upkeep is at the clearing'
@@ -691,8 +714,8 @@ def operate_settlement_action(core, s, at, p):
             deal['status'] = 'open'
             deal['accepted_at'] = s['elapsed_time']['seconds']
             deal['due_at'] = deal['accepted_at'] + s['needs_rules']['deal_due_seconds']
-            message = (f"You accept. Oren gives you {deal['grain']} grain portions, and you carry them to your stores. "
-                       f"You owe him {deal['labour_seconds'] // 3600} hours of work on his repair within a day.")
+            message = ['You accept.', said('oren', f"Oren gives you {deal['grain']} grain portions, and you carry them to your stores. "
+                                                  f"You owe him {deal['labour_seconds'] // 3600} hours of work on his repair within a day.")]
     elif action == 'oren_work':
         assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
         deal_key, deal = _current_deal(s)

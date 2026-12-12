@@ -89,7 +89,7 @@ base unit, and the difference is reported. `mg` stays declared but unused.
 
 ### Player-local measurement (user, 1 December 2026)
 
-WorldWard shows amounts in each player's own measurement system, and players can
+WorldLoom shows amounts in each player's own measurement system, and players can
 change in their settings which unit is used for what, and what each unit is called,
 including mixtures like the Canadian kilometres, feet, inches and pounds.
 Built in `runtime/measures.py` with unit definitions and presets in

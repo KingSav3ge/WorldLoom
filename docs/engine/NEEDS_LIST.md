@@ -8,9 +8,9 @@ user's decision to build regions first. Background:
 
 | Agent | Owns |
 | --- | --- |
-| **Claude** | The Fulcrum Engine and the local WorldWard app: everything that changes how the world behaves. |
-| **Conductor** (a separate Claude chat) | Joining, versioning and releasing the four repositories into `KingSav3ge/WorldWard`, with the user's approval for every join and merge. |
-| **Emergent** | The WorldWard web app: everything players see and touch in the browser, and everything that calls an AI model. |
+| **Claude** | The Fulcrum Engine and the local WorldLoom app: everything that changes how the world behaves. |
+| **Conductor** (a separate Claude chat) | Joining, versioning and releasing the four repositories into `KingSav3ge/WorldLoom`, with the user's approval for every join and merge. |
+| **Emergent** | The WorldLoom web app: everything players see and touch in the browser, and everything that calls an AI model. |
 | **ChatGPT** | Research and content: everything that needs reading, sourcing and writing rather than engine code. |
 | **The user** | Decisions that set the game's character. |
 
@@ -218,14 +218,14 @@ unlimited land and an abstract trader. From R1 on, results come from regions.
 
 | # | Need | Pri |
 | --- | --- | --- |
-| C7.1 | Keep the local WorldWard app (`WorldWard/`) playable and in step with each engine release. | P0 |
+| C7.1 | Keep the local WorldLoom app (`WorldWard/`) playable and in step with each engine release. | P0 |
 | C7.2 | Hand finished work to the conductor chat for joining and release (the conductor joins, versions and releases all four repositories, with the user's approval). Released so far: the living-world engine in 3.5.9, cooked meals and the adopted wages in 3.5.9.1 (on main). The next release is 3.5.9.2, or 3.6.0 for a bigger step; the coordinator decides. Each thread works on its own branch from the latest `main`, pushes only that branch, and doesn't change `VERSION.json` or open pull requests. Before a branch is called ready: the whole suite passes, release pins are refreshed and verified, and stress results are reported for 1 and 3 years and for the famine case (`--harvest 40 --no-trader`). | P0 |
-| C7.3 | Publish the engine APIs Emergent needs: interpretation, what-happened, household, people, map, market and council data. Started: people's stats, skills and traits (`abilities.describe`) and unit settings (`measures.py`); none published as a stable API yet. | P0 |
+| C7.3 | Publish the engine APIs Emergent needs: interpretation, what-happened, household, people, map, market and council data. Started: people's stats, skills and traits (`abilities.describe`) and unit settings (`measures.py`). Published 11 December 2026: the household sheet `fulcrum-household-1` (health, stats and skills, ledger, animals) for both Rise games, speaker labels on the first Rise's receipts, and the latest provision (`docs/engine/RISE_WORLD_API.md`). | P0 |
 | C7.4 | Check and merge ChatGPT's data and content into the engine and catalogue. | P1 |
 
 ---
 
-## 2. Emergent: the WorldWard web app
+## 2. Emergent: the WorldLoom web app
 
 Emergent works on the `Emergent` branch and never decides outcomes: it calls the
 engine and presents what the engine returns. Its current detailed tasks are in
@@ -277,7 +277,7 @@ engine and presents what the engine returns. Its current detailed tasks are in
 
 ChatGPT's work arrives as documents or data files. Data follows the engine's
 existing formats, and each value carries its source and confidence; Claude checks
-and merges it (C7.4). Content and catalogue data may go to the WorldWard-Catalog
+and merges it (C7.4). Content and catalogue data may go to the WorldLoom-Catalog
 repository.
 
 ### G1. Research
