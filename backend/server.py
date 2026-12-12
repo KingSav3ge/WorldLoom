@@ -27,7 +27,7 @@ from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("irgs.server")
 
-app = FastAPI(title="WorldWard", openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
+app = FastAPI(title="WorldLoom", openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
 api = APIRouter(prefix="/api")
 
 SCENARIO_MAP = {s["id"]: s for s in SCENARIOS}
@@ -122,7 +122,7 @@ def _to_jpeg(data: bytes) -> bytes:
 # ---------------------------------------------------------------- auth
 @api.get("/")
 async def root():
-    return {"app": "WorldWard", "version": "3.3.E", "line": "Emergent continuation of Core 3.3 (website & app)", "engine_reference": "3.3.C (Codex engine line)", "status": "ok"}
+    return {"app": "WorldLoom", "version": "3.3.E", "line": "Emergent continuation of Core 3.3 (website & app)", "engine_reference": "3.3.C (Codex engine line)", "status": "ok"}
 
 
 @api.post("/auth/register")
@@ -377,7 +377,7 @@ async def cancel_subscription(item_id: str, user: dict = Depends(auth.get_curren
 
 
 # ---------------------------------------------------------------- about and credits (public)
-NOTICES = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.md"  # copied from WorldWard main
+NOTICES = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.md"  # copied from WorldLoom main
 WEB_FONTS = ["Fraunces", "Newsreader", "Instrument Sans", "IBM Plex Mono", "IM Fell English", "IM Fell English SC",
              "Uncial Antiqua", "Alegreya", "Cinzel", "Cormorant Garamond", "Marcellus", "Orbitron", "Exo 2",
              "Share Tech Mono", "Oswald", "Source Serif 4", "Shippori Mincho", "Bitter", "Lora"]  # index.html

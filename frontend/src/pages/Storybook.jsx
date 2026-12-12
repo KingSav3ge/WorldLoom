@@ -77,7 +77,7 @@ export default function Storybook() {
             </section>
           ))}
           <footer className="text-center text-xs text-dust flex items-center justify-center gap-2">
-            <Feather size={12} className="text-gold" /> Recorded by the Fulcrum Engine · WorldWard
+            <Feather size={12} className="text-gold" /> Recorded by the Fulcrum Engine · WorldLoom
           </footer>
         </main>
       </div>

@@ -1,0 +1,2403 @@
+{
+ "build": {
+  "schema_version": 1,
+  "edition": "3.5.9.8",
+  "classification": "pre_alpha",
+  "app_manifest_sha256": "43873b016de22553525fd6fa701e6c2b6b64aedd5213cfe58bfabd2b1e6eecb0",
+  "host_source_sha256": "0bf56150106eb3f980d56f072fcd55b7ae5679552782b7e7333689e034712b5f",
+  "engine_manifest_sha256": "c49310a0fa5fecd7801c8505ebe27b00e3734aa8f276120e65564166657f7cf6",
+  "engine_core_sha256": "9189cb9c6475f418569d1253e593034dc11bdc29d8a2ee6d3e532d442fec9a60",
+  "catalog_manifest_sha256": "bcc3594acb8d2c3a373f49f898070f5ff80dfd511fd903a7e69051c4bce53598",
+  "catalog_portfolio_sha256": "3358d38c5f58ed07db1d0f54343758206ef84e3b0efd8cb5704f24392593a80b"
+ },
+ "rise": "7aa744a2e4a6667f0b1a948d22d0ff43",
+ "hyw": "ae8ccb375527412e671f26e1b979dd47",
+ "feeds": {
+  "7aa744a2e4a6667f0b1a948d22d0ff43": {
+   "revision": 33,
+   "results": [
+    {
+     "request_id": "journey-d0068615c187432e",
+     "declaration": "I would like to attempt: Walk to the clearing.",
+     "text": "You arrive at the clearing.\nJourney Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-9026f46675be4024",
+     "declaration": "I would like to attempt: Establish your named camp.",
+     "text": "You establish Fernhold. The path remains in use; the camp has no completed shelter yet.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-a38c3796d0ed40ca",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-aeb3f1bd4b5a48dc",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-7c543c83e2dd4878",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-c3adaeda42d54a3b",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-761f9bab899d4cc5",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-a5271aafff0a4cf0",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3300 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-87165bd4e5ae4492",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-4ceb838198c44a4f",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-bfc72e97b266424e",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-eb0f2ee384434f72",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-a2e03900b0254b63",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-96ab5db8541b4a15",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-f339a0f3cea54372",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-16128eb5e964494d",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-937da6298f2a4b3a",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-9fea5607d7b54284",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-a3cbf80a990a41c0",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-4e48c881e4a14a3e",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-d1e90526c53743e0",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-4860b2853be34a99",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-ae9219e1d1d94d79",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-bd018f4d586d4f60",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-f977c4bb613e4220",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-d56a977113c24012",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-412540f23bdc4888",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-174e43fd04e94110",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-e8e1dbd07ebc45f5",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-0ebc77fa52294a3b",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-11b363489b4a45b5",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-445e3ab22c7342ab",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    },
+    {
+     "request_id": "journey-843371d92f574d77",
+     "declaration": "I would like to attempt: Let one hour pass.",
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+     "status": "completed_successfully",
+     "elapsed": null
+    }
+   ],
+   "receipts": [
+    {
+     "elapsed_seconds": 0,
+     "recorded_at": 0,
+     "text": "You arrive at the commons. The clearing is a five-minute walk away. Steward Elin can discuss a limited founding grant. Oren is repairing a shelter with private goods."
+    },
+    {
+     "elapsed_seconds": 0,
+     "recorded_at": 0,
+     "text": "Oren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 100800,
+     "recorded_at": 30,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 100800,
+     "recorded_at": 30,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 104400,
+     "recorded_at": 31,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 104400,
+     "recorded_at": 31,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 50400,
+     "recorded_at": 16,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 50400,
+     "recorded_at": 16,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 93600,
+     "recorded_at": 28,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 93600,
+     "recorded_at": 28,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 90000,
+     "recorded_at": 27,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 90000,
+     "recorded_at": 27,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 108000,
+     "recorded_at": 32,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 108000,
+     "recorded_at": 32,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 72000,
+     "recorded_at": 22,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 72000,
+     "recorded_at": 22,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 28800,
+     "recorded_at": 10,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 28800,
+     "recorded_at": 10,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 64800,
+     "recorded_at": 20,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 64800,
+     "recorded_at": 20,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 18300,
+     "recorded_at": 7,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 18300,
+     "recorded_at": 7,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 11100,
+     "recorded_at": 5,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 11100,
+     "recorded_at": 5,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 111600,
+     "recorded_at": 33,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 111600,
+     "recorded_at": 33,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 25200,
+     "recorded_at": 9,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 25200,
+     "recorded_at": 9,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 300,
+     "recorded_at": 2,
+     "text": "You establish Fernhold. The path remains in use; the camp has no completed shelter yet."
+    },
+    {
+     "elapsed_seconds": 300,
+     "recorded_at": 2,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 54000,
+     "recorded_at": 17,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 54000,
+     "recorded_at": 17,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 43200,
+     "recorded_at": 14,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 43200,
+     "recorded_at": 14,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 57600,
+     "recorded_at": 18,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 57600,
+     "recorded_at": 18,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 39600,
+     "recorded_at": 13,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 39600,
+     "recorded_at": 13,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 3900,
+     "recorded_at": 3,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 3900,
+     "recorded_at": 3,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 61200,
+     "recorded_at": 19,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 61200,
+     "recorded_at": 19,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 21600,
+     "recorded_at": 8,
+     "text": "3300 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 21600,
+     "recorded_at": 8,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 75600,
+     "recorded_at": 23,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 75600,
+     "recorded_at": 23,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 7500,
+     "recorded_at": 4,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 7500,
+     "recorded_at": 4,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 79200,
+     "recorded_at": 24,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 79200,
+     "recorded_at": 24,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 32400,
+     "recorded_at": 11,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 32400,
+     "recorded_at": 11,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 14700,
+     "recorded_at": 6,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 14700,
+     "recorded_at": 6,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 300,
+     "recorded_at": 1,
+     "text": "You arrive at the clearing."
+    },
+    {
+     "elapsed_seconds": 300,
+     "recorded_at": 1,
+     "text": "Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 68400,
+     "recorded_at": 21,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 68400,
+     "recorded_at": 21,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 86400,
+     "recorded_at": 26,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 86400,
+     "recorded_at": 26,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 97200,
+     "recorded_at": 29,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 97200,
+     "recorded_at": 29,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 36000,
+     "recorded_at": 12,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 36000,
+     "recorded_at": 12,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 46800,
+     "recorded_at": 15,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 46800,
+     "recorded_at": 15,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    },
+    {
+     "elapsed_seconds": 82800,
+     "recorded_at": 25,
+     "text": "3600 elapsed seconds pass. You retain control at this process boundary."
+    },
+    {
+     "elapsed_seconds": 82800,
+     "recorded_at": 25,
+     "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest)."
+    }
+   ],
+   "opening": null,
+   "chronicle": {
+    "schema_version": 1,
+    "scope": {
+     "campaign_id": "7aa744a2e4a6667f0b1a948d22d0ff43",
+     "actor_id": "founder",
+     "mode": "player"
+    },
+    "area": "timeline",
+    "query": "",
+    "entity_id": null,
+    "entries": [
+     {
+      "id": "receipt:setup:local-introduction:elin",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "I am Steward Elin.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:local-introductions:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "testimony",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 0
+     },
+     {
+      "id": "receipt:setup:local-introduction:oren",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "I am Oren.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:local-introductions:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "testimony",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 0
+     },
+     {
+      "id": "settlement-receipt:setup",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "You arrive at the commons. The clearing is a five-minute walk away. Steward Elin can discuss a limited founding grant. Oren is repairing a shelter with private goods.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 0,
+      "recorded_at": 0
+     },
+     {
+      "id": "settlement-receipt:setup-inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "Oren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 0,
+      "recorded_at": 0
+     },
+     {
+      "id": "settlement-receipt:shared:journey-d0068615c187432e",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "You arrive at the clearing.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 1,
+      "recorded_at": 1
+     },
+     {
+      "id": "settlement-receipt:shared:journey-d0068615c187432e:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 1,
+      "recorded_at": 1
+     },
+     {
+      "id": "settlement-receipt:shared:journey-9026f46675be4024",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "You establish Fernhold. The path remains in use; the camp has no completed shelter yet.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 2,
+      "recorded_at": 2
+     },
+     {
+      "id": "settlement-receipt:shared:journey-9026f46675be4024:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 2,
+      "recorded_at": 2
+     },
+     {
+      "id": "settlement-receipt:shared:journey-a38c3796d0ed40ca",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 3,
+      "recorded_at": 3
+     },
+     {
+      "id": "settlement-receipt:shared:journey-a38c3796d0ed40ca:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 3,
+      "recorded_at": 3
+     },
+     {
+      "id": "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 4,
+      "recorded_at": 4
+     },
+     {
+      "id": "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 4,
+      "recorded_at": 4
+     },
+     {
+      "id": "settlement-receipt:shared:journey-7c543c83e2dd4878",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 5,
+      "recorded_at": 5
+     },
+     {
+      "id": "settlement-receipt:shared:journey-7c543c83e2dd4878:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 5,
+      "recorded_at": 5
+     },
+     {
+      "id": "settlement-receipt:shared:journey-c3adaeda42d54a3b",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 6,
+      "recorded_at": 6
+     },
+     {
+      "id": "settlement-receipt:shared:journey-c3adaeda42d54a3b:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 6,
+      "recorded_at": 6
+     },
+     {
+      "id": "settlement-receipt:shared:journey-761f9bab899d4cc5",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 7,
+      "recorded_at": 7
+     },
+     {
+      "id": "settlement-receipt:shared:journey-761f9bab899d4cc5:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 7,
+      "recorded_at": 7
+     },
+     {
+      "id": "settlement-receipt:shared:journey-a5271aafff0a4cf0",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3300 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 8,
+      "recorded_at": 8
+     },
+     {
+      "id": "settlement-receipt:shared:journey-a5271aafff0a4cf0:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 8,
+      "recorded_at": 8
+     },
+     {
+      "id": "settlement-receipt:shared:journey-87165bd4e5ae4492",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 9,
+      "recorded_at": 9
+     },
+     {
+      "id": "settlement-receipt:shared:journey-87165bd4e5ae4492:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 9,
+      "recorded_at": 9
+     },
+     {
+      "id": "settlement-receipt:shared:journey-4ceb838198c44a4f",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 10,
+      "recorded_at": 10
+     },
+     {
+      "id": "settlement-receipt:shared:journey-4ceb838198c44a4f:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 10,
+      "recorded_at": 10
+     },
+     {
+      "id": "settlement-receipt:shared:journey-bfc72e97b266424e",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 11,
+      "recorded_at": 11
+     },
+     {
+      "id": "settlement-receipt:shared:journey-bfc72e97b266424e:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 11,
+      "recorded_at": 11
+     },
+     {
+      "id": "settlement-receipt:shared:journey-eb0f2ee384434f72",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 12,
+      "recorded_at": 12
+     },
+     {
+      "id": "settlement-receipt:shared:journey-eb0f2ee384434f72:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 12,
+      "recorded_at": 12
+     },
+     {
+      "id": "settlement-receipt:shared:journey-a2e03900b0254b63",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "3600 elapsed seconds pass. You retain control at this process boundary.",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 13,
+      "recorded_at": 13
+     },
+     {
+      "id": "settlement-receipt:shared:journey-a2e03900b0254b63:inspection",
+      "kind": "settlement_observation",
+      "title": "Settlement record",
+      "text": "The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+      "source_refs": [
+       "authored-fictional:greywater-reach:v1"
+      ],
+      "actor_ids": [
+       "founder"
+      ],
+      "entity_ids": [
+       "founder"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "received",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Accessible source record; no additional event or consequence is inferred",
+      "received_at": 13,
+      "recorded_at": 13
+     }
+    ],
+    "pagination": {
+     "total": 70,
+     "limit": 30,
+     "offset": 0,
+     "next_cursor": "eyJmaW5nZXJwcmludCI6IjRlNjY1NWVjYTNiNTgxZDI2NzQ2YzczNDNhOTUxZTA2YjE1NTU2MDAyMTllMzkzNTcwN2VlMGVlMGVmMDJhOGYiLCJvZmZzZXQiOjMwLCJ2IjoxfQ"
+    },
+    "datasets": {
+     "personal": {
+      "count": 70,
+      "record_ids": [
+       "receipt:setup:local-introduction:elin",
+       "receipt:setup:local-introduction:oren",
+       "settlement-receipt:setup",
+       "settlement-receipt:setup-inspection",
+       "settlement-receipt:shared:journey-d0068615c187432e",
+       "settlement-receipt:shared:journey-d0068615c187432e:inspection",
+       "settlement-receipt:shared:journey-9026f46675be4024",
+       "settlement-receipt:shared:journey-9026f46675be4024:inspection",
+       "settlement-receipt:shared:journey-a38c3796d0ed40ca",
+       "settlement-receipt:shared:journey-a38c3796d0ed40ca:inspection",
+       "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc",
+       "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc:inspection",
+       "settlement-receipt:shared:journey-7c543c83e2dd4878",
+       "settlement-receipt:shared:journey-7c543c83e2dd4878:inspection",
+       "settlement-receipt:shared:journey-c3adaeda42d54a3b",
+       "settlement-receipt:shared:journey-c3adaeda42d54a3b:inspection",
+       "settlement-receipt:shared:journey-761f9bab899d4cc5",
+       "settlement-receipt:shared:journey-761f9bab899d4cc5:inspection",
+       "settlement-receipt:shared:journey-a5271aafff0a4cf0",
+       "settlement-receipt:shared:journey-a5271aafff0a4cf0:inspection",
+       "settlement-receipt:shared:journey-87165bd4e5ae4492",
+       "settlement-receipt:shared:journey-87165bd4e5ae4492:inspection",
+       "settlement-receipt:shared:journey-4ceb838198c44a4f",
+       "settlement-receipt:shared:journey-4ceb838198c44a4f:inspection",
+       "settlement-receipt:shared:journey-bfc72e97b266424e",
+       "settlement-receipt:shared:journey-bfc72e97b266424e:inspection",
+       "settlement-receipt:shared:journey-eb0f2ee384434f72",
+       "settlement-receipt:shared:journey-eb0f2ee384434f72:inspection",
+       "settlement-receipt:shared:journey-a2e03900b0254b63",
+       "settlement-receipt:shared:journey-a2e03900b0254b63:inspection",
+       "settlement-receipt:shared:journey-96ab5db8541b4a15",
+       "settlement-receipt:shared:journey-96ab5db8541b4a15:inspection",
+       "settlement-receipt:shared:journey-f339a0f3cea54372",
+       "settlement-receipt:shared:journey-f339a0f3cea54372:inspection",
+       "settlement-receipt:shared:journey-16128eb5e964494d",
+       "settlement-receipt:shared:journey-16128eb5e964494d:inspection",
+       "settlement-receipt:shared:journey-937da6298f2a4b3a",
+       "settlement-receipt:shared:journey-937da6298f2a4b3a:inspection",
+       "settlement-receipt:shared:journey-9fea5607d7b54284",
+       "settlement-receipt:shared:journey-9fea5607d7b54284:inspection",
+       "settlement-receipt:shared:journey-a3cbf80a990a41c0",
+       "settlement-receipt:shared:journey-a3cbf80a990a41c0:inspection",
+       "settlement-receipt:shared:journey-4e48c881e4a14a3e",
+       "settlement-receipt:shared:journey-4e48c881e4a14a3e:inspection",
+       "settlement-receipt:shared:journey-d1e90526c53743e0",
+       "settlement-receipt:shared:journey-d1e90526c53743e0:inspection",
+       "settlement-receipt:shared:journey-4860b2853be34a99",
+       "settlement-receipt:shared:journey-4860b2853be34a99:inspection",
+       "settlement-receipt:shared:journey-ae9219e1d1d94d79",
+       "settlement-receipt:shared:journey-ae9219e1d1d94d79:inspection",
+       "settlement-receipt:shared:journey-bd018f4d586d4f60",
+       "settlement-receipt:shared:journey-bd018f4d586d4f60:inspection",
+       "settlement-receipt:shared:journey-f977c4bb613e4220",
+       "settlement-receipt:shared:journey-f977c4bb613e4220:inspection",
+       "settlement-receipt:shared:journey-d56a977113c24012",
+       "settlement-receipt:shared:journey-d56a977113c24012:inspection",
+       "settlement-receipt:shared:journey-412540f23bdc4888",
+       "settlement-receipt:shared:journey-412540f23bdc4888:inspection",
+       "settlement-receipt:shared:journey-174e43fd04e94110",
+       "settlement-receipt:shared:journey-174e43fd04e94110:inspection",
+       "settlement-receipt:shared:journey-e8e1dbd07ebc45f5",
+       "settlement-receipt:shared:journey-e8e1dbd07ebc45f5:inspection",
+       "settlement-receipt:shared:journey-0ebc77fa52294a3b",
+       "settlement-receipt:shared:journey-0ebc77fa52294a3b:inspection",
+       "settlement-receipt:shared:journey-11b363489b4a45b5",
+       "settlement-receipt:shared:journey-11b363489b4a45b5:inspection",
+       "settlement-receipt:shared:journey-445e3ab22c7342ab",
+       "settlement-receipt:shared:journey-445e3ab22c7342ab:inspection",
+       "settlement-receipt:shared:journey-843371d92f574d77",
+       "settlement-receipt:shared:journey-843371d92f574d77:inspection"
+      ],
+      "status": "accessible_records"
+     },
+     "biographies": {
+      "count": 70,
+      "record_ids": [
+       "receipt:setup:local-introduction:elin",
+       "receipt:setup:local-introduction:oren",
+       "settlement-receipt:setup",
+       "settlement-receipt:setup-inspection",
+       "settlement-receipt:shared:journey-d0068615c187432e",
+       "settlement-receipt:shared:journey-d0068615c187432e:inspection",
+       "settlement-receipt:shared:journey-9026f46675be4024",
+       "settlement-receipt:shared:journey-9026f46675be4024:inspection",
+       "settlement-receipt:shared:journey-a38c3796d0ed40ca",
+       "settlement-receipt:shared:journey-a38c3796d0ed40ca:inspection",
+       "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc",
+       "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc:inspection",
+       "settlement-receipt:shared:journey-7c543c83e2dd4878",
+       "settlement-receipt:shared:journey-7c543c83e2dd4878:inspection",
+       "settlement-receipt:shared:journey-c3adaeda42d54a3b",
+       "settlement-receipt:shared:journey-c3adaeda42d54a3b:inspection",
+       "settlement-receipt:shared:journey-761f9bab899d4cc5",
+       "settlement-receipt:shared:journey-761f9bab899d4cc5:inspection",
+       "settlement-receipt:shared:journey-a5271aafff0a4cf0",
+       "settlement-receipt:shared:journey-a5271aafff0a4cf0:inspection",
+       "settlement-receipt:shared:journey-87165bd4e5ae4492",
+       "settlement-receipt:shared:journey-87165bd4e5ae4492:inspection",
+       "settlement-receipt:shared:journey-4ceb838198c44a4f",
+       "settlement-receipt:shared:journey-4ceb838198c44a4f:inspection",
+       "settlement-receipt:shared:journey-bfc72e97b266424e",
+       "settlement-receipt:shared:journey-bfc72e97b266424e:inspection",
+       "settlement-receipt:shared:journey-eb0f2ee384434f72",
+       "settlement-receipt:shared:journey-eb0f2ee384434f72:inspection",
+       "settlement-receipt:shared:journey-a2e03900b0254b63",
+       "settlement-receipt:shared:journey-a2e03900b0254b63:inspection",
+       "settlement-receipt:shared:journey-96ab5db8541b4a15",
+       "settlement-receipt:shared:journey-96ab5db8541b4a15:inspection",
+       "settlement-receipt:shared:journey-f339a0f3cea54372",
+       "settlement-receipt:shared:journey-f339a0f3cea54372:inspection",
+       "settlement-receipt:shared:journey-16128eb5e964494d",
+       "settlement-receipt:shared:journey-16128eb5e964494d:inspection",
+       "settlement-receipt:shared:journey-937da6298f2a4b3a",
+       "settlement-receipt:shared:journey-937da6298f2a4b3a:inspection",
+       "settlement-receipt:shared:journey-9fea5607d7b54284",
+       "settlement-receipt:shared:journey-9fea5607d7b54284:inspection",
+       "settlement-receipt:shared:journey-a3cbf80a990a41c0",
+       "settlement-receipt:shared:journey-a3cbf80a990a41c0:inspection",
+       "settlement-receipt:shared:journey-4e48c881e4a14a3e",
+       "settlement-receipt:shared:journey-4e48c881e4a14a3e:inspection",
+       "settlement-receipt:shared:journey-d1e90526c53743e0",
+       "settlement-receipt:shared:journey-d1e90526c53743e0:inspection",
+       "settlement-receipt:shared:journey-4860b2853be34a99",
+       "settlement-receipt:shared:journey-4860b2853be34a99:inspection",
+       "settlement-receipt:shared:journey-ae9219e1d1d94d79",
+       "settlement-receipt:shared:journey-ae9219e1d1d94d79:inspection",
+       "settlement-receipt:shared:journey-bd018f4d586d4f60",
+       "settlement-receipt:shared:journey-bd018f4d586d4f60:inspection",
+       "settlement-receipt:shared:journey-f977c4bb613e4220",
+       "settlement-receipt:shared:journey-f977c4bb613e4220:inspection",
+       "settlement-receipt:shared:journey-d56a977113c24012",
+       "settlement-receipt:shared:journey-d56a977113c24012:inspection",
+       "settlement-receipt:shared:journey-412540f23bdc4888",
+       "settlement-receipt:shared:journey-412540f23bdc4888:inspection",
+       "settlement-receipt:shared:journey-174e43fd04e94110",
+       "settlement-receipt:shared:journey-174e43fd04e94110:inspection",
+       "settlement-receipt:shared:journey-e8e1dbd07ebc45f5",
+       "settlement-receipt:shared:journey-e8e1dbd07ebc45f5:inspection",
+       "settlement-receipt:shared:journey-0ebc77fa52294a3b",
+       "settlement-receipt:shared:journey-0ebc77fa52294a3b:inspection",
+       "settlement-receipt:shared:journey-11b363489b4a45b5",
+       "settlement-receipt:shared:journey-11b363489b4a45b5:inspection",
+       "settlement-receipt:shared:journey-445e3ab22c7342ab",
+       "settlement-receipt:shared:journey-445e3ab22c7342ab:inspection",
+       "settlement-receipt:shared:journey-843371d92f574d77",
+       "settlement-receipt:shared:journey-843371d92f574d77:inspection"
+      ],
+      "status": "accessible_records"
+     },
+     "relationships": {
+      "count": 0,
+      "record_ids": [],
+      "status": "no_accessible_records_supplied"
+     },
+     "institutions": {
+      "count": 0,
+      "record_ids": [],
+      "status": "no_accessible_records_supplied"
+     },
+     "timeline": {
+      "count": 70,
+      "record_ids": [
+       "receipt:setup:local-introduction:elin",
+       "receipt:setup:local-introduction:oren",
+       "settlement-receipt:setup",
+       "settlement-receipt:setup-inspection",
+       "settlement-receipt:shared:journey-d0068615c187432e",
+       "settlement-receipt:shared:journey-d0068615c187432e:inspection",
+       "settlement-receipt:shared:journey-9026f46675be4024",
+       "settlement-receipt:shared:journey-9026f46675be4024:inspection",
+       "settlement-receipt:shared:journey-a38c3796d0ed40ca",
+       "settlement-receipt:shared:journey-a38c3796d0ed40ca:inspection",
+       "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc",
+       "settlement-receipt:shared:journey-aeb3f1bd4b5a48dc:inspection",
+       "settlement-receipt:shared:journey-7c543c83e2dd4878",
+       "settlement-receipt:shared:journey-7c543c83e2dd4878:inspection",
+       "settlement-receipt:shared:journey-c3adaeda42d54a3b",
+       "settlement-receipt:shared:journey-c3adaeda42d54a3b:inspection",
+       "settlement-receipt:shared:journey-761f9bab899d4cc5",
+       "settlement-receipt:shared:journey-761f9bab899d4cc5:inspection",
+       "settlement-receipt:shared:journey-a5271aafff0a4cf0",
+       "settlement-receipt:shared:journey-a5271aafff0a4cf0:inspection",
+       "settlement-receipt:shared:journey-87165bd4e5ae4492",
+       "settlement-receipt:shared:journey-87165bd4e5ae4492:inspection",
+       "settlement-receipt:shared:journey-4ceb838198c44a4f",
+       "settlement-receipt:shared:journey-4ceb838198c44a4f:inspection",
+       "settlement-receipt:shared:journey-bfc72e97b266424e",
+       "settlement-receipt:shared:journey-bfc72e97b266424e:inspection",
+       "settlement-receipt:shared:journey-eb0f2ee384434f72",
+       "settlement-receipt:shared:journey-eb0f2ee384434f72:inspection",
+       "settlement-receipt:shared:journey-a2e03900b0254b63",
+       "settlement-receipt:shared:journey-a2e03900b0254b63:inspection",
+       "settlement-receipt:shared:journey-96ab5db8541b4a15",
+       "settlement-receipt:shared:journey-96ab5db8541b4a15:inspection",
+       "settlement-receipt:shared:journey-f339a0f3cea54372",
+       "settlement-receipt:shared:journey-f339a0f3cea54372:inspection",
+       "settlement-receipt:shared:journey-16128eb5e964494d",
+       "settlement-receipt:shared:journey-16128eb5e964494d:inspection",
+       "settlement-receipt:shared:journey-937da6298f2a4b3a",
+       "settlement-receipt:shared:journey-937da6298f2a4b3a:inspection",
+       "settlement-receipt:shared:journey-9fea5607d7b54284",
+       "settlement-receipt:shared:journey-9fea5607d7b54284:inspection",
+       "settlement-receipt:shared:journey-a3cbf80a990a41c0",
+       "settlement-receipt:shared:journey-a3cbf80a990a41c0:inspection",
+       "settlement-receipt:shared:journey-4e48c881e4a14a3e",
+       "settlement-receipt:shared:journey-4e48c881e4a14a3e:inspection",
+       "settlement-receipt:shared:journey-d1e90526c53743e0",
+       "settlement-receipt:shared:journey-d1e90526c53743e0:inspection",
+       "settlement-receipt:shared:journey-4860b2853be34a99",
+       "settlement-receipt:shared:journey-4860b2853be34a99:inspection",
+       "settlement-receipt:shared:journey-ae9219e1d1d94d79",
+       "settlement-receipt:shared:journey-ae9219e1d1d94d79:inspection",
+       "settlement-receipt:shared:journey-bd018f4d586d4f60",
+       "settlement-receipt:shared:journey-bd018f4d586d4f60:inspection",
+       "settlement-receipt:shared:journey-f977c4bb613e4220",
+       "settlement-receipt:shared:journey-f977c4bb613e4220:inspection",
+       "settlement-receipt:shared:journey-d56a977113c24012",
+       "settlement-receipt:shared:journey-d56a977113c24012:inspection",
+       "settlement-receipt:shared:journey-412540f23bdc4888",
+       "settlement-receipt:shared:journey-412540f23bdc4888:inspection",
+       "settlement-receipt:shared:journey-174e43fd04e94110",
+       "settlement-receipt:shared:journey-174e43fd04e94110:inspection",
+       "settlement-receipt:shared:journey-e8e1dbd07ebc45f5",
+       "settlement-receipt:shared:journey-e8e1dbd07ebc45f5:inspection",
+       "settlement-receipt:shared:journey-0ebc77fa52294a3b",
+       "settlement-receipt:shared:journey-0ebc77fa52294a3b:inspection",
+       "settlement-receipt:shared:journey-11b363489b4a45b5",
+       "settlement-receipt:shared:journey-11b363489b4a45b5:inspection",
+       "settlement-receipt:shared:journey-445e3ab22c7342ab",
+       "settlement-receipt:shared:journey-445e3ab22c7342ab:inspection",
+       "settlement-receipt:shared:journey-843371d92f574d77",
+       "settlement-receipt:shared:journey-843371d92f574d77:inspection"
+      ],
+      "status": "accessible_records"
+     },
+     "archive": {
+      "count": 0,
+      "record_ids": [],
+      "status": "no_accessible_records_supplied"
+     }
+    },
+    "memory": {
+     "status": "unconfigured",
+     "reason": "No committed calendar-year origin and closure binding is configured for this Chronicle",
+     "automatic_year_closure": false,
+     "automatic_summary_generation": false,
+     "supplied_summary_count": 0,
+     "published_summary_count": 0,
+     "budget_policy": {
+      "status": "unconfigured",
+      "numeric_allowances": null,
+      "growth_requirement": "Century maximum allowances must strictly increase from 100 through 500 years",
+      "symbolic_allowances": {
+       "annual": "A",
+       "five_year": "F",
+       "twenty_five_year": "Q",
+       "centuries": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5"
+       ],
+       "constraint": "0 < B1 < B2 < B3 < B4 < B5"
+      },
+      "formula_adopted": false
+     },
+     "interval_plan": null
+    },
+    "gaps": [],
+    "ordering": "Provided causal, receipt or recorded sequence when numerical, otherwise stable record identity; no civil time inferred",
+    "record_count_meaning": "Accessible source records, not totals of underlying occurrences or resources",
+    "reconstruction": "Available source text only; no missing dialogue, biography or past world state reconstructed",
+    "simulation_writes": false
+   },
+   "inventory": [
+    {
+     "material": "axe",
+     "quantity": 1,
+     "unit": "serviceable tools",
+     "unit_status": "configured",
+     "available": 1,
+     "reserved_for_work": 0,
+     "protected_seed": 0
+    },
+    {
+     "material": "grain",
+     "quantity": 7,
+     "unit": "portions",
+     "unit_status": "configured",
+     "available": 5,
+     "reserved_for_work": 0,
+     "protected_seed": 2
+    },
+    {
+     "material": "timber",
+     "quantity": 6,
+     "unit": "prepared bundles",
+     "unit_status": "configured",
+     "available": 6,
+     "reserved_for_work": 0,
+     "protected_seed": 0
+    }
+   ],
+   "settlement_inventory": [
+    {
+     "material": "axe",
+     "quantity": 1,
+     "unit": "serviceable tools",
+     "unit_status": "configured",
+     "available": 1,
+     "reserved_for_work": 0,
+     "protected_seed": 0
+    },
+    {
+     "material": "grain",
+     "quantity": 7,
+     "unit": "portions",
+     "unit_status": "configured",
+     "available": 5,
+     "reserved_for_work": 0,
+     "protected_seed": 2
+    },
+    {
+     "material": "timber",
+     "quantity": 6,
+     "unit": "prepared bundles",
+     "unit_status": "configured",
+     "available": 6,
+     "reserved_for_work": 0,
+     "protected_seed": 0
+    }
+   ]
+  },
+  "ae8ccb375527412e671f26e1b979dd47": {
+   "revision": 3,
+   "results": [
+    {
+     "request_id": "journey-54768f631a344a00",
+     "declaration": "Look around the quay for 20 seconds.",
+     "text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. This result records an elapsed span of 20 seconds.",
+     "status": "completed_successfully",
+     "elapsed": {
+      "axis": "authored-opening-seconds",
+      "seconds": 20,
+      "before_seconds": 0,
+      "after_seconds": 20
+     }
+    },
+    {
+     "request_id": "journey-0c07e1d693b04569",
+     "declaration": "Look around the quay for 20 seconds.",
+     "text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. This result records an elapsed span of 20 seconds.",
+     "status": "completed_successfully",
+     "elapsed": {
+      "axis": "authored-opening-seconds",
+      "seconds": 20,
+      "before_seconds": 20,
+      "after_seconds": 40
+     }
+    },
+    {
+     "request_id": "journey-b4f6c5cf3a754d60",
+     "declaration": "Look around the quay for 20 seconds.",
+     "text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. The action\u2019s elapsed span totals 20 seconds.",
+     "status": "completed_successfully",
+     "elapsed": {
+      "axis": "authored-opening-seconds",
+      "seconds": 20,
+      "before_seconds": 40,
+      "after_seconds": 60
+     }
+    }
+   ],
+   "receipts": null,
+   "opening": {
+    "id": "opening:IRGS-ae8ccb375527412e671f26e1b979dd47",
+    "version": 2,
+    "title": "Your opening",
+    "blocks": [
+     {
+      "kind": "character",
+      "source_ids": [],
+      "text": "You are Save Hal."
+     },
+     {
+      "kind": "scene",
+      "source_ids": [],
+      "text": "Your recorded location: Embarkation quay"
+     },
+     {
+      "kind": "civil_checkpoint",
+      "record_id": "setup:civil-date",
+      "source_ids": [
+       "historical-opening:eb182aef5f15ad199e8a54a8d9a7c6890b78ae26631c0125d04f6bb58dc43f34:opening"
+      ],
+      "status": "received_initial_checkpoint",
+      "text": "Received initial checkpoint: 1415-08-11 (julian, day precision). Hour unknown; this is not a running civil clock."
+     },
+     {
+      "assertion": "I am a worker here on the quay.",
+      "kind": "received_record",
+      "record_id": "setup:contact-introduction",
+      "source_ids": [
+       "authored-solo-opening:quay-contact-decision-v1"
+      ],
+      "source_kind": "received_evidence",
+      "status": "testimony",
+      "text": "Received testimony:\nI am a worker here on the quay."
+     },
+     {
+      "kind": "first_decision",
+      "source_ids": [],
+      "text": "Review a listed attempt: Look around the quay; Take the covered passage; Try the gate shortcut; Ask the worker to carry the dispatch. Only explicit confirmation executes it. The actual result and selected local duration will be saved; an attempt can fail. Your own written response remains unresolved intent."
+     }
+    ],
+    "presented_at_sequence": 22,
+    "effects_applied": false,
+    "narration": "actor_known_presentation",
+    "presentation_only": true,
+    "status": "interaction_started"
+   },
+   "chronicle": {
+    "schema_version": 1,
+    "scope": {
+     "campaign_id": "ae8ccb375527412e671f26e1b979dd47",
+     "actor_id": "PC-b4ab43b00d794710b7ee03f6",
+     "mode": "player"
+    },
+    "area": "timeline",
+    "query": "",
+    "entity_id": null,
+    "entries": [
+     {
+      "id": "receipt:setup:civil-date",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "{\"calendar\": \"julian\", \"date\": \"1415-08-11\", \"elapsed_calendar_binding\": false, \"kind\": \"initial_civil_date\", \"ordinal\": 2238109, \"precision\": \"day\", \"schema_version\": 1, \"source_ref\": \"historical-opening:eb182aef5f15ad199e8a54a8d9a7c6890b78ae26631c0125d04f6bb58dc43f34:opening\", \"time\": null}",
+      "source_refs": [
+       "explicit-campaign-create:ae8ccb375527412e671f26e1b979dd47:user_6e47a71ef93b-savecheck-hyw-1"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 4
+     },
+     {
+      "id": "receipt:setup:scene-map",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "You have been entrusted with one sealed dispatch for the receiving clerk's tray. From the quay a covered passage leads to the receiving desk. A quay gate may provide a shortcut, although you have not checked whether it is passable. You may return by the covered passage. These are local fictional places and arrangements, not a historical street plan. You may ask the worker to carry your dispatch; the worker makes their own decision and is not under your control.",
+      "source_refs": [
+       "authored-solo-opening:quay-contact-decision-v1"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 7
+     },
+     {
+      "id": "receipt:setup:scene-location",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "Authored opening placement: Embarkation quay.",
+      "source_refs": [
+       "authored-solo-opening:quay-contact-decision-v1"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 9
+     },
+     {
+      "id": "receipt:setup:scene-activity",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+      "source_refs": [
+       "authored-solo-opening:quay-contact-decision-v1"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 12
+     },
+     {
+      "id": "receipt:setup:scene-dispatch",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "You have custody of one sealed dispatch entrusted for the receiving clerk's tray. It supplies no ownership, pay or office.",
+      "source_refs": [
+       "authored-solo-opening:quay-contact-decision-v1"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 15
+     },
+     {
+      "id": "receipt:setup:contact-introduction",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "I am a worker here on the quay.",
+      "source_refs": [
+       "authored-solo-opening:quay-contact-decision-v1"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "testimony",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 22
+     },
+     {
+      "id": "receipt:scene:shared:journey-54768f631a344a00",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "You check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place.",
+      "source_refs": [
+       "explicit-reviewed-intent:ae8ccb375527412e671f26e1b979dd47:journey-54768f631a344a00"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 23
+     },
+     {
+      "id": "receipt:scene:shared:journey-0c07e1d693b04569",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "You check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place.",
+      "source_refs": [
+       "explicit-reviewed-intent:ae8ccb375527412e671f26e1b979dd47:journey-0c07e1d693b04569"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 24
+     },
+     {
+      "id": "receipt:scene:shared:journey-b4f6c5cf3a754d60",
+      "kind": "receipt",
+      "title": "Received evidence",
+      "text": "You check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place.",
+      "source_refs": [
+       "explicit-reviewed-intent:ae8ccb375527412e671f26e1b979dd47:journey-b4f6c5cf3a754d60"
+      ],
+      "actor_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "entity_ids": [
+       "PC-b4ab43b00d794710b7ee03f6"
+      ],
+      "institution_ids": [],
+      "areas": [
+       "personal",
+       "biographies",
+       "timeline"
+      ],
+      "status": "established",
+      "text_provenance": "provided_projection_text",
+      "text_field": "text",
+      "reconstructed": false,
+      "exact_transcript_claimed": false,
+      "provenance_status": "referenced",
+      "source_available": true,
+      "source_gap": false,
+      "interpretation": "Attributed evidence or information record; not an additional underlying occurrence",
+      "received_at": 25
+     }
+    ],
+    "pagination": {
+     "total": 9,
+     "limit": 30,
+     "offset": 0,
+     "next_cursor": null
+    },
+    "datasets": {
+     "personal": {
+      "count": 9,
+      "record_ids": [
+       "receipt:setup:civil-date",
+       "receipt:setup:scene-map",
+       "receipt:setup:scene-location",
+       "receipt:setup:scene-activity",
+       "receipt:setup:scene-dispatch",
+       "receipt:setup:contact-introduction",
+       "receipt:scene:shared:journey-54768f631a344a00",
+       "receipt:scene:shared:journey-0c07e1d693b04569",
+       "receipt:scene:shared:journey-b4f6c5cf3a754d60"
+      ],
+      "status": "accessible_records"
+     },
+     "biographies": {
+      "count": 9,
+      "record_ids": [
+       "receipt:setup:civil-date",
+       "receipt:setup:scene-map",
+       "receipt:setup:scene-location",
+       "receipt:setup:scene-activity",
+       "receipt:setup:scene-dispatch",
+       "receipt:setup:contact-introduction",
+       "receipt:scene:shared:journey-54768f631a344a00",
+       "receipt:scene:shared:journey-0c07e1d693b04569",
+       "receipt:scene:shared:journey-b4f6c5cf3a754d60"
+      ],
+      "status": "accessible_records"
+     },
+     "relationships": {
+      "count": 0,
+      "record_ids": [],
+      "status": "no_accessible_records_supplied"
+     },
+     "institutions": {
+      "count": 0,
+      "record_ids": [],
+      "status": "no_accessible_records_supplied"
+     },
+     "timeline": {
+      "count": 9,
+      "record_ids": [
+       "receipt:setup:civil-date",
+       "receipt:setup:scene-map",
+       "receipt:setup:scene-location",
+       "receipt:setup:scene-activity",
+       "receipt:setup:scene-dispatch",
+       "receipt:setup:contact-introduction",
+       "receipt:scene:shared:journey-54768f631a344a00",
+       "receipt:scene:shared:journey-0c07e1d693b04569",
+       "receipt:scene:shared:journey-b4f6c5cf3a754d60"
+      ],
+      "status": "accessible_records"
+     },
+     "archive": {
+      "count": 0,
+      "record_ids": [],
+      "status": "no_accessible_records_supplied"
+     }
+    },
+    "memory": {
+     "status": "unconfigured",
+     "reason": "No committed calendar-year origin and closure binding is configured for this Chronicle",
+     "automatic_year_closure": false,
+     "automatic_summary_generation": false,
+     "supplied_summary_count": 0,
+     "published_summary_count": 0,
+     "budget_policy": {
+      "status": "unconfigured",
+      "numeric_allowances": null,
+      "growth_requirement": "Century maximum allowances must strictly increase from 100 through 500 years",
+      "symbolic_allowances": {
+       "annual": "A",
+       "five_year": "F",
+       "twenty_five_year": "Q",
+       "centuries": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5"
+       ],
+       "constraint": "0 < B1 < B2 < B3 < B4 < B5"
+      },
+      "formula_adopted": false
+     },
+     "interval_plan": null
+    },
+    "gaps": [],
+    "ordering": "Provided causal, receipt or recorded sequence when numerical, otherwise stable record identity; no civil time inferred",
+    "record_count_meaning": "Accessible source records, not totals of underlying occurrences or resources",
+    "reconstruction": "Available source text only; no missing dialogue, biography or past world state reconstructed",
+    "simulation_writes": false
+   },
+   "inventory": [
+    {
+     "location": "PC-b4ab43b00d794710b7ee03f6",
+     "material": "sealed_dispatch",
+     "quantity": 1,
+     "source_ref": "authored-solo-opening:quay-contact-decision-v1",
+     "access": "inspect_current",
+     "ownership": "not_inferred",
+     "custody": "not_inferred"
+    }
+   ],
+   "settlement_inventory": null
+  }
+ }
+}

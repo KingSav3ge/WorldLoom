@@ -1,4 +1,4 @@
-"""WorldWard bridge: every gameplay decision comes from the official Fulcrum Engine host (worldward/WorldWard).
+"""WorldLoom bridge: every gameplay decision comes from the official Fulcrum Engine host (worldward/WorldWard).
 
 This app keeps accounts, ownership, presentation extras (AI narration, suggestions, painting, voice)
 and housekeeping. It never resolves, schedules or invents a game outcome.
@@ -153,9 +153,9 @@ async def ensure_host():
             return
         await asyncio.to_thread(subprocess.run, ["sh", str(SCRIPTS / "setup_worldward.sh")], check=True)
         if await _start(_state["port"], ROOT):
-            logger.info(f"WorldWard host is ready on port {_state['port']}")
+            logger.info(f"WorldLoom engine host is ready on port {_state['port']}")
         else:
-            logger.error(f"WorldWard host did not start; see {HOST_LOG}")
+            logger.error(f"WorldLoom engine host did not start; see {HOST_LOG}")
 
 
 def _write_status(state: str, detail: str):
@@ -211,7 +211,7 @@ async def switch_engine(tree: Path, label: str) -> bool:
 
 
 async def refresh_engine(force: bool = False):
-    """Stage the newest WorldWard main (verified and trial-started by refresh_worldward.sh), then switch to it
+    """Stage the newest WorldLoom main (verified and trial-started by refresh_worldward.sh), then switch to it
     with no downtime. Runs once per backend start and on an admin request (force re-stages the same main)."""
     import shutil
     async with _refresh_lock:
@@ -243,7 +243,7 @@ async def _token(refresh=False) -> str:
             await ensure_host()
             data = await _probe()
         if not data:
-            raise HTTPException(status_code=503, detail="The WorldWard engine is starting. Try again in a moment.")
+            raise HTTPException(status_code=503, detail="The WorldLoom engine is starting. Try again in a moment.")
         _state["token"] = data["token"]
         _state["build"] = data.get("build")
     return _state["token"]
@@ -269,7 +269,7 @@ async def host(path: str, body: Optional[dict] = None, params: Optional[dict] = 
         except httpx.HTTPError:
             _state["token"] = None
             if attempt:
-                raise HTTPException(status_code=503, detail="The WorldWard engine is unavailable. Your last request is kept; recover it shortly.")
+                raise HTTPException(status_code=503, detail="The WorldLoom engine is unavailable. Your last request is kept; recover it shortly.")
             await ensure_host()
             continue
         data = r.json()
@@ -407,7 +407,7 @@ async def admin_refresh(force: bool = False, user: dict = Depends(auth.get_curre
         raise HTTPException(status_code=403, detail="Admins only")
     if _refresh_lock.locked():
         return {"started": False, "detail": "An engine refresh is already running"}
-    _write_status("refreshing", "staging the newest WorldWard main")
+    _write_status("refreshing", "staging the newest WorldLoom main")
     task = asyncio.create_task(refresh_engine(force=force))
     _bg_refresh.add(task)
     task.add_done_callback(_bg_refresh.discard)
@@ -534,7 +534,9 @@ async def get_campaign(cid: str, actor_id: Optional[str] = None, user: dict = De
     view = await host(f"playthrough/{cid}", params={"actor_id": actor_id} if actor_id else None)
     if not meta.get("character_name") and view.get("character"):
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"character_name": view["character"].get("name")}})
-    return {"meta": _meta_out(meta), "view": view, "extras": await _results(cid)}
+    # The engine's household sheet (fulcrum-household-1), passed through unchanged for the Household screens.
+    household = (view.get("settlement") or {}).get("household")
+    return {"meta": _meta_out(meta), "view": view, "extras": await _results(cid), "household": household}
 
 
 FAMILIES = {"intent": "intent", "communication": "communication", "process": "process"}
@@ -943,14 +945,14 @@ async def share_card(share_id: str, request: Request):
     target = f"{origin}/story/{share_id}"
     if book:
         title = f"{book['title']} · the story of {book['character']['name']}"
-        desc = f"{book['campaign_title']}. A WorldWard storybook of {book['turns']} engine-recorded turns."
+        desc = f"{book['campaign_title']}. A WorldLoom storybook of {book['turns']} engine-recorded turns."
         image = book.get("cover_image") or ""
         video = f"{origin}{book['cover_video']}" if book.get("cover_video") else ""
     else:
-        title, desc, image, video = "WorldWard storybook", "Storybook not found. The author is no longer sharing it.", "", ""
+        title, desc, image, video = "WorldLoom storybook", "Storybook not found. The author is no longer sharing it.", "", ""
     t, d, i, u = (escape(x, quote=True) for x in (title, desc, image, target))
     html = (f'<!doctype html><html><head><meta charset="utf-8"><title>{t}</title><meta name="description" content="{d}">'
-            f'<meta property="og:type" content="article"><meta property="og:site_name" content="WorldWard">'
+            f'<meta property="og:type" content="article"><meta property="og:site_name" content="WorldLoom">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{u}">'
             f'<meta property="og:image" content="{i}"><meta name="twitter:card" content="summary_large_image">'
             + (f'<meta property="og:video" content="{escape(video, quote=True)}"><meta property="og:video:type" content="video/mp4">' if video else "") +

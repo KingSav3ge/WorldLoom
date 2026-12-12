@@ -9,7 +9,7 @@ import { resultSegments, speak, useVoicePref } from "@/lib/voice";
 
 // Reads each newly recorded engine result aloud; results already on screen are never re-read.
 // Seeds the seen set only from loaded results (not the [] placeholder), so nothing already recorded is read on load.
-const useAutoRead = (results, loaded, on) => {
+const useAutoRead = (results, loaded, on, receipts) => {
   const seen = useRef(null);
   useEffect(() => {
     if (!loaded) return;
@@ -17,8 +17,8 @@ const useAutoRead = (results, loaded, on) => {
     if (seen.current === null) { seen.current = new Set(ids); return; }
     const fresh = results.filter((r) => !seen.current.has(r.request_id));
     ids.forEach((id) => seen.current.add(id));
-    if (on && fresh.length) speak(fresh.flatMap(resultSegments));
-  }, [results, loaded, on]);
+    if (on && fresh.length) speak(fresh.flatMap((r) => resultSegments(r, receipts)));
+  }, [results, loaded, on, receipts]);
 };
 
 const AutoReadToggle = ({ on, setOn }) => (
@@ -64,7 +64,7 @@ const Animate = ({ cid, r, onChange }) => {
   );
 };
 
-const ResultEntry = ({ cid, r, onChange }) => {
+const ResultEntry = ({ cid, r, receipts, onChange }) => {
   const [busy, setBusy] = useState(null);
   const run = async (kind) => {
     setBusy(kind);
@@ -82,7 +82,7 @@ const ResultEntry = ({ cid, r, onChange }) => {
       {r.image_url && !r.video_url && <img src={fileUrl(r.image_url)} alt="" className="w-full max-w-xl aspect-[3/2] object-cover gold-frame" data-testid={`feed-image-${r.request_id}`} />}
       <NarrationBlock cid={cid} r={r} onChange={onChange} />
       <div className="flex flex-wrap gap-4">
-        <Tool onClick={() => speak(resultSegments(r))} icon={Volume2} label="Read aloud" testid={`feed-read-${r.request_id}`} />
+        <Tool onClick={() => speak(resultSegments(r, receipts))} icon={Volume2} label="Read aloud" testid={`feed-read-${r.request_id}`} />
         {r.image_url && !r.video_url && <Animate cid={cid} r={r} onChange={onChange} />}
         {!r.image_url && <Tool onClick={() => run("paint")} icon={ImageIcon} label="Paint this moment" busy={busy === "paint"} testid={`feed-paint-${r.request_id}`} />}
       </div>
@@ -114,7 +114,7 @@ export const StoryFeed = ({ cid, view, results, loaded = true, onChange }) => {
   const receipts = view.settlement?.receipts || [];
   const [autoRead, setAutoRead] = useVoicePref("autoRead", false);
   const [autoNarrate, setAutoNarrate] = useVoicePref("autoNarrate", true);
-  useAutoRead(results, loaded, autoRead);
+  useAutoRead(results, loaded, autoRead, receipts);
   useAutoNarrate(cid, results, loaded, autoNarrate, onChange);
   return (
     <div className="space-y-8" data-testid="story-feed" aria-label="Your story, oldest to newest">
@@ -127,7 +127,7 @@ export const StoryFeed = ({ cid, view, results, loaded = true, onChange }) => {
         </section>
       )}
       <Heard view={view} />
-      {results.map((r) => <ResultEntry key={r.request_id} cid={cid} r={r} onChange={onChange} />)}
+      {results.map((r) => <ResultEntry key={r.request_id} cid={cid} r={r} receipts={receipts} onChange={onChange} />)}
     </div>
   );
 };

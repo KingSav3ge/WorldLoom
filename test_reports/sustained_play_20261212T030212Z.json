@@ -1,0 +1,53 @@
+{
+ "kind": "sustained_play",
+ "trigger": "engine refresh",
+ "tampered": false,
+ "started_at": "2026-12-12T03:02:12.372787+00:00",
+ "finished_at": "2026-12-12T03:02:12.542194+00:00",
+ "runtime_minutes": 0.0,
+ "engine": {
+  "edition": null,
+  "build": {}
+ },
+ "passed": false,
+ "assertions": {
+  "journey_completed": {
+   "passed": false,
+   "failures": [
+    {
+     "step": null,
+     "game": null,
+     "action": null,
+     "engine_text": null,
+     "detail": "RuntimeError: POST /auth/register -> 404: {}"
+    }
+   ]
+  }
+ },
+ "engine_findings": {},
+ "summary": {
+  "steps": 0,
+  "rise_steps": 0,
+  "rise_in_game_hours": 0.0,
+  "hyw_turns": 0,
+  "dead_ends": 0,
+  "refused_attempts": 0,
+  "milestones": {
+   "camp_founded": null,
+   "shelter_built": null,
+   "hunger_handled": null,
+   "fatigue_handled": null,
+   "relief_taken": null,
+   "foraged": null,
+   "deal_accepted": null,
+   "deal_completed": null
+  },
+  "reloads": [],
+  "campaigns": {
+   "rise": null,
+   "1415": null
+  }
+ },
+ "error": "RuntimeError: POST /auth/register -> 404: {}",
+ "steps": []
+}

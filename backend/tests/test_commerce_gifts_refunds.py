@@ -154,7 +154,8 @@ def test_statements_with_sale(admin):
         c = requests.get(f"{API}/creators/statements/2026-11.csv", headers=admin, timeout=T)
         assert c.status_code == 200 and "text/csv" in c.headers["content-type"]
         assert "attachment" in c.headers.get("content-disposition", "")
-        assert "2.99" in c.text and "2.39" in c.text and c.text.startswith("type,date,item")
+        assert "2.99" in c.text and "2.39" in c.text and c.text.startswith("WorldLoom creator statement,2026-11") and c.text.splitlines()[1].startswith("type,date,item")
+        assert 'filename="worldloom-creator-statement-2026-11.csv"' in c.headers.get("content-disposition", "")
         p = requests.get(f"{API}/creators/statements/2026-11.pdf", headers=admin, timeout=T)
         assert p.status_code == 200 and p.content[:4] == b"%PDF"
     finally:

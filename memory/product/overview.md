@@ -1,71 +1,44 @@
-# Requirements: WorldWard (web app, Emergent)
-
-Source of truth for prior work: `Emergent/memory/PRD.md`, `Emergent/plan/WORLDWARD_ALPHA_WORK_ORDER.md`, `/app/AGENTS.md`.
+# Requirements: WorldLoom web app (formerly WorldWard)
 
 ## Core Value
-A story-driven historical simulation where every gameplay outcome comes from the official WorldWard Fulcrum Engine host (`/api/ww/*`). AI only narrates committed results, suggests listed actions, paints and voices. It never decides outcomes.
+WorldLoom is a historical and fictional world simulation played as a story. The official Fulcrum Engine host decides every outcome. The web app presents it, narrates committed results and runs accounts, the Library, the store, billing, gifts, voice and storybooks.
+
+This round: change the product name people see to **WorldLoom**, move the web app onto **engine 3.5.9.9**, and use the three engine fixes it delivers. No game rule changes.
 
 ## Personas & Roles
-- Player: plays the 1415 and Rise starts, buys items and the Narrator Plan, shares storybooks.
-- Narrator Plan player: a paid tier with higher narration caps and animated clips.
-- Creator: an assigned store-item creator who receives Stripe Connect payouts.
-- Admin: refunds, settings (caps and spend limit), store and creator assignment.
+- Player: signs in, plays Rise and 1415 games, listens to voices, shares storybooks, buys and gifts.
+- Admin (studio owner): store, refunds, narration settings, voice cast, email log.
+- Creator: Stripe Connect earnings and statements.
+- Public visitor: reads shared storybooks and gift previews.
 
 ## Features
 | id | feature | persona | phase |
 |---|---|---|---|
-| F-1 | App runs in this environment again: backend, frontend and engine host up, on the latest engine (3.5.9.8) | all | 1 |
-| F-2 | Gift time kept in seconds (not rounded down to days) when banked after a paid plan or removed by a refund | player/admin | 1 |
-| F-3 | Narrator Plan subscription refunds from Stripe are picked up by the webhook | admin | 1 |
-| F-4 | A partly refunded purchase can be refunded again, up to the remaining amount | admin | 1 |
-| F-5 | A shared storybook link stops working as soon as its campaign goes to Trash, and works again on restore | player | 1 |
-| F-6 | The simulated checkout is retired wherever Stripe is configured, so the two can't overwrite one plan record | player | 1 |
-| F-7 | Engine update is zero-downtime: start the new host on a second port, switch over, then stop the old one | all | 1 |
-| F-8 | "About and credits" page listing front-end libraries and their licences (from THIRD_PARTY_NOTICES.md) and outside services; production build keeps licence comments | all | 1 |
-| F-9 | Terms of Use and Privacy Policy links on sign-up, footer and checkout point to a placeholder "Terms coming before launch" (not lawyer-reviewed yet) | all | 1 |
-| F-10 | Rise `rise-needs-3` profile in Rise setup with the engine review summary; forage, accept_deal, decline_deal and oren_work actions; Oren's offer, deal due time and lapse shown from the engine text only | player | 2 |
-| F-11 | Narration budget: per-user daily cap (Free 20, Narrator Plan 200) and a global $5/day spend limit, all admin-adjustable; every call logged (provider, model, tokens, cost); when a cap is hit, show engine text and a notice, never block play | player/admin | 2 |
-| F-12 | Narration grounding check (rules plus a cheap model). Failing narration is discarded, the engine text is kept and the case is logged | player | 2 |
-| F-13 | Narration failure fallback "Narration unavailable; the result stands as recorded." Retry never re-runs the engine action | player | 2 |
-| F-14 | Narration evaluation set: 30 recorded engine results with a rubric in `backend/tests/narration_cases/`, run on demand, reports the pass rate | admin | 2 |
-| F-15 | Remove the unused AI decision helpers `npc_turn` and `jev_decide` | — | 2 |
-| F-17 | Fix the auto-read race: existing results must not be read aloud on page load when /results loads after /campaigns (first chat iter 16) | player | 4 |
-| F-18 | Emails fail gracefully on Resend 429: no user action (billing, gameplay, gifts) breaks; cron batches are throttled with retries | all | 4 |
-| F-19 | ShareDialog fits on small screens (no overflow) | player | 4 |
-| F-20 | Admin email log page: every email with status (sent/failed/paused), filters, and Resend on failed ones, with an optional changed address | admin | 5 |
-| F-21 | What's New shows markdown headings properly; old "3.5.0" and "IRGS" labels replaced with WorldWard and the current version | all | 5 |
-| F-22 | Guided first day in Rise: checklist panel (camp, shelter, food), tip cards beside Play with Skip, and highlights on the matching engine-listed action. Only the first Rise game; "Replay guide" in settings | player | 5 |
-| F-23 | Distinct OpenAI TTS voices: Elin, Oren, a fixed narrator voice, and one default voice for everyone else, chosen by the engine-marked speaker | player | 5 |
-| F-24 | Household tab next to the story feed on Play, showing only engine-published data. Rise: household, people, camp/shelter, stores (available/reserved/seed), work, provision, needs lines verbatim. 1415: character + inspectable inventory. "Coming with the next engine update" for health, skills, ledger, animals. Plus a written engine request listing the needed fields | player | 6 |
-| F-16 | Sustained play journey (automated): rise-needs-3 over 3 in-game days, with save, reload and continue; 1415 over 20 turns. Asserts no dead ends, stock conserved, story feed reloads identically. Report kept in `test_reports/` | admin | 3 |
+| F-30 | Start from the `Emergent` branch (Phase 5 state) and save work back to the `Emergent` branch | owner | 1 |
+| F-31 | Every place a person reads WorldWard says WorldLoom (wordmark WORLDLOOM, titles, menus, footer, sign-in, About, legal, gift, Library, Storybook, share email text, What's New, release notes labels, concept library, API title/status app name, billing headline, default creator name, creator statement heading, emails and sender name, README/LICENSE/notices/memory/plan prose) | all | 1 |
+| F-32 | Creator statement download name becomes `worldloom-creator-statement-...` (backend and CreatorStatements page together) | creator | 1 |
+| F-33 | WorldLoom icon (gold star over an arched loom, `tools/windows_installer/worldloom-icon.svg` in main) as the browser tab icon and the sign-in page logo | all | 1 |
+| F-34 | Engine refreshed to WorldLoom 3.5.9.9 (main 6d946c0) through the existing vendor/refresh path, with refresh scripts pointing at `KingSav3ge/WorldLoom` | player | 1 |
+| F-35 | Play side panel "Last provision" shows the engine's newest provision (engine fix; the app removes any workaround and shows it) | player | 1 |
+| F-36 | Elin's and Oren's lines in Rise receipts are spoken in their own cast voices, using the engine's new per-line `lines` speaker field (narration lines stay in the narrator voice) | player | 1 |
+| F-37 | The household sheet (`fulcrum-household-1`) is passed through by the app's API so later screens can use it. No new household screen this round. | player | 1 |
 
 ## Phases
-- Phase 1: get the app running, fix the six open issues, licensing pages → F-1..F-9. [requirement](phase1/requirement.md) · [journeys](phase1/journeys.md)
-- Phase 2: Rise rise-needs-3 in the app, plus Alpha-grade narration → F-10..F-15
-- Phase 3: sustained play journey plus a playtest report → F-16
+- Phase 1: rename, engine 3.5.9.9 and its three fixes → F-30..F-37. [requirement](phase1/requirement.md) · [journeys](phase1/journeys.md)
 
 ## UI/UX Rules
-- Keep the existing "Oxblood & Bone" visual design and the current pages.
-- Present only what the engine returns. Never compute game state in the app.
+- Keep the existing Oxblood & Bone look. Only the words, the wordmark and the icon change.
+- Credit line: "WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine."
+- Change the name where a person reads it. Leave it where a program reads it: folders and files (`worldward/`, `backend/worldward.py`, `scripts/*worldward*`, `VENDOR.json`), `/api/ww/*` routes, database and collection names, save data, record ids, env var names, test ids, and release notes written before 11 Dec 2026.
 
 ## Integrations
-- Emergent LLM key: narration, suggestions, TTS/STT, painting, Kling video via fal.
-- Stripe: the test key is in the environment. Connect, portal and tax need the owner's own key (later).
-- Emergent-managed Google Auth plus JWT email/password (existing).
-- Emergent object storage (existing).
-- PayPal, Paystack, Razorpay and ElevenLabs stay SIMULATED.
+Unchanged from the existing app: Stripe (owner's own key via secrets), Emergent-managed Resend email, Emergent LLM key (Claude narration, Haiku 5.5 checker, OpenAI TTS/Whisper), fal.ai Kling video through the Universal Key, Emergent Google sign-in plus email/password. PayPal, Paystack, Razorpay and ElevenLabs stay disabled/SIMULATED.
 
 ## Edge Cases
-- Engine host down: play pages show a clear error, never a fake outcome.
-- Cap reached mid-session: the engine text is still shown.
-- Refund after gift time was banked: time is adjusted in seconds.
+- Existing saves made under WorldWard must still load after the engine refresh.
+- If the engine refresh fails, the app stays on the last working engine (existing swap and rollback).
+- When a Rise receipt has no `lines` field (older saves), the whole text is read in the narrator voice.
+- This is a fresh workspace: the database is empty and secrets (ADMIN_PASSWORD, own STRIPE_API_KEY) may need re-entering via the secure secrets card.
 
 ## Seed Data
-- An admin user is seeded from ADMIN_* env vars (existing). No new seed data. Campaigns are created via the engine during tests.
-
-## Repo / branch rules
-- Work is saved to the `Emergent` branch layout (app at root: `/app/backend`, `/app/frontend`). Never commit secrets, `.env`, `codex_332/` or `branches/`.
-- No external deployment.
-- Soft deletes only in app code: never hard-delete or drop Mongo collections (user mandate from the first chat).
-- Existing features from the first chat (keep working): Voice Language STT select, Auto Read Aloud toggle, transactional emails via Emergent-managed Resend, email preferences with unsubscribe, a weekly gift-reminder cron (.emergent/crons.yml), the gift preview page, What's New and the release notes archive.
-- Phase 4 (from the first chat's leftovers): F-17..F-19.
+Only the admin account from env (seed_admin) and test players the tests create. No demo campaigns.

@@ -257,7 +257,7 @@ def _pdf(month: dict, name: str) -> bytes:
         c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
         c.drawString(56, y, text)
         y -= gap
-    line("T!DEMARCH Studios · WorldWard", 16, 24, True)
+    line("T!DEMARCH Studios · WorldLoom", 16, 24, True)
     line(f"Creator statement for {month['month']} · {name}", 12, 22)
     line(f"Sales: {len(month['sales'])}   Gross: ${month['gross']:.2f}   Your 80% share: ${month['share']:.2f}   Paid out: ${month['paid_out']:.2f}", 10, 26, True)
     line("Sales", 12, 18, True)
@@ -281,12 +281,13 @@ async def statement_download(month: str, fmt: str, user: dict = Depends(auth.get
     data = (await _creator_months(user["user_id"])).get(month)
     if not data:
         raise HTTPException(status_code=404, detail="No activity in that month")
-    fname = f"worldward-creator-statement-{month}.{fmt}"
+    fname = f"worldloom-creator-statement-{month}.{fmt}"
     headers = {"Content-Disposition": f'attachment; filename="{fname}"'}
     if fmt == "pdf":
         return Response(_pdf(data, user.get("name") or user.get("email")), media_type="application/pdf", headers=headers)
     out = io.StringIO()
     w = csv.writer(out)
+    w.writerow(["WorldLoom creator statement", month, user.get("name") or user.get("email") or "", "", "", "", "", "", ""])
     w.writerow(["type", "date", "item", "gross_usd", "creator_share_usd", "studio_refund_usd", "payout_amount", "currency", "payout_status"])
     for s in data["sales"]:
         w.writerow(["sale", s["date"], s["item"], f"{s['gross']:.2f}", f"{s['share']:.2f}", f"{s['refunded_by_studio']:.2f}", "", "", ""])

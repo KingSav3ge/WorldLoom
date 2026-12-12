@@ -40,7 +40,7 @@ export const SidePanel = ({ cid, meta, view, onPortrait }) => {
         <div data-testid="side-settlement"><p className="tactical-label mb-2">{s.household_name} · supplies</p>
           {s.inventory ? s.inventory.map((it) => <Row key={it.material} k={it.material} v={`${it.quantity} (${it.available} free)`} />) : <p className="text-xs text-dust">Your stores are elsewhere. Return to inspect them.</p>}
           {s.camp && <Row k="Camp" v={`${s.camp.residents} residents · ${s.camp.shelter_places} shelter places`} />}
-          {s.provision && <Row k="Last provision" v={`${s.provision.delivered}/${s.provision.demand} · deficit ${s.provision.deficit}`} />}
+          {s.provision && <Row k="Last provision" v={`${s.provision.delivered}/${s.provision.demand} · deficit ${s.provision.deficit} · at ${elapsedLabel(s.provision.at)}`} testid="side-last-provision" />}
           <p className="text-xs text-dust mt-2">People here: {(s.people || []).join(", ")}</p>
         </div>
       )}

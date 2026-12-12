@@ -530,7 +530,7 @@ async def notify_new_chapter(cid: str, chapter: int) -> None:
             if not reader.get("email"):
                 continue
             html = _letter(reader.get("name"), [
-                f"<strong>{escape(camp.get('name') or 'A storybook')}</strong> by {escape(author.get('name') or 'a WorldWard player')} "
+                f"<strong>{escape(camp.get('name') or 'A storybook')}</strong> by {escape(author.get('name') or 'a WorldLoom player')} "
                 f"has a new chapter: <strong>Chapter {chapter}</strong>.",
                 "Every page is a result recorded by the Fulcrum Engine."],
                 "You follow this storybook. Unfollow on the storybook page or turn these emails off on your Billing page.",

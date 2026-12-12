@@ -1,0 +1,55 @@
+{
+ "made_on": {
+  "schema_version": 1,
+  "edition": "3.5.9.8",
+  "classification": "pre_alpha",
+  "app_manifest_sha256": "43873b016de22553525fd6fa701e6c2b6b64aedd5213cfe58bfabd2b1e6eecb0",
+  "host_source_sha256": "0bf56150106eb3f980d56f072fcd55b7ae5679552782b7e7333689e034712b5f",
+  "engine_manifest_sha256": "c49310a0fa5fecd7801c8505ebe27b00e3734aa8f276120e65564166657f7cf6",
+  "engine_core_sha256": "9189cb9c6475f418569d1253e593034dc11bdc29d8a2ee6d3e532d442fec9a60",
+  "catalog_manifest_sha256": "bcc3594acb8d2c3a373f49f898070f5ff80dfd511fd903a7e69051c4bce53598",
+  "catalog_portfolio_sha256": "3358d38c5f58ed07db1d0f54343758206ef84e3b0efd8cb5704f24392593a80b"
+ },
+ "checked_on": {
+  "schema_version": 1,
+  "edition": "3.5.9.9",
+  "classification": "pre_alpha",
+  "app_manifest_sha256": "982c6441f12f6e559074207e4067f81aa223f917037d8b7488428499fe7c6e20",
+  "host_source_sha256": "0bf56150106eb3f980d56f072fcd55b7ae5679552782b7e7333689e034712b5f",
+  "engine_manifest_sha256": "3e463ee3dc09c5ed93c47c63db916905eb1833e12e1a4e28a0d71e3d79195557",
+  "engine_core_sha256": "9189cb9c6475f418569d1253e593034dc11bdc29d8a2ee6d3e532d442fec9a60",
+  "catalog_manifest_sha256": "bcc3594acb8d2c3a373f49f898070f5ff80dfd511fd903a7e69051c4bce53598",
+  "catalog_portfolio_sha256": "3358d38c5f58ed07db1d0f54343758206ef84e3b0efd8cb5704f24392593a80b"
+ },
+ "games": {
+  "rise": {
+   "campaign_id": "7aa744a2e4a6667f0b1a948d22d0ff43",
+   "identical": {
+    "revision": true,
+    "results": true,
+    "receipts": true,
+    "opening": true,
+    "chronicle": true,
+    "inventory": true,
+    "settlement_inventory": true
+   },
+   "next_action": "Let one hour pass",
+   "status": "completed_successfully"
+  },
+  "1415": {
+   "campaign_id": "ae8ccb375527412e671f26e1b979dd47",
+   "identical": {
+    "revision": true,
+    "results": true,
+    "receipts": true,
+    "opening": true,
+    "chronicle": true,
+    "inventory": true,
+    "settlement_inventory": true
+   },
+   "next_action": "Look around the quay",
+   "status": "completed_successfully"
+  }
+ },
+ "passed": true
+}

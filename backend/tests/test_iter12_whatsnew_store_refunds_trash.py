@@ -35,7 +35,7 @@ class TestWhatsNew:
         d = r.json()
         ver = __import__("json").load(open("/app/worldward/VERSION.json"))["version"]
         assert d["version"] == ver and d["show"] is True
-        assert d["notes"].startswith(f"# WorldWard {ver}")
+        assert d["notes"].startswith((f"# WorldLoom {ver}", f"# WorldWard {ver}"))  # notes before 11 Dec 2026 keep the old name
         with open(f"/app/worldward_notes/CHANGES_{ver.replace('.', '_')}.md") as f:
             assert d["notes"] == f.read()
         x = requests.post(f"{API}/ww/whats-new/dismiss", headers=a, timeout=T)

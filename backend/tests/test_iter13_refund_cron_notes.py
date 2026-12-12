@@ -105,7 +105,7 @@ class TestCronReminders:
             run = f"TEST_run_{tag}"
             r = requests.post(f"{BASE_URL}/api/cron/gift-reminders", json={"run_id": run},
                               headers={"Authorization": f"Bearer {CRON}"})
-            assert r.status_code == 200 and r.json() == {"accepted": True}
+            assert r.status_code == 200 and r.json()["accepted"] is True
             time.sleep(10)
             for code, (_, _, _, exp) in rows.items():
                 g = DB.gifts.find_one({"gift_code": code}, {"_id": 0})

@@ -12,7 +12,7 @@ SENT = []
 _real_send = emails.send_email
 
 
-async def _counting_send(*, to, subject, html):
+async def _counting_send(*, to, subject, html, **_):
     SENT.append({"to": to, "subject": subject, "html": html})
     if MODE == "chapter":
         assert to.endswith("@resend.dev"), to  # only Resend test inboxes

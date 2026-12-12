@@ -27,7 +27,7 @@ const parse = (md) => {
   return blocks.filter((b) => b.kind !== "gap");
 };
 
-export const notesTitle = (md, version) => parse(md).find((b) => b.kind === "title")?.text || `WorldWard ${version}`;
+export const notesTitle = (md, version) => parse(md).find((b) => b.kind === "title")?.text || `WorldLoom ${version}`;
 
 export const NotesBody = ({ md, testid }) => (
   <ul className="space-y-2 text-sm text-ash list-disc pl-5" data-testid={testid}>
@@ -58,7 +58,7 @@ export const WhatsNew = () => {
       <p className="tactical-label mb-2 flex items-center gap-2"><Sparkles size={14} className="text-gold" /> What's new in {data.version}</p>
       <h2 className="font-heading text-base md:text-lg text-parchment mb-3" data-testid="whats-new-title">{title}</h2>
       <NotesBody md={data.notes} testid="whats-new-body" />
-      <p className="mt-4 text-[11px] text-dust">From the official WorldWard release notes.</p>
+      <p className="mt-4 text-[11px] text-dust">From the official WorldLoom release notes.</p>
     </motion.aside>
   );
 };

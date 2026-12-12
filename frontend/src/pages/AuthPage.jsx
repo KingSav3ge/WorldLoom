@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
-import { ArrowLeft, AudioLines, GitBranch, Hexagon, Image as ImageIcon, Users } from "lucide-react";
+import { ArrowLeft, AudioLines, GitBranch, Image as ImageIcon, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
@@ -36,8 +36,8 @@ const googleLogin = () => {
 
 const Brand = () => (
   <div className="flex items-center gap-3">
-    <Hexagon className="text-gold" size={22} />
-    <span className="font-heading tracking-[0.3em] text-gold text-sm">WORLDWARD</span>
+    <img src="/worldloom-icon.svg" alt="WorldLoom" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" data-testid="auth-brand-logo" />
+    <span className="font-heading tracking-[0.3em] text-gold text-sm" data-testid="auth-brand-wordmark">WORLDLOOM</span>
   </div>
 );
 
@@ -174,7 +174,7 @@ export default function AuthPage() {
           <div className="lg:col-span-7"><WorldTitle index={index} onPick={setIndex} /></div>
           <div className="lg:col-span-5 flex lg:justify-end"><AuthCard /></div>
         </div>
-        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 tactical-label !text-ash animate-pulse">Scroll · what WorldWard does</p>
+        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 tactical-label !text-ash animate-pulse">Scroll · what WorldLoom does</p>
       </section>
       <section className="relative z-10 border-t border-line" data-testid="auth-features-strip">
         <div className="mx-auto max-w-[1500px] px-6 sm:px-12 py-20 grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -188,7 +188,7 @@ export default function AuthPage() {
           ))}
         </div>
         <p className="text-center pb-6 font-prose italic text-ash text-lg">“Nothing beyond this moment has been decided. The world unfolds only through what you choose.”</p>
-        <p className="text-center pb-10 font-mono text-[11px] text-dust tracking-widest" data-testid="app-version-label">WorldWard {edition || ""} · Fulcrum Engine</p>
+        <p className="text-center pb-10 font-mono text-[11px] text-dust tracking-widest" data-testid="app-version-label">WorldLoom {edition || "…"} · Fulcrum Engine</p>
       </section>
       <SiteFooter />
     </div>

@@ -1,53 +1,65 @@
 # Phase 1 journeys
 
-- id: JRN-1
-  steps: Open the preview URL, sign in as admin, open the Library.
-  expected: The Library shows the 1415 and Rise start cards. The engine status shows no failure banner.
+- id: JRN-90
+  steps: Open the sign-in page.
+  expected: The WorldLoom icon is shown as the logo, the wordmark reads "WORLDLOOM", the version reads "WorldLoom 3.5.9.9 · Fulcrum Engine", the tab title contains "WorldLoom", the tab icon is the WorldLoom icon. No "WorldWard" anywhere on the page.
 
-- id: JRN-2
-  steps: As a signed-in player, start a 1415 game (Quick), take one listed action, open Chronicle.
-  expected: The story feed shows the engine's committed result. Chronicle lists that record.
+- id: JRN-91
+  steps: Sign in as a player; visit Library, Play, Chronicle, Campaigns, Storybook, Store, Billing, Settings, About, legal pages; open the mobile menu at 375 px.
+  expected: Header, menu and footer show "WORLDLOOM"; every page uses "WorldLoom"; the credit line reads "WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine."; zero visible "WorldWard"/"WORLDWARD".
 
-- id: JRN-3
-  steps: Engine host is stopped, then the player tries an action on Play.
-  expected: A visible error appears. No new story entry is added.
+- id: JRN-92
+  steps: Open a gift preview link while signed out; open a public shared storybook.
+  expected: Both pages say WorldLoom (e.g. "New to WorldLoom?", "Recorded by the Fulcrum Engine · WorldLoom"); no "WorldWard".
 
-- id: JRN-4
-  steps: A player with a paid plan period redeems a gift of 1 month, then the admin refunds part of it (billing_rules tests).
-  expected: Stored gift time equals the exact expected seconds. No rounding to days.
+- id: JRN-93
+  steps: In Play or Chronicle open Share, then the email envelope link.
+  expected: The mail draft subject is "Read my WorldLoom story" and its body says WorldLoom.
 
-- id: JRN-5
-  steps: Stripe webhook delivers charge.refunded for a Narrator Plan subscription invoice.
-  expected: That subscription payment shows as refunded (or partially refunded) on the Billing page. An unmatched event is logged.
+- id: JRN-94
+  steps: Admin opens the email log and the Narration admin page; trigger a test email (e.g. gift reminder run).
+  expected: Admin pages say WorldLoom; the logged email's sender name and content say WorldLoom, not WorldWard.
 
-- id: JRN-6
-  steps: Admin partly refunds a purchase, then refunds again for the rest.
-  expected: The second refund succeeds. The status becomes refunded. A third refund attempt is rejected with a message saying nothing remains to refund.
+- id: JRN-95
+  steps: As a creator (or admin), download a monthly statement as CSV and as PDF.
+  expected: Files are named `worldloom-creator-statement-...`; the heading inside reads WorldLoom.
 
-- id: JRN-7
-  steps: Admin attempts a refund larger than the remaining amount.
-  expected: Rejected with a clear message. Nothing changes.
+- id: JRN-96
+  steps: Call the API status endpoint and open /api/openapi.json.
+  expected: App name / API title is "WorldLoom"; edition is 3.5.9.9; all `/api/ww/*` routes still exist with the same paths.
 
-- id: JRN-8
-  steps: The player shares a storybook, copies the link, moves the campaign to Trash, opens the link signed out.
-  expected: The link shows "not found". The public API returns 404.
+- id: JRN-97
+  steps: Check refresh status after backend start.
+  expected: The running engine is 3.5.9.9 from KingSav3ge/WorldLoom; the refresh status shows success; What's New shows the 3.5.9.9 notes.
 
-- id: JRN-9
-  steps: Restore the campaign from Trash, then reopen the same link.
-  expected: The storybook shows again. (interpreted)
+- id: JRN-98
+  steps: Create a Rise game with rise-needs-3, play past the first in-game day so at least two provisions are recorded (e.g. wait until day 2 provision).
+  expected: Play side panel "Last provision" shows the newest provision time (after 86400 s, e.g. 108000 s or later), not the day-1 value.
 
-- id: JRN-10
-  steps: With Stripe configured, open the Store and buy the Narrator Plan.
-  expected: Only Stripe checkout is offered. A direct call to the simulated checkout endpoint is rejected, and the plan record is unchanged.
+- id: JRN-99
+  steps: In a Rise game, get Elin's relief and accept and work off an Oren deal; turn on Read aloud for those receipts.
+  expected: Elin's lines are spoken in Elin's cast voice (default shimmer), Oren's in Oren's (default onyx), narration lines in the narrator voice (default fable); the on-screen wording is exactly the engine's text.
 
-- id: JRN-11
-  steps: Trigger an engine refresh while polling the library endpoint.
-  expected: Zero failed requests. The new host runs on a second port before the switch. A failing trial leaves the old host serving.
+- id: JRN-100
+  steps: Read aloud a result that has no per-line speakers (an older receipt or a 1415 result).
+  expected: It is read in the narrator voice; no error.
 
-- id: JRN-12
-  steps: Open the footer link "About and credits".
-  expected: The page lists front-end libraries with their licences and the outside services used (e.g. Stripe, OpenAI/Anthropic/Gemini via Emergent, fal.ai, Emergent auth/storage).
+- id: JRN-101
+  steps: Admin turns on the TTS failure test hook, then the player reads an Elin receipt aloud.
+  expected: The text stays on screen, one toast appears, play continues; no crash.
 
-- id: JRN-13
-  steps: Open sign-up, the footer and the Stripe checkout step, then click "Terms of Use" and "Privacy Policy" in each.
-  expected: Each link opens a page reading "Terms coming before launch".
+- id: JRN-102
+  steps: Fetch a Rise campaign through the app API.
+  expected: The response contains the engine's household sheet with schema `fulcrum-household-1`; health, skills and animals sections show available: false for the first Rise.
+
+- id: JRN-103
+  steps: Create a Rise game and a 1415 game before the engine refresh (or use ones created by the earlier edition), then refresh and reopen them.
+  expected: Both open, show their feed identically, and accept a next action.
+
+- id: JRN-104
+  steps: Run the sustained-play journey (admin "Run journey").
+  expected: All 7 assertions pass on 3.5.9.9; the engine finding about the stale latest provision no longer appears.
+
+- id: JRN-105
+  steps: Simulate a failed engine refresh (e.g. bad upstream).
+  expected: The app keeps running the last working engine and the Library shows the failure notice.

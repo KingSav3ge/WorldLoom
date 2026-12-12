@@ -1,0 +1,28 @@
+{
+  "summary": "WorldLoom Phase 1 frontend checks (JRN-90..102) plus the light API calls. Everything requested passed. Sign-in page: the logo is /worldloom-icon.svg at 40x40 with object-contain, the wordmark reads WORLDLOOM, the version label reads 'WorldLoom 3.5.9.9 · Fulcrum Engine', the tab title is 'WorldLoom · Your story', the five icon links are present and each URL returns 200 with the right image type, the credit line is correct, and no WorldWard appears. Signed in as player: Library, Campaigns, Play, Chronicle, Store, Billing, Settings, About, /legal/terms, /legal/privacy, Creator and Marketplace show WORLDLOOM in the header and the footer credit, and no WorldWard except in the engine's own release notes (What's New card and Release notes dialog). The user menu label reads 'WorldLoom 3.5.9.9 · Fulcrum Engine'. The Library engine-build-label reads 'WorldLoom 3.5.9.9 · Fulcrum Engine · pre-alpha'. The mobile menu at 375px is titled WORLDLOOM. Last provision: the 3.5.9.9 campaign shows '1/1 · deficit 0 · at 78 h' and the old 3.5.9.8 campaign opens (34 results) and shows 'at 30 h'. Voices: the Elin result sends an elin/shimmer segment with exactly the Elin sentences, then the status lines as narrator/fable. 'You accept.' goes to the narrator and 'Oren gives you...' to oren/onyx. 'Oren offers you...' goes to oren/onyx. The text on screen is unchanged in all three cases. Old Rise and 1415 results send speaker null (narrator/fable). TTS failure hook: the player's Read aloud got 503 for both segments, one toast appeared, the text stayed and nothing crashed. The hook is now OFF (checked). Share: the mailto subject is 'Read my WorldLoom story: Sustained play · Rise' and the body says 'I've been playing WorldLoom...'. Signed out, /story/:id shows 'Recorded by the Fulcrum Engine · WorldLoom' and no WorldWard. API: /api/ returns app 'WorldLoom'; the openapi title is 'WorldLoom' with 37 /api/ww/* paths; the top-level household uses schema fulcrum-household-1, health/skills/animals are available:false, and it equals view.settlement.household; the 1415 campaign returns household null. Admin /admin/email-log and /admin/narration show no WorldWard, and EMAIL_FROM_NAME=WorldLoom is used by emails.py. JRN-95 was checked by reading the code only (CreatorStatements.jsx and commerce.py lines 260, 284, 290 all match). Gift page skipped: there are no gifts in the database.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AuthPage app-version-label", "issue": "For the first ~1s, before /api/ww/status loads, the label reads 'WorldLoom  · Fulcrum Engine' (empty edition, double space). AppShell shows '…' while loading. Cosmetic.", "selector": "[data-testid=app-version-label]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Creator page / Admin Narration voice cast / Play speech panel", "issues": ["These use the browser's native <select> (creator country, voice cast selects, speech target and feed animate-style) instead of the shadcn Select. Minor style inconsistency."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/t1_phase1_api.py"],
+  "action_items": [
+    "Optional: on the sign-in page, show a placeholder edition ('…') while it loads instead of leaving it empty with a double space",
+    "Optional: replace the native <select> elements with the shadcn Select"
+  ],
+  "critical_code_review_comments": [
+    "voice.js labelledSpans: narrator segments can start with '\\n', and merged segments are joined with ' ' after a newline ('boundary.\\n Oren's...'). It does no harm to TTS, but trimming each segment would be cleaner.",
+    "No player-facing WorldWard strings are left in frontend/src or the backend .py files (grep is clean apart from program names)."
+  ],
+  "updated_files": ["/app/tests/t1_phase1_api.py (new, read-only API probe)"],
+  "success_rate": {"backend": "100% (light API checks)", "frontend": "100%"},
+  "seed_data_creation": "Made one snapshot share (0gRUroXs7FmV) on campaign 65d6c21... to test the storybook, then revoked it (the shares list is empty again). Turned the TTS failure hook ON for JRN-101, then OFF again via PUT /api/admin/voice/cast (checked: force_tts_failure false).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Player feed results are article[data-testid=feed-result-<id>] with the text in p.font-prose; Read aloud is feed-read-<id>. The TTS hook switch is voice-force-failure-switch with save button voice-cast-save on /admin/narration. Putting an admin token into localStorage does not take over once a player cookie session exists; use the API or a fresh session. The gift page was not tested because there are no gifts. No engine refresh or sustained-play run was done."
+}

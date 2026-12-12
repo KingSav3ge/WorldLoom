@@ -1,6 +1,6 @@
-# WorldWard web app (Emergent)
+# WorldLoom web app (Emergent)
 
-The WorldWard web app: accounts, the Library, play through the official Fulcrum
+The WorldLoom web app: accounts, the Library, play through the official Fulcrum
 Engine host, the store, gifts, refunds and the Narrator Plan. It is a FastAPI
 backend (`backend/`) with MongoDB and a React frontend (`frontend/`), built with
 the Emergent platform.
@@ -13,11 +13,11 @@ where this folder's contents sit at the root (`/app`). This `Emergent/` folder i
 
 ## The engine it runs
 
-Gameplay comes only from the official WorldWard host. The app runs a verified copy
-of a joined WorldWard release in `worldward/` (not committed in `main`):
+Gameplay comes only from the official WorldLoom host. The app runs a verified copy
+of a joined WorldLoom release (`KingSav3ge/WorldLoom`) in `worldward/` (not committed in `main`):
 
 ```bash
-python3 -B Emergent/scripts/vendor_fulcrum.py /path/to/clean/WorldWard/checkout
+python3 -B Emergent/scripts/vendor_fulcrum.py /path/to/clean/WorldLoom/checkout
 sh Emergent/scripts/setup_worldward.sh
 ```
 

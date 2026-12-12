@@ -19,8 +19,8 @@ const copy = async (id) => {
 
 // Opens the player's own email app with a ready-written message; the app never sends it.
 const mailto = (id, title) => {
-  const subject = `Read my WorldWard story${title ? `: ${title}` : ""}`;
-  const body = `I've been playing WorldWard and turned my campaign into an illustrated storybook. You can read it here:\n\n${shareUrl(id)}\n`;
+  const subject = `Read my WorldLoom story${title ? `: ${title}` : ""}`;
+  const body = `I've been playing WorldLoom and turned my campaign into an illustrated storybook. You can read it here:\n\n${shareUrl(id)}\n`;
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 

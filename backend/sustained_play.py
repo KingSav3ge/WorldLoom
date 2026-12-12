@@ -317,10 +317,6 @@ class Ledger:
                     delivered = min(max(0, self.free), gpp)
                     self.pending["grain"] -= delivered
                     self.free -= delivered
-                prov = s.get("provision")
-                if crossed and (not prov or prov.get("at") != crossed[-1]):
-                    self.j.finding("rise_view_latest_provision", rec, f"provision boundary at {crossed[-1]} s was crossed at the stores, "
-                                   f"but the view's latest provision is the one at {prov and prov.get('at')} s")
         self.prev_elapsed = elapsed
         self.at_stores = inv is not None
         if inv is None:

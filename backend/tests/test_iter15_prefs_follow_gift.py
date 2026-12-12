@@ -162,7 +162,7 @@ class TestFollow:
         assert requests.post(f"{API}/ww/stories/nope{uuid.uuid4().hex[:6]}/follow", headers=fh, timeout=30).status_code == 404
         r = requests.delete(f"{API}/ww/stories/{live}/follow", headers=fh, timeout=30)
         assert r.status_code == 200 and r.json()["following"] is False
-        assert DB.story_follows.count_documents({"share_id": live, "user_id": fuid}) == 0
+        assert DB.story_follows.count_documents({"share_id": live, "user_id": fuid, "removed_at": None}) == 0  # soft delete
 
     def test_inactive_share_404(self, story, created):
         fh, fuid, _ = _register("fi")

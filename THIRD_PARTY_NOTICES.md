@@ -6,7 +6,7 @@ are the third-party components and content listed below, which stay under their
 own licences. Where a listed licence conflicts with LICENSE, the listed licence
 governs that material.
 
-## Fonts (WorldWard local app)
+## Fonts (WorldLoom local app)
 
 Bundled in `WorldWard/` as `.woff2` files, with their licence texts in
 `WorldWard/licenses/`. Every font is under the **SIL Open Font License 1.1**:
@@ -41,7 +41,7 @@ licensed under **Creative Commons Attribution-ShareAlike 3.0 Unported**
 licence. Credits, sources and the changes made are in its `ATTRIBUTION.md` and
 `source-guide.md`. Any game build that includes this material must show the
 attribution to players and keep the material under CC BY-SA 3.0. The rest of
-WorldWard isn't affected, as long as the SCP material stays separate content.
+WorldLoom isn't affected, as long as the SCP material stays separate content.
 
 ## Research references (Catalog)
 

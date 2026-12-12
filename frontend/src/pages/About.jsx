@@ -28,10 +28,10 @@ export default function About() {
     <div className="min-h-screen bg-void grain flex flex-col">
       <main className="relative z-10 flex-1 mx-auto w-full max-w-4xl px-6 sm:px-10 py-20 space-y-12" data-testid="about-page">
         <header className="space-y-4">
-          <p className="tactical-label">WorldWard · Fulcrum Engine</p>
+          <p className="tactical-label">WorldLoom · Fulcrum Engine</p>
           <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-parchment" data-testid="about-heading">About and credits</h1>
           <p className="text-ash text-sm sm:text-base max-w-2xl leading-relaxed">
-            WorldWard belongs to {data?.owner || "Ian Brent Cameron, trading as T!DEMARCH Studios"}. All rights reserved. It is built with the
+            WorldLoom belongs to {data?.owner || "Ian Brent Cameron, trading as T!DEMARCH Studios"}. All rights reserved. It is built with the
             open-source libraries below, each under its own licence, and uses the outside services listed here.
           </p>
         </header>
@@ -52,7 +52,7 @@ export default function About() {
             <p className="text-xs text-dust">Served by {data.fonts.source} under the {data.fonts.licence}.</p>
           </Section>
         )}
-        <Link to="/library" className="inline-block text-sm text-gold hover:text-parchment transition-colors" data-testid="about-back-link">← Back to WorldWard</Link>
+        <Link to="/library" className="inline-block text-sm text-gold hover:text-parchment transition-colors" data-testid="about-back-link">← Back to WorldLoom</Link>
       </main>
       <SiteFooter />
     </div>

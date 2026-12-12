@@ -16,9 +16,9 @@ export default function LegalPlaceholder() {
           Terms coming before launch
         </h1>
         <p className="text-ash text-base leading-relaxed max-w-xl">
-          The WorldWard {title} is still being reviewed. It will be published here before WorldWard launches.
+          The WorldLoom {title} is still being reviewed. It will be published here before WorldLoom launches.
         </p>
-        <Link to="/library" className="inline-block text-sm text-gold hover:text-parchment transition-colors" data-testid="legal-back-link">← Back to WorldWard</Link>
+        <Link to="/library" className="inline-block text-sm text-gold hover:text-parchment transition-colors" data-testid="legal-back-link">← Back to WorldLoom</Link>
       </main>
       <SiteFooter />
     </div>

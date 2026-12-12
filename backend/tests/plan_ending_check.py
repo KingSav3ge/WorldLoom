@@ -18,7 +18,7 @@ SENT = []
 MINE = set()
 
 
-async def _stub(*, to, subject, html):
+async def _stub(*, to, subject, html, **_):
     emails._assert_safe_email(subject, html)  # guardrail still checked
     SENT.append({"to": to, "subject": subject, "html": html})
     return "stub-id" if to in MINE else None

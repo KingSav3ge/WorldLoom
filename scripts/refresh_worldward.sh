@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stage the newest KingSav3ge/WorldWard main for the backend (worldward.refresh_engine).
+# Stage the newest KingSav3ge/WorldLoom main (WorldLoom joined product; repository renamed from WorldWard) for the backend (worldward.refresh_engine).
 # The new copy is verified by the official checks and a trial host start on a copy of the saves,
 # then left in $DATA/stage/worldward with state "staged". The backend starts it on the second port,
 # switches over and only then stops the old host. On any failure the running engine stays.
@@ -14,7 +14,7 @@ status() { printf '{"state": "%s", "detail": "%s", "checked_at": "%s"}\n' "$1" "
 
 if [ ! -d "$CHECKOUT/.git" ]; then
   mkdir -p "$(dirname "$CHECKOUT")"
-  git clone -q https://github.com/KingSav3ge/WorldWard.git "$CHECKOUT" || { status failed "could not download main"; exit 0; }
+  git clone -q https://github.com/KingSav3ge/WorldLoom.git "$CHECKOUT" || { status failed "could not download main"; exit 0; }
 fi
 cd "$CHECKOUT" || exit 0
 git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd || { status failed "could not fetch the newest main"; exit 0; }

@@ -1,12 +1,12 @@
 {
  "component_commits": {
-  "app": "906d60e90bcac0ecced97c1a9881bba9cb055221",
-  "catalog": "e19241babcade5b3e616b425272d0f5363e7fbe0",
-  "engine": "05559334c5c17a7aabb085d6d87d8276aa1bc534"
+  "app": "366fde6bb65bab3bfa1c0973a2aa388e13f319c6",
+  "catalog": "315a82e938462ed99045ac34365c9f54b2bfdfc7",
+  "engine": "675f363febca721b2f0d012df3a47816b6b11878"
  },
  "engine": "Fulcrum Engine",
  "files_sha256": {
-  "COMPONENTS.json": "c5015ec6baf750ad8f9dbb37cc15bc8e2561a4982ea0abf01b5ec85df7455443",
+  "COMPONENTS.json": "f744484a31229458cc8553e6bdf60c8d3ac29b1c61017c2ca13c5c34b27ce4bc",
   "FulcrumEngine/Core/IRGS_Core_3_3_Binding.json": "4051a65303582ca21bbdfed855f28ff121a25705c7251d6c2c119f32b9d2f301",
   "FulcrumEngine/build_suite_catalog.py": "eaccfa38f6ce92fc264ee1db8b29f21414776a20c32feead7eeff3efe0fae389",
   "FulcrumEngine/catalog/campaigns/kira/CONTINUITY_REVIEW.md": "523fe0b4c99bc1dd5011caecd2a6b46eca82b66ec41173c54c3257148daed149",
@@ -199,7 +199,7 @@
   "FulcrumEngine/data/responses/engine_routine_v1.json": "7091a060fdde8aebd233a0ff68dba4480a04fcd7eea3630eb9bd73fa9490603e",
   "FulcrumEngine/data/rise_world.json": "744e05878219a23dd1f76768ed63ae0ce2dd645e3980134d0267e96714d60ab8",
   "FulcrumEngine/data/solo_quay_opening.json": "6af64700fc4fd23193a1bd9df2a8b4e8ef8aca6a0a6471939df86cc4bf11a8f5",
-  "FulcrumEngine/release.json": "c49310a0fa5fecd7801c8505ebe27b00e3734aa8f276120e65564166657f7cf6",
+  "FulcrumEngine/release.json": "3e463ee3dc09c5ed93c47c63db916905eb1833e12e1a4e28a0d71e3d79195557",
   "FulcrumEngine/runtime/abilities.py": "00d8b76dff44b99dfc9af601680054646494b83aefcd6541241fdc36d30933ee",
   "FulcrumEngine/runtime/animals.py": "bd743000223f0a392f3c22047dd5591ebd9286a0f2b1ada4afd1b30611ffd0df",
   "FulcrumEngine/runtime/ast_runtime.py": "d55847c9ffbfa18985b426479daafb5087cc00bba009f8ce86ef1d0646d75fa9",
@@ -230,6 +230,7 @@
   "FulcrumEngine/runtime/historical_campaigns.py": "119bf255b94667dfd4cbe86e07409351425aede5ccfb93fdd597bbd1f7794de5",
   "FulcrumEngine/runtime/historical_parts.py": "7b6509dd7d9ed7337dbf31f40145cb91ba4ad8b49a4ddb3d47a36f962be83f5d",
   "FulcrumEngine/runtime/historical_plans.py": "1b14cbc2d82a5b124cf142fcbfc7feb6e6f9a85096c5cc89e49196309ee8086d",
+  "FulcrumEngine/runtime/household_view.py": "51bb5b26e9907931091b3361d6daa97aad2d387f20bea09bb0f73f030daef303",
   "FulcrumEngine/runtime/inference_accounting.py": "a3331784b88d5d24a73e7b60f63fc307f08d6885e5a635c256d54e5de5b2cf2c",
   "FulcrumEngine/runtime/irgs.py": "11e07e12c73e93ce119712e7ef838378c4f608ed25dcc3885d1e5d7902b42a47",
   "FulcrumEngine/runtime/irgs_r9.py": "99da015bb6dfb6f0cbdac4060a7f911c7ac860555a601e87b94157007b987798",
@@ -273,7 +274,7 @@
   "FulcrumEngine/runtime/release_integrity.py": "edce7f7e5c7e54dc03a98b26885e9ebe9af2de629db3936ec1320d2e14d42153",
   "FulcrumEngine/runtime/response_depot.py": "5cadc19081c2907408db9b301cd8815b9bded940e50bc8085266e585cd373421",
   "FulcrumEngine/runtime/response_options.py": "4743c4546be09b5ed91e2cabeb7ddcfbd2d1245a4e9f24ffa2ad468a4916f3a8",
-  "FulcrumEngine/runtime/rise_world.py": "0220bfed7773ff12160c231722a9e69f056212491cfc9ec6a40e0675cad6cffe",
+  "FulcrumEngine/runtime/rise_world.py": "b13334f25219fd882ada00edc10041c7d9c828d368866480c6bdd6b95e04e7b5",
   "FulcrumEngine/runtime/routine_format.py": "1c9d2c7e87c0eb6c056197c5dc0a7c5b65c47f6f292e96c6b6e067deb686ad00",
   "FulcrumEngine/runtime/runtime_contracts.py": "118d32e7ba025c4d2009b182433ba8372b739127ae8a374e8d821a526d0c9668",
   "FulcrumEngine/runtime/scale_coverage.py": "41b254fe753449853e89d14043111fa42073803f42f88e749df67da4a8314ed4",
@@ -281,7 +282,7 @@
   "FulcrumEngine/runtime/scene_setup.py": "39e0d70047c4b15d530f46af42c044960aa19793e4de5f9dd644cf22a754d223",
   "FulcrumEngine/runtime/selective_coordinator.py": "d0fc143d863ea5ed1fc0ed025c8aa355ab3ee0551fab4628838f57f4a266787f",
   "FulcrumEngine/runtime/settlement_gen.py": "e7dcad98a05bbaad30ea20d0dfad6c97c51372b37bb49e2601f66519232c93f3",
-  "FulcrumEngine/runtime/settlement_runtime.py": "2e1dddfcfae76564f7c5a7e8a7cdbae08e4c38d302f25834e6c35fb389b8add5",
+  "FulcrumEngine/runtime/settlement_runtime.py": "34e8f7d6131fd1d00f42681689262a6bdd97f5ffc628e2ced79c59a76ed91d88",
   "FulcrumEngine/runtime/settlement_setup.py": "96de53802625e23242ef7bbee08be29df803060d5cde1d495bd1c80423e18e4a",
   "FulcrumEngine/runtime/shared_runtime.py": "d28f9470bf68ea82ce27a7f52ebce98b0b88f1185d55d380dc59d0848406511a",
   "FulcrumEngine/runtime/solo_actions.py": "3d07a615911d0deac3d5b0fc8744015ab8efaa2e5e454877a1ab45ef543e8363",
@@ -292,7 +293,7 @@
   "FulcrumEngine/runtime/supported_intent.py": "35067840a5f6ba254bfbafc405295bf803028ad5a426d622516030f34efbbe07",
   "FulcrumEngine/runtime/temporal_registry.py": "fcb7289c1bc57c867a66a8c837085711241e7d75c0589b35563161fa5fe33ba1",
   "FulcrumEngine/runtime/world_draft.py": "60240e6e94612eae40126c75860252740fa95f89a1a03b9fb6e1ab9dbb3e85db",
-  "VERSION.json": "d3a6c48cfd4164967dc801458555165369934e31d3b3e3ec3e87684069c71d8c",
+  "VERSION.json": "256c9554bbf043db9d7122cd9be168d41d7edc2b8a6e9175d4304f01462a1478",
   "WorldWard/EMERGENT_INTERFACE_SOURCE.json": "e474edcddab6c2cbd2ea2071254ddcc7e10683b2aed449867a6942824a36dbad",
   "WorldWard/INTERFACE_ASSETS.json": "6b902e6a93385905a8d83214d830a52a228708af83bb0c7409472ac064e6f21c",
   "WorldWard/ai_usage.py": "0cc333781c5f8e73eea8b62c0b2f948208ff345675ff97bb0b242d104390cf34",
@@ -322,8 +323,8 @@
   "WorldWard/operator_setup.py": "5cd1201c637849a5114d8f6320025c886821b6066cdccfb39c2e6d7ec37c79e8",
   "WorldWard/process_bridge.py": "2a1949156526714a8f24eda9779ef0ddca711050da835057f0e4d415e71ffc30",
   "WorldWard/register_historical_archive.py": "125ef07a3339d3b8f7b4cbfd7c06f936e96bf6f00140144bef60ebd0d5781ab3",
-  "WorldWard/release.json": "43873b016de22553525fd6fa701e6c2b6b64aedd5213cfe58bfabd2b1e6eecb0",
-  "WorldWard/rise_campaigns.py": "08a2223a35569dbd88eb514583d4420058279c24d8764b20383534a06e899d33",
+  "WorldWard/release.json": "982c6441f12f6e559074207e4067f81aa223f917037d8b7488428499fe7c6e20",
+  "WorldWard/rise_campaigns.py": "ed3d030fa1d849556242fbe1a2ea9fc63c78f559e45bdafe6ab9ea98a033bd21",
   "WorldWard/server.py": "0bf56150106eb3f980d56f072fcd55b7ae5679552782b7e7333689e034712b5f",
   "WorldWard/start_preview.py": "d291cb29daabbee070cb7eba68783b98a0531b612e7eebd0b618f2fec3714069",
   "WorldWard/static/app.js": "5f5f9d411ac4078de21376514096373e6538f1bfcd2cebd8c5608ad47c0d8c21",
@@ -584,9 +585,9 @@
   "catalog/world_authoring_examples.py": "2b75300c59d78374f032e834fd866b16410c8eb5d52d88b309245a793921a5eb"
  },
  "omitted": "Historical Grand Archive, reference documents and images, tests, evidence, saves",
- "product": "WorldWard",
+ "product": "WorldLoom",
  "schema_version": 1,
- "source_commit": "a799d9516ff3b2b05be16acef6cd8abd6bb80029",
- "source_repository": "KingSav3ge/WorldWard",
- "version": "3.5.9.8"
+ "source_commit": "6d946c06f9dd3ae7e48885c483cf06006a3ba29b",
+ "source_repository": "KingSav3ge/WorldLoom",
+ "version": "3.5.9.9"
 }

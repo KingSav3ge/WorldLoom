@@ -36,14 +36,14 @@ const MobileMenu = ({ last }) => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="md:hidden p-2 text-ash hover:text-gold" aria-label="Open menu" data-testid="nav-mobile-menu-button"><Menu size={20} /></SheetTrigger>
       <SheetContent side="left" className="bg-tome border-line w-64" data-testid="nav-mobile-menu">
-        <SheetTitle className="font-heading tracking-[0.25em] text-gold text-sm mb-6">WORLDWARD</SheetTitle>
+        <SheetTitle className="font-heading tracking-[0.25em] text-gold text-sm mb-6">WORLDLOOM</SheetTitle>
         <nav className="flex flex-col gap-1"><NavItems last={last} onPick={() => setOpen(false)} prefix="mobile-nav" /></nav>
       </SheetContent>
     </Sheet>
   );
 };
 
-// The running WorldWard edition, as reported by the engine host (VERSION.json).
+// The running WorldLoom edition, as reported by the engine host (VERSION.json).
 export const useEdition = () => useQuery({ queryKey: ["ww-status"], staleTime: 300000,
   queryFn: () => api.get("/ww/status").then((r) => r.data) }).data?.build?.edition;
 
@@ -60,7 +60,7 @@ export const AppShell = () => {
         <div className="mx-auto max-w-[1600px] h-16 px-4 sm:px-8 flex items-center gap-3 sm:gap-6">
           <NavLink to="/library" className="flex items-center gap-2 order-first md:order-none" data-testid="nav-logo-link">
             <Hexagon size={18} className="text-gold" />
-            <span className="font-heading tracking-[0.25em] text-gold text-sm">WORLDWARD</span>
+            <span className="font-heading tracking-[0.25em] text-gold text-sm">WORLDLOOM</span>
           </NavLink>
           <MobileMenu last={last} />
           <nav className="hidden md:flex items-center min-w-0 flex-1 whitespace-nowrap" data-testid="nav-links">
@@ -79,7 +79,7 @@ export const AppShell = () => {
                 <span className="text-sm text-ash hidden sm:inline" data-testid="nav-user-name">{user?.name}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-tome/95 backdrop-blur-md border-line">
-                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldWard {edition || "…"} · Fulcrum Engine</span></DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldLoom {edition || "…"} · Fulcrum Engine</span></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/billing")} data-testid="nav-account-billing">Billing & invoices</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/creator")} data-testid="nav-account-creator">Creator payouts</DropdownMenuItem>

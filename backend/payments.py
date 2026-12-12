@@ -8,6 +8,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
+import certifi
 import stripe
 from dotenv import load_dotenv
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends, Request
@@ -28,6 +29,7 @@ CREATOR_SHARE = 0.80
 TAX_CODES = {"campaign": "txcd_10302000", "cosmetic": "txcd_10302000", "subscription": "txcd_10103001"}
 
 stripe.api_key = os.environ["STRIPE_API_KEY"]
+stripe.ca_bundle_path = certifi.where()  # the SDK's bundled CA list does not verify the Emergent Stripe proxy
 STRIPE_CONFIGURED = bool(stripe.api_key)
 # A publishable key cannot run server calls; fall back to the shared test key so checkout keeps working.
 KEY_PROBLEM = "publishable" if stripe.api_key.startswith("pk_") else None
@@ -406,7 +408,7 @@ def _ensure_portal_config():
     if stripe.billing_portal.Configuration.list(limit=1, is_default=True).data:
         return
     stripe.billing_portal.Configuration.create(
-        business_profile={"headline": "WorldWard billing"},
+        business_profile={"headline": "WorldLoom billing"},
         features={"invoice_history": {"enabled": True}, "payment_method_update": {"enabled": True},
                   "customer_update": {"enabled": True, "allowed_updates": ["email", "address", "name"]},
                   "subscription_cancel": {"enabled": True, "mode": "at_period_end"}})
@@ -499,7 +501,7 @@ async def creator_onboard(body: OnboardIn, user: dict = Depends(auth.get_current
     try:
         if not c:
             a = await _s(CLIENT.v2.core.accounts.create, {
-                "contact_email": user.get("email"), "display_name": (user.get("name") or "WorldWard creator")[:80], "dashboard": "express",
+                "contact_email": user.get("email"), "display_name": (user.get("name") or "WorldLoom creator")[:80], "dashboard": "express",
                 "identity": {"country": country},
                 "defaults": {"responsibilities": {"fees_collector": "application", "losses_collector": "application"}},
                 "configuration": {"recipient": {"capabilities": {"stripe_balance": {"stripe_transfers": {"requested": True}}}}},

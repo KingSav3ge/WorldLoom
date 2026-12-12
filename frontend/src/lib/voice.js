@@ -60,7 +60,37 @@ export const speak = async (segments) => {
   }
 };
 
-// Engine attribution only: a communication result has its speaker and words; anything else is narrator text.
-export const resultSegments = (r) => (r.speaker && r.utterance
-  ? [{ text: r.utterance, speaker: r.speaker }]
-  : [{ text: r.narration || r.text, speaker: null }]);
+// Spans of `text` in reading order: each labelled receipt (receipt.lines, the engine's speakers) found in it is read line
+// by line in its speaker's voice; everything else is the narrator. Only the engine's own words are read.
+const labelledSpans = (text, receipts) => {
+  const labelled = receipts.filter((x) => x?.lines?.length && x.text);
+  const out = [];
+  let pos = 0;
+  for (;;) {
+    let best = null;
+    for (const x of labelled) {
+      const i = text.indexOf(x.text, pos);
+      if (i >= 0 && (!best || i < best.i || (i === best.i && x.text.length > best.x.text.length))) best = { i, x };
+    }
+    if (!best) break;
+    if (best.i > pos) out.push({ text: text.slice(pos, best.i), speaker: null });
+    best.x.lines.forEach((l) => out.push({ text: l.text, speaker: l.speaker || null }));
+    pos = best.i + best.x.text.length;
+  }
+  if (!out.length) return null;
+  if (pos < text.length) out.push({ text: text.slice(pos), speaker: null });
+  return out.reduce((acc, s) => {
+    const text = s.text.trim();
+    const last = acc[acc.length - 1];
+    if (!text) return acc;
+    if (last && last.speaker === s.speaker) last.text = `${last.text} ${text}`; else acc.push({ text, speaker: s.speaker });
+    return acc;
+  }, []);
+};
+
+// Engine attribution only: a communication result has its speaker and words; a Rise result whose receipts carry
+// `lines` is read with the cast; anything else (older receipts, 1415 results) is narrator text.
+export const resultSegments = (r, receipts = []) => {
+  if (r.speaker && r.utterance) return [{ text: r.utterance, speaker: r.speaker }];
+  return labelledSpans(r.text || "", receipts) || [{ text: r.narration || r.text, speaker: null }];
+};
