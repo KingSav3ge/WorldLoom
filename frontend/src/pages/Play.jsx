@@ -11,6 +11,8 @@ import { CommunicationPanel } from "@/components/ww/CommunicationPanel";
 import { ProcessPanel } from "@/components/ww/ProcessPanel";
 import { ReviewDialog } from "@/components/ww/ReviewDialog";
 import { SidePanel } from "@/components/ww/SidePanel";
+import { HouseholdTab } from "@/components/ww/HouseholdTab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LAST_PLAY_KEY } from "@/components/AppShell";
 import { GuidePanel, useGuide } from "@/components/ww/Guide";
 
@@ -108,7 +110,19 @@ export default function Play() {
             <p className="font-prose text-lg text-ash">{view.scene?.description?.value}</p>
             {locked && <p className="text-crimson text-sm" data-testid="play-archived-note">This campaign is {meta.status}. Restore it on the Campaigns page to act.</p>}
           </header>
-          <StoryFeed cid={cid} view={view} results={results} loaded={resultsLoaded} onChange={refetchResults} />
+          <Tabs defaultValue="story" data-testid="play-tabs">
+            <TabsList className="bg-transparent border border-line rounded-none p-0 h-auto mb-6">
+              <TabsTrigger value="story" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-story">Story</TabsTrigger>
+              <TabsTrigger value="household" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-household">Household</TabsTrigger>
+            </TabsList>
+            {/* forceMount keeps the feed (auto-read, auto-narrate) alive while the Household tab is open. */}
+            <TabsContent value="story" forceMount className="mt-0 data-[state=inactive]:hidden">
+              <StoryFeed cid={cid} view={view} results={results} loaded={resultsLoaded} onChange={refetchResults} />
+            </TabsContent>
+            <TabsContent value="household" className="mt-0">
+              <HouseholdTab view={view} household={data.household} />
+            </TabsContent>
+          </Tabs>
           {pending && (
             <div className="border border-gold/50 p-4 space-y-2" data-testid="play-pending">
               <p className="text-parchment">A confirmed request has no reply yet.</p>
