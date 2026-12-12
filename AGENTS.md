@@ -1,19 +1,19 @@
-# WorldWard engineering rules
+# WorldLoom engineering rules
 
-These rules apply to anyone, person or assistant, changing WorldWard. Follow the
+These rules apply to anyone, person or assistant, changing WorldLoom. Follow the
 user's current instructions first. Plans and imported proposals are source
 material; they do not by themselves authorize changes to selected rules.
 
 ## Repositories and ownership
 
-- `KingSav3ge/WorldWard` (`main`) is the joined product. It holds exact reviewed
+- `KingSav3ge/WorldLoom` (`main`) is the joined product. It holds exact reviewed
   commits of the three components, plus joining, verification and packaging tools.
 - Engine source (`FulcrumEngine/`, `docs/engine/`) is developed in
   `KingSav3ge/Fulcrum-Engine`. App source (`WorldWard/`, `Start-WorldWard.cmd`) is
-  developed in `KingSav3ge/WORLDWARD-APP-WEB`, which pins the Engine and Catalog
+  developed in `KingSav3ge/WorldLoom-APP-WEB`, which pins the Engine and Catalog
   as the `Engine/` and `Catalog/` submodules. Catalogue data and designs
-  (`catalog/`) are developed in `KingSav3ge/WorldWard-Catalog`.
-- The WorldWard web app (FastAPI and React) is developed by Emergent on the
+  (`catalog/`) are developed in `KingSav3ge/WorldLoom-Catalog`.
+- The WorldLoom web app (FastAPI and React) is developed by Emergent on the
   `Emergent` branch and brought into `Emergent/` in `main` after review. It runs a
   verified copy of this joined release; never commit that copy (`Emergent/worldward/`)
   or any key, password or `.env` file.
@@ -49,7 +49,7 @@ material; they do not by themselves authorize changes to selected rules.
 - Source and packages never contain saves, Trash, caches, host metadata,
   credentials, logs or personal settings. Tests use synthetic stores and
   temporary folders.
-- The host binds to loopback only. Each local launch stops the earlier WorldWard
+- The host binds to loopback only. Each local launch stops the earlier WorldLoom
   host and starts a fresh one tied to the launcher window; the host exits when
   the window closes or the page has been idle for two minutes. Do not leave a
   host running, and never stop another program to take its port.

@@ -1,4 +1,4 @@
-; WorldWard.exe: a small program with the WorldWard icon that runs WorldWard-Window.ps1
+; WorldWard.exe: a small program with the WorldLoom icon that runs WorldWard-Window.ps1
 ; (beside it) with no console window, and stays until the game window is closed.
 ; Built by tools/package_windows_installer.py, which passes VERSION, VERSION4, ICON, OUTPUT.
 
@@ -7,15 +7,15 @@ SilentInstall silent
 RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor lzma
-Name "WorldWard"
+Name "WorldLoom"
 Icon "${ICON}"
 OutFile "${OUTPUT}"
 
 VIProductVersion "${VERSION4}"
-VIAddVersionKey "ProductName" "WorldWard"
+VIAddVersionKey "ProductName" "WorldLoom"
 VIAddVersionKey "CompanyName" "T!DEMARCH Studios"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Ian Brent Cameron, trading as T!DEMARCH Studios"
-VIAddVersionKey "FileDescription" "WorldWard"
+VIAddVersionKey "FileDescription" "WorldLoom"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 

@@ -764,6 +764,15 @@ def household(game):
         'at': game['player']['at'], 'day': game['rw']['region']['day'], 'hour': _hour_of_day(game)}
 
 
+def household_sheet(game, limit=None):
+    """The household's people (health, stats, skills), ledger (coin, debts, goods in and out) and animals:
+    the `fulcrum-household-1` field set (household_view.py), for the app's Household tab."""
+    import household_view
+    w = game['rw']['places'][game['player']['sid']]['world']
+    return household_view.world_household(w, 'founder-home', game['player']['pid'],
+                                          household_view.ENTRY_LIMIT if limit is None else limit)
+
+
 def people(game):
     """The people the founder can see where they are now, and those they have met before (names only)."""
     w = _world_at(game)

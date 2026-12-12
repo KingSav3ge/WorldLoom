@@ -1,6 +1,6 @@
-# WorldWard as a claude.ai artifact
+# WorldLoom as a claude.ai artifact
 
-A personal-play build that runs WorldWard entirely in a private claude.ai
+A personal-play build that runs WorldLoom entirely in a private claude.ai
 page. Pyodide (Python 3.13 in WebAssembly) runs the unchanged App host and
 Engine; the interface's `/api/` requests are answered in-process.
 

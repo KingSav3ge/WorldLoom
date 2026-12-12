@@ -79,7 +79,7 @@ function Test-IrgsPython([string]$Command, [string[]]$Prefix) {
 }
 
 function Resolve-IrgsPython {
-    # A Python packaged with WorldWard (runtime\python beside FulcrumEngine, or beside the App
+    # A Python packaged with WorldLoom (runtime\python beside FulcrumEngine, or beside the App
     # folder in the standalone App) comes first. It must still pass the 3.12+ probe.
     $roots = @(Split-Path $PSScriptRoot -Parent)
     if ($AppRoot) { $roots += (Split-Path $AppRoot -Parent) }
@@ -106,11 +106,11 @@ function Resolve-IrgsPython {
     throw ("IRGS needs Python 3.12 or newer, and none was found. No host was started.`n" +
         "Install Python from https://www.python.org/downloads/ and tick 'Add python.exe to PATH', " +
         "then run Start-WorldWard.cmd again. The Microsoft Store 'python' shortcut alone is not enough. " +
-        "In a WorldWard folder you can instead run tools\fetch_windows_python.cmd to add a packaged Python.")
+        "In a WorldLoom folder you can instead run tools\fetch_windows_python.cmd to add a packaged Python.")
 }
 
 function Stop-IrgsPreviousHost([int]$HostPort, [string]$LiveFolder) {
-    # Every launch starts a fresh host. Stop an earlier WorldWard host only: the one this
+    # Every launch starts a fresh host. Stop an earlier WorldLoom host only: the one this
     # launcher recorded, or the listener on this port once it answers as an IRGS host.
     # Either way its command line must name server.py; other programs are never stopped.
     $ids = @()
@@ -136,7 +136,7 @@ function Stop-IrgsPreviousHost([int]$HostPort, [string]$LiveFolder) {
     if ($stopped) {
         $deadline = [DateTime]::UtcNow.AddSeconds(10)
         while ((Get-IrgsHostState $HostPort) -ne 'Stopped' -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 200 }
-        Write-Host 'Stopped an earlier WorldWard host.'
+        Write-Host 'Stopped an earlier WorldLoom host.'
     }
 }
 
@@ -168,7 +168,7 @@ function Start-IrgsWebsite([int]$HostPort, [bool]$OpenBrowser, [int]$WaitSeconds
         $stdout = Join-Path $liveFolder "host-$stamp-stdout.log"
         $stderr = Join-Path $liveFolder "host-$stamp-stderr.log"
         # The host shares this console, so closing this window ends it. It also ends itself
-        # when no WorldWard page has checked in for two minutes.
+        # when no WorldLoom page has checked in for two minutes.
         $arguments = @('-B', ('"' + $hostEntry + '"'), '--port', [string]$HostPort, '--exit-when-idle', '120')
         $hostProcess = Start-Process -FilePath $suitePython -ArgumentList $arguments -WorkingDirectory $hostFolder `
             -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
@@ -197,15 +197,15 @@ function Start-IrgsWebsite([int]$HostPort, [bool]$OpenBrowser, [int]$WaitSeconds
     }
     $url = "http://127.0.0.1:$HostPort"
     if ($OpenBrowser) { Start-Process -FilePath $url }
-    Write-Host "WorldWard is running at $url"
-    Write-Host 'Close this window (or press Ctrl+C) to stop it. It also stops by itself about two minutes after the last WorldWard tab closes.'
+    Write-Host "WorldLoom is running at $url"
+    Write-Host 'Close this window (or press Ctrl+C) to stop it. It also stops by itself about two minutes after the last WorldLoom tab closes.'
     try {
         $hostProcess.WaitForExit()
     } finally {
         if (-not $hostProcess.HasExited) { Stop-Process -Id $hostProcess.Id -Force -ErrorAction SilentlyContinue }
         Remove-Item -LiteralPath $metadataPath -Force -ErrorAction SilentlyContinue
     }
-    Write-Host 'WorldWard has stopped.'
+    Write-Host 'WorldLoom has stopped.'
 }
 
 # Dot-sourcing exposes the read-only probe for launcher fixture tests.

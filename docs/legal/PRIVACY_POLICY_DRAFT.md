@@ -1,7 +1,7 @@
-# WorldWard Privacy Policy: DRAFT
+# WorldLoom Privacy Policy: DRAFT
 
 > **Draft for legal review, not yet in force.** Prepared 9 December 2026 from
-> what the WorldWard web app (`Emergent/backend`) actually stores and sends. A
+> what the WorldLoom web app (`Emergent/backend`) actually stores and sends. A
 > lawyer must review it, and complete everything in [brackets], before it is
 > published. Update it whenever the web app starts collecting something new.
 
@@ -27,7 +27,7 @@ We don't sell your personal information. We don't use advertising trackers.
 
 ## Who we share it with
 
-These services process data for us, only to run WorldWard:
+These services process data for us, only to run WorldLoom:
 
 - **Emergent:** hosting, Google sign-in, the AI gateway and email delivery
   (through Resend);
@@ -63,7 +63,7 @@ rights.
 
 ## Children
 
-WorldWard isn't for children under [13/16]. If we learn that a child's account
+WorldLoom isn't for children under [13/16]. If we learn that a child's account
 exists, we delete it.
 
 ## Security

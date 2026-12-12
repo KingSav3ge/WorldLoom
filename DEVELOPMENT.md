@@ -1,4 +1,4 @@
-# Developing WorldWard
+# Developing WorldLoom
 
 Python 3.12 or newer and Node.js (for the interface checks) are required. Browser
 qualifiers also need Playwright with Chromium. Run every command from the
@@ -54,7 +54,7 @@ python3 -B tools/smoke_development.py
 
 The development package holds exactly the verified manifest. The Windows package
 adds the pinned official CPython for Windows in `runtime/python`, so players need
-no separate Python install. The Windows installer (`WorldWard-<edition>-Setup.exe`,
+no separate Python install. The Windows installer (`WorldLoom-<edition>-Setup.exe`,
 built with NSIS 3) wraps that same package in a setup wizard: it installs for the
 current user without an administrator prompt, adds Start menu and desktop
 shortcuts and an uninstaller, opens the game in its own window through

@@ -1,5 +1,5 @@
-/* WorldWard in a claude.ai artifact.
- * Starts Python (Pyodide) in this page, runs the unchanged WorldWard host and
+/* WorldLoom in a claude.ai artifact.
+ * Starts Python (Pyodide) in this page, runs the unchanged WorldLoom host and
  * Engine inside it, and answers the interface's /api/ requests in-process.
  * Saves are mirrored to this viewer's private claude.ai storage when
  * available, otherwise to this browser's storage.
@@ -174,13 +174,13 @@
     try {
       status('Loading Python…');
       py = await loadPyodide({ indexURL: CONFIG.pyodideIndex });
-      status('Loading WorldWard…');
+      status('Loading WorldLoom…');
       await py.loadPackage(CONFIG.pyodideIndex + CONFIG.sqliteWheel);
       const zip = await decodedFetch(CONFIG.bundle);
-      if (!zip.ok) throw new Error('The WorldWard bundle could not be loaded (' + zip.status + ').');
+      if (!zip.ok) throw new Error('The WorldLoom bundle could not be loaded (' + zip.status + ').');
       const bytes = new Uint8Array(await zip.arrayBuffer());
       const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
-      if (digest !== CONFIG.bundleSha256) throw new Error('The WorldWard bundle does not match this page.');
+      if (digest !== CONFIG.bundleSha256) throw new Error('The WorldLoom bundle does not match this page.');
       py.unpackArchive(bytes, 'zip', { extractDir: '/worldward' });
       py.FS.writeFile('/worldward/bridge.py', document.getElementById('ww-bridge').textContent);
       py.FS.writeFile('/worldward/claude_assist.py', document.getElementById('ww-assist').textContent);

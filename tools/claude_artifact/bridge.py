@@ -1,4 +1,4 @@
-"""In-page WorldWard host for Pyodide.
+"""In-page WorldLoom host for Pyodide.
 
 Runs the unchanged App request handler and Engine in-process. The App's
 network server is replaced by an in-memory stand-in, and each interface

@@ -7,6 +7,7 @@ from irgs_reference import digest
 from gameplay_views import controlled_actor, pending_declaration, safe_result
 from settlement_setup import initialize, templates, preview
 from settlement_runtime import ACTIONS, execute, household_of, location, _free
+from household_view import latest_provision, settlement_household
 
 
 def _identity(value):
@@ -109,7 +110,6 @@ def view(state, actor):
     projects = [{'kind': p['kind'], 'worker': state['actors'][p['worker']]['name'], 'status': p['status'],
                  'worked_seconds': p['worked'], 'required_seconds': p['duration']}
                 for p in state['projects'].values() if p['site'] == site]
-    assessments = [copy.deepcopy(a) for a in state['provision']['assessments'].values() if a['household'] == h] if at_stores else []
     units = state['settlement_model'].get('units', {})
     inventory = [{'material': material, 'quantity': quantity, 'unit': units.get(material),
                   'unit_status': 'configured' if units.get(material) else 'unconfigured',
@@ -122,7 +122,8 @@ def view(state, actor):
         'opening_date': state['rise']['choices']['date_label'], 'location': site,
         'elapsed_seconds': state['elapsed_time']['seconds'], 'household_name': state['households'][h]['name'],
         'inventory': inventory, 'seed_reserve': (min(state['stocks'][h].get('grain', 0), state['households'][h]['seed_reserve']) if at_stores else None), 'camp': visible_camp,
-        'projects': projects, 'provision': assessments[-1] if assessments else None,
+        'projects': projects, 'provision': latest_provision(state, h) if at_stores else None,
+        'household': settlement_household(state, actor),
         'people': [state['actors'][key]['name'] for key in state['actors'] if location(state, key) == site],
         'receipts': list(copy.deepcopy(state['settlement_receipts'].get(actor, {})).values()),
         'actions': [{'id': key, 'title': title, 'description': description} for key, title, description in ACTIONS],

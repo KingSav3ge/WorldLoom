@@ -14,7 +14,7 @@
       "thread_id": "01a164cf-5c1b-74ae-a63e-ff93cc9d10da",
       "host_id": "durable",
       "message_dispatched": false,
-      "work_order": "https://github.com/KingSav3ge/WorldWard/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md",
+      "work_order": "https://github.com/KingSav3ge/WorldLoom/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md",
       "observed_status": "existing sole owner accepted finite scope; source-only connector route; old executor inaccessible",
       "owner_workspace_verified": false,
       "accepted_via_supported_relay": true
@@ -24,7 +24,7 @@
       "thread_id": "01a164a6-687b-723a-ac81-acb55e3d50d2",
       "host_id": "durable",
       "message_dispatched": false,
-      "work_order": "https://github.com/KingSav3ge/WorldWard/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md",
+      "work_order": "https://github.com/KingSav3ge/WorldLoom/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md",
       "observed_status": "existing sole owner accepted finite scope; source-only connector route; old executor inaccessible",
       "owner_workspace_verified": false,
       "accepted_via_supported_relay": true
@@ -34,7 +34,7 @@
       "thread_id": "01a164ac-89ba-72ff-b5b3-32cca95ec0c7",
       "host_id": "durable",
       "message_dispatched": false,
-      "work_order": "https://github.com/KingSav3ge/WorldWard/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md",
+      "work_order": "https://github.com/KingSav3ge/WorldLoom/blob/3f174ffad14e2219c483dd5366bb56254e08a401/TARGET_5_0.md",
       "observed_status": "existing sole owner accepted finite scope; source-only connector route; old executor inaccessible",
       "owner_workspace_verified": false,
       "accepted_via_supported_relay": true
@@ -54,42 +54,43 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "05559334c5c17a7aabb085d6d87d8276aa1bc534",
+      "commit": "675f363febca721b2f0d012df3a47816b6b11878",
       "deliverable": "component_update",
-      "approval_basis": "Requested by the user (Ian) in this project's release thread on 2026-12-11 (\"Push all new work to the repo for unification. Then emergent can pick it up\") for the 3.5.9.8 join, knowing the 25-year duchy release bar B is not passed",
-      "scope": "duchy stabilising work (carrier-3 to carrier-6, region-settle-5/6, relief work, taxes, livestock-2/3, land-1, plots-3, founded place names, release bar tool), everyday free-text verbs (freetext-2, rise-world-2, water-1), smaller rise-world saves; edition 3.5.9.8",
+      "approval_basis": "Approved by the user (Ian) in this project's release thread on 2026-12-12 UTC (\"yes\") for the 3.5.9.9 join of the WorldLoom rebrand, the repository address updates and the engine fixes for the web app",
+      "scope": "WorldLoom display name; repository addresses after the GitHub renames; web app asks (latest provision by time, speaker labels on Rise receipts, household sheet fulcrum-household-1); edition 3.5.9.9",
       "checks": [
         {
-          "name": "Engine suite 1198 run OK (1 skip) in Fulcrum-Engine and OK (4 skips) in the joined set; release verification; village 1-year, 3-year and famine runs unchanged from 3.5.9.7 (13 / 39 / 322 deaths)",
+          "name": "Engine suite 1206 run OK (1 skip) in Fulcrum-Engine; release verification; village 1-year, 3-year and famine runs unchanged from 3.5.9.8 (7 / 19 / 216 deaths, 80 households, seed 7)",
           "status": "passed"
         }
       ],
       "known_limits": [
-        "The 25-year duchy run does not meet the user's chosen release bar B (late collapse; last measured on an earlier commit of this work, not rerun here: long runs go on the user's computer). The user asked to release anyway on 2026-12-11. The fixes await the user's rule decisions; the newest rules (livestock-2/3, land-1, plots-3) are opt-in and off by default."
+        "The 25-year duchy run does not meet the user's chosen release bar B; unchanged from 3.5.9.8 and not rerun here (long runs go on the user's computer). The duchy stabilising work in progress is not part of this release.",
+        "The first Rise has no health, skills or animals rules, so those household sheet sections report available: false."
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "e19241babcade5b3e616b425272d0f5363e7fbe0",
+      "commit": "315a82e938462ed99045ac34365c9f54b2bfdfc7",
       "deliverable": "component_update",
-      "approval_basis": "Requested by the user (Ian) in this project's release thread on 2026-12-11 (\"Push all new work to the repo for unification. Then emergent can pick it up\") for the 3.5.9.8 join, knowing the 25-year duchy release bar B is not passed",
-      "scope": "edition 3.5.9.8 only",
+      "approval_basis": "Approved by the user (Ian) in this project's release thread on 2026-12-12 UTC (\"yes\") for the 3.5.9.9 join of the WorldLoom rebrand, the repository address updates and the engine fixes for the web app",
+      "scope": "repository addresses in documents; edition 3.5.9.9; catalogue data unchanged",
       "checks": [
         {
-          "name": "Catalog verification (411 files)",
+          "name": "Catalog verification",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "906d60e90bcac0ecced97c1a9881bba9cb055221",
+      "commit": "366fde6bb65bab3bfa1c0973a2aa388e13f319c6",
       "deliverable": "component_update",
-      "approval_basis": "Requested by the user (Ian) in this project's release thread on 2026-12-11 (\"Push all new work to the repo for unification. Then emergent can pick it up\") for the 3.5.9.8 join, knowing the 25-year duchy release bar B is not passed",
-      "scope": "component pins; edition 3.5.9.8",
+      "approval_basis": "Approved by the user (Ian) in this project's release thread on 2026-12-12 UTC (\"yes\") for the 3.5.9.9 join of the WorldLoom rebrand, the repository address updates and the engine fixes for the web app",
+      "scope": "repository addresses (documents and the Catalog submodule address); Rise host shows the latest provision and the household sheet (3-line bridge to the engine's household_view); component pins; edition 3.5.9.9",
       "checks": [
         {
-          "name": "App suite OK (7 skips); 168 interface checks; response checks; tools tests",
+          "name": "App suite 291 run OK (7 skips) against Engine 675f363 and Catalog 315a82e",
           "status": "passed"
         }
       ]

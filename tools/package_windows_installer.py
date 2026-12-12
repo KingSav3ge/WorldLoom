@@ -1,4 +1,4 @@
-"""Build the WorldWard installer for Windows (WorldWard-<edition>-Setup.exe).
+"""Build the WorldLoom installer for Windows (WorldLoom-<edition>-Setup.exe).
 
 The installer holds exactly the Windows package (package_windows.py: the verified
 development inventory plus the pinned official Python), wrapped by NSIS with a
@@ -123,7 +123,7 @@ def main() -> None:
     parser.add_argument('--makensis', type=Path)
     args = parser.parse_args()
     version = json.loads((ROOT / 'VERSION.json').read_text(encoding='utf-8'))['version']
-    output = (args.output or ROOT.parent / f'WorldWard-{version}-Setup.exe').resolve()
+    output = (args.output or ROOT.parent / f'WorldLoom-{version}-Setup.exe').resolve()
     if output.is_relative_to(ROOT):
         raise SystemExit('Write the installer outside the source checkout')
     makensis = find_makensis(args.makensis)

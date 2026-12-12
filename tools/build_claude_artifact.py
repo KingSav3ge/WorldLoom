@@ -1,4 +1,4 @@
-"""Build a private claude.ai artifact that plays WorldWard in the browser.
+"""Build a private claude.ai artifact that plays WorldLoom in the browser.
 
 The verified joined checkout is trimmed to its playable sources (no historical
 archive, reference documents, images, tests or evidence), zipped, and paired
