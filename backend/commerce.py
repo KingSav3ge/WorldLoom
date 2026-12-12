@@ -258,7 +258,7 @@ def _pdf(month: dict, name: str) -> bytes:
         c.drawString(56, y, text)
         y -= gap
     line("T!DEMARCH Studios · WorldLoom", 16, 24, True)
-    line(f"Creator statement for {month['month']} · {name}", 12, 22)
+    line(f"WorldLoom creator statement for {month['month']} · {name}", 12, 22)
     line(f"Sales: {len(month['sales'])}   Gross: ${month['gross']:.2f}   Your 80% share: ${month['share']:.2f}   Paid out: ${month['paid_out']:.2f}", 10, 26, True)
     line("Sales", 12, 18, True)
     for s in month["sales"]:

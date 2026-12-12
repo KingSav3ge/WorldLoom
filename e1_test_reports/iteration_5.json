@@ -1,0 +1,23 @@
+{
+ "phase": "1",
+ "passed": 7,
+ "failed": 0,
+ "retest_needed": true,
+ "bugs": [],
+ "action_items": [
+  {"type": "blocked", "severity": "medium", "item": "JRN-95 creator statement: admin has no creator sales (/api/creators/statements returns []; download returns 404 'No activity in that month'). Making a statement would mean reassigning a store item's creator, which is seeded config, so I did not do it. Code review shows commerce.py fname 'worldloom-creator-statement-{month}.{fmt}' and a 'WorldLoom creator statement' heading, and CreatorStatements.jsx sets the same download name. A human or the builder should check it with a real creator sale."},
+  {"type": "environment_note", "severity": "low", "item": "Browser checks have to run on the REACT_APP_BACKEND_URL host. From localhost:3000, CORS blocks the API, and repeated full page loads on the ingress return 429, so the checks move between pages inside the app instead of reloading."},
+  {"type": "improvement", "severity": "low", "item": "Console warning on /play: '<span> cannot be a child of <option>' (hydration warning) in the AppShell/main tree."},
+  {"type": "note", "severity": "low", "item": "Gift preview could not be checked with a real gift because making one needs a purchase. Only the invalid-gift page was scanned for WorldWard (none found)."}
+ ],
+ "checks": [
+  {"criterion": "JRN-90 sign-in page branding", "name": "signin-worldloom-branding", "lane": "browser", "status": "passed", "evidence": "WORLDLOOM wordmark, /worldloom-icon.svg logo (200), label 'WorldLoom 3.5.9.9 · Fulcrum Engine', title 'WorldLoom · Your story', favicon worldloom-icon.svg, no WorldWard text"},
+  {"criterion": "JRN-91/92 rename across signed-in and public pages", "name": "worldloom-rename-pages", "lane": "browser", "status": "passed", "evidence": "No WorldWard on library, rise, campaigns, play, chronicle, store, billing, settings, about, legal/terms, story/<share>, gift (invalid) or the 375px mobile menu. What's New engine notes were left out of the scan as the briefing allows. footer-credit-line exact match."},
+  {"criterion": "JRN-93 share email text", "name": "share-mailto-worldloom", "lane": "browser", "status": "passed", "evidence": "share-email-<id> href decoded contains 'subject=Read my WorldLoom story'"},
+  {"criterion": "JRN-95 creator statement names", "name": "test_tscheck_statement.py", "lane": "backend", "status": "blocked", "evidence": "GET /api/creators/statements -> 200 []; GET /api/creators/statements/<month>.csv -> 404 'No activity in that month'; test skipped"},
+  {"criterion": "JRN-96/97 API name and engine", "name": "test_tscheck_worldloom_api.py", "lane": "backend", "status": "passed", "evidence": "GET /api/ app=WorldLoom; GET /api/ww/status build.edition=3.5.9.9, refresh.state current/updated; openapi lists /api/ww/status, /api/ww/campaigns/{cid}, /api/ww/rise/create, /api/ww/admin/sustained-play"},
+  {"criterion": "JRN-98 last provision", "name": "rise-last-provision-newest", "lane": "browser", "status": "passed", "evidence": "Rise game elapsed 291600 s, provision.at 280800. Play side panel shows 'Last provision 1/1 · deficit 0 · at 78 h'"},
+  {"criterion": "JRN-99/100/101 character voices", "name": "test_tscheck_voices.py", "lane": "backend", "status": "passed", "evidence": "POST /api/voice/tts speaker elin->shimmer, oren->onyx, none->fable (200 with audio). With force_tts_failure on -> 503 'play continues'; hook switched back off afterwards"},
+  {"criterion": "JRN-102/103 household sheet and save compatibility", "name": "test_tscheck_rise_household.py", "lane": "backend", "status": "passed", "evidence": "GET /api/ww/campaigns/{rise} household.schema=fulcrum-household-1, health/skills/animals available=false, elapsed>86400, provision.at>86400. Both 3.5.9.8 saves of player.test reopen (200) and list next-action capabilities (read only, not played)"}
+ ]
+}
