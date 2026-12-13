@@ -15,7 +15,7 @@ NOTE = "WorldLoom shows only what your character has seen or been told."
 RELATIONSHIP = "Not recorded yet"
 HOW = {"introduction": "Introduced themselves", "testimony": "Told you something", "receipt_line": "Spoke to you",
        "receipt_mention": "Named in a record", "communication": "Spoke to you", "you_said": "You spoke to them",
-       "household": "Member of your household"}
+       "household": "Your household"}
 LAST = float("inf")
 
 
@@ -65,9 +65,11 @@ def collect(view: dict, results: list) -> list:
             add(d.get("recipient"), "you_said", d["utterance"], False, sequence, at, False, d["request_id"], d.get("created_at", ""))
         elif (d.get("speaker"), d["utterance"]) not in heard:
             add(d.get("speaker"), "communication", d["utterance"], True, sequence, at, False, d["request_id"], d.get("created_at", ""))
-    for m in ((view.get("settlement") or {}).get("household") or {}).get("members") or []:
-        if not found.get(m.get("id")):
-            add(m.get("id"), "household", None, False, None, None, False, "household sheet")
+    members = [m.get("id") for m in ((view.get("settlement") or {}).get("household") or {}).get("members") or [] if m.get("id")]
+    for mid in members:  # household members from the engine's sheet, the player's own character included; no lines invented
+        if not found.get(mid):
+            found[mid] = [{"kind": "household", "text": None, "said": False, "sequence": None, "at_seconds": None,
+                           "at_start": True, "source": "household sheet", "_order": ""}]
 
     names = _names(view)
     people = []
@@ -76,11 +78,11 @@ def collect(view: dict, results: list) -> list:
         for e in entries:
             e.pop("_order")
         first = entries[0]
-        people.append({"id": pid, "name": names.get(pid), "relationship": RELATIONSHIP,
+        people.append({"id": pid, "name": names.get(pid), "relationship": RELATIONSHIP, "household": pid in members, "you": pid in me,
                        "first_met": {"how": HOW[first["kind"]], "at_start": first["at_start"], "at_seconds": first["at_seconds"],
                                      "sequence": first["sequence"]},
                        "line_count": sum(1 for e in entries if e["said"]), "entries": entries})
-    people.sort(key=lambda p: (p["first_met"]["sequence"] if p["first_met"]["sequence"] is not None else LAST, p["id"]))
+    people.sort(key=lambda p: (not p["you"], not p["household"], p["first_met"]["sequence"] if p["first_met"]["sequence"] is not None else LAST, p["id"]))
     return people
 
 

@@ -55,3 +55,11 @@ Only the admin account from env (seed_admin) and test players the tests create. 
 
 - Phase 7: People tab, Household tour, engine update notice → F-40..F-44. [requirement](phase7/requirement.md) · [journeys](phase7/journeys.md)
 - Integration: GitHub connector (connection_id in backend/.env as GITHUB_CONNECTION_ID; read-only, token from Emergent access-token, kept in memory only).
+
+## Brand assets (user uploads, 2026-12-12)
+| id | feature | persona | phase |
+|---|---|---|---|
+| F-45 | User's WorldLoom app icon replaces the current icon everywhere (browser tab, sign-in) and appears in the header beside the WORLDLOOM wordmark | all | 7 |
+| F-46 | T!DEMARCH Studios logo: footer beside the credit line, About page, small under the sign-in form, email and receipt footers, creator statement PDF heading | all | 7 |
+- WorldLoom icon (PNG, 512 px, rounded square): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/dc81c03db1ca26b4_worldloom-icon-preview.png
+- T!DEMARCH Studios logo (WebP, round seal): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/d1389b77dc5e11e0_TIDEMARCH-Studios-logo.webp

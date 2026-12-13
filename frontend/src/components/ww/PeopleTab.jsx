@@ -11,6 +11,13 @@ const KIND = { introduction: "Introduction", testimony: "Told you", receipt_line
 const nameOf = (p) => p.name || p.id.replace(/[-_]+/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
 const when = (x) => (x.at_start ? "At the start" : x.at_seconds != null ? `At ${elapsedLabel(x.at_seconds)}` : "Time not recorded");
 
+const Tags = ({ p, testid }) => (p.you || p.household ? (
+  <span className="flex gap-2 mt-1" data-testid={testid}>
+    {p.you && <span className="text-[10px] uppercase tracking-widest border border-gold/60 text-gold px-1.5 py-0.5">You</span>}
+    {p.household && <span className="text-[10px] uppercase tracking-widest border border-line text-ash px-1.5 py-0.5">Household</span>}
+  </span>
+) : null);
+
 const Row = ({ k, v, testid }) => (
   <div className="flex flex-wrap justify-between gap-x-3 text-sm py-1 min-w-0">
     <dt className="text-dust">{k}</dt><dd className="text-parchment text-right break-words min-w-0" data-testid={testid}>{v}</dd>
@@ -21,6 +28,7 @@ const PersonCard = ({ p, onOpen }) => (
   <button type="button" onClick={onOpen} data-testid={`people-person-${p.id}`}
     className="text-left w-full border border-line p-4 bg-tome/40 hover:border-gold/60 transition-colors min-w-0">
     <p className="font-heading text-lg text-parchment" data-testid={`people-person-${p.id}-name`}>{nameOf(p)}</p>
+    <Tags p={p} testid={`people-person-${p.id}-tags`} />
     <dl className="mt-2">
       <Row k="First met" v={`${p.first_met.how} · ${when(p.first_met)}`} testid={`people-person-${p.id}-first-met`} />
       <Row k="Lines to you" v={p.line_count} testid={`people-person-${p.id}-lines`} />
@@ -33,6 +41,7 @@ const PersonDetail = ({ p, onBack }) => (
   <div className="space-y-4" data-testid="people-detail">
     <button type="button" onClick={onBack} className="text-sm text-gold flex items-center gap-1" data-testid="people-back-button"><ArrowLeft size={14} /> All people</button>
     <h3 className="font-heading text-2xl text-parchment" data-testid="people-detail-name">{nameOf(p)}</h3>
+    <Tags p={p} testid="people-detail-tags" />
     <dl className="border border-line p-4">
       <Row k="First met" v={`${p.first_met.how} · ${when(p.first_met)}`} testid="people-detail-first-met" />
       <Row k="Lines to you" v={p.line_count} testid="people-detail-lines" />

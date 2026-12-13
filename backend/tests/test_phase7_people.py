@@ -69,7 +69,18 @@ def test_people_rise_faithful(played):
     d = j.ok("GET", f"/ww/campaigns/{cid}/people")
     assert d["note"] == "WorldLoom shows only what your character has seen or been told."
     ids = {p["id"] for p in d["people"]}
-    assert {"elin", "oren"} <= ids and "founder" not in ids
+    assert {"elin", "oren", "founder"} <= ids
+    sheet = {m["id"]: m["name"] for m in j.ok("GET", f"/ww/campaigns/{cid}")["household"]["members"]}
+    for p in d["people"]:
+        assert p["household"] == (p["id"] in sheet)
+    for mid, name in sheet.items():  # REQ-131: household members from the engine's sheet, no invented lines
+        m = next(p for p in d["people"] if p["id"] == mid)
+        assert m["name"] == name and m["household"] is True
+        if m["entries"][0]["kind"] == "household":
+            assert m["first_met"] == {"how": "Your household", "at_start": True, "at_seconds": None, "sequence": None}
+            assert m["line_count"] == 0 and m["entries"] == [{"kind": "household", "text": None, "said": False, "sequence": None,
+                                                              "at_seconds": None, "at_start": True, "source": "household sheet"}]
+    assert next(p for p in d["people"] if p["id"] == "founder")["you"] is True
     view = j.view(cid)
     results = list(DB.ww_results.find({"campaign_id": cid}, {"_id": 0}))
     texts = _engine_texts(view, results)
@@ -92,7 +103,7 @@ def test_people_other_player_refused(played):
     assert r.status_code in (403, 404)
     mine = new_rise(other, "TEST p7 B Rise")
     names = {p["id"] for p in requests.get(f"{API}/ww/campaigns/{mine}/people", headers=other, timeout=T).json()["people"]}
-    assert names <= {"elin", "oren"}  # only B's own records (introductions at B's start)
+    assert names <= {"elin", "oren", "founder"}  # only B's own records (introductions at B's start, B's household)
     assert requests.get(f"{API}/ww/campaigns/{cid}/people", timeout=T).status_code in (401, 403)
 
 
@@ -111,6 +122,9 @@ def test_people_1415_only_met():
 def test_people_empty_and_trashed():
     from people import collect
     assert collect({"actor_id": "founder", "controlled_actors": [{"id": "founder"}]}, []) == []
+    sheet_only = collect({"actor_id": "founder", "controlled_actors": [{"id": "founder"}],
+                          "settlement": {"household": {"members": [{"id": "founder", "name": "Ada"}, {"id": "kin-1", "name": "Bram"}]}}}, [])
+    assert [(p["id"], p["name"], p["you"], p["household"], p["line_count"]) for p in sheet_only] == [("founder", "Ada", True, True, 0), ("kin-1", "Bram", False, True, 0)]
     h = player("p7d")
     cid = new_rise(h)
     assert requests.post(f"{API}/ww/campaigns/{cid}/trash", headers=h, timeout=T).status_code == 200

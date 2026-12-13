@@ -1,0 +1,23 @@
+{
+  "iteration": 7,
+  "phase": "7",
+  "passed": 6,
+  "failed": 0,
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-120/121 People tab on Rise game", "name": "people-tab-rise", "lane": "browser", "status": "passed", "evidence": "Ran through the preview ingress. Note text exact; Steward Elin and Oren show 'Introduced themselves · At the start' and 'Not recorded yet'. Oren detail: entry 0 'I am Oren.' through entry 3 'Oren thanks you: the work you owed him is done.' (oldest first). No household members are listed (see bugs[] note)."},
+    {"criterion": "JRN-120..125 People API (list, oldest first, 1415 no template people, other user's cid rejected)", "name": "test_tscheck_phase7.py::test_people_*", "lane": "backend", "status": "passed", "evidence": "GET /api/ww/campaigns/65d6.../people 200 for owner: people=[elin(2 lines), oren(4)], sequences ascending. A fresh tscheck user gets 404 on the same cid. A new 1415 game returns only people who have entries."},
+    {"criterion": "JRN-122/123 + JRN-126/127/128 tour (Needs→Ledger→Provisions, 3 clicks, skip persists after reload, Settings Replay restarts)", "name": "household-tour-flow", "lane": "browser", "status": "passed", "evidence": "New tscheck user. Tour finished in 3 Next clicks. After Skip and a page reload there is no tour. Replay starts again at Needs. A new Rise game's People tab lists only Elin and Oren from setup introductions. A new 1415 game shows 'You haven't met anyone yet.'"},
+    {"criterion": "JRN-127/128 tour API", "name": "test_tscheck_phase7.py::test_tour_skip_persists_and_replay", "lane": "backend", "status": "passed", "evidence": "GET /household-tour show=true -> POST seen {how:skipped} 200 -> show=false -> POST replay 200 -> show=true"},
+    {"criterion": "JRN-129 tour at 360px + JRN-125 People error/Retry", "name": "tour-fits-360", "lane": "browser", "status": "passed", "evidence": "Card bbox x=16 w=328 on all steps; scrollWidth<=361. Provisions step (no provision yet) has 0 pointers. Forcing /people to return 500 shows \"People couldn't be loaded. Try again.\" and Retry then loads the list."},
+    {"criterion": "JRN-130..135 engine notice, update now, failures, token secrecy", "name": "admin-engine-notice + test_tscheck_phase7.py::test_engine_notice_and_failures_and_secrecy", "lane": "backend", "status": "passed", "evidence": "API: check gives up_to_date with no banner. Fake 3.5.9.10 banner reads 'WorldLoom 3.5.9.10 is available (running 3.5.9.9)'. A player gets 403 on the engine-update GET and POST. Two POST /update calls give one update (same started_at). Forced fail gives status=failed, reason 'forced failure (admin test hook)', running still 3.5.9.9. Expired hook gives check failed 'connection_expired: ...'. Campaigns still load. No ghp_/ghs_/github_pat_/x-access-token pattern in responses, Mongo docs, supervisor logs or .git/config. UI check (admin-engine-notice) also passed: banner, 'Updating…' disabled state, 'Update failed; still running WorldLoom 3.5.9.9. Reason: ...', 'Check failed · connection_expired'. Hooks reset afterwards."}
+  ],
+  "bugs": [
+    {"severity": "low", "type": "note", "title": "People tab lists no household members", "evidence": "JRN-120 expects 'Elin, Oren and the household members'. GET /api/ww/campaigns/65d6c21abfe57af1e0243714dad0a7ae/people returns only elin and oren, even though the Household tab shows members. JRN-122 allows household members only 'if the engine records them', so this may be intended. Confirm."},
+    {"severity": "low", "type": "improvement", "title": "Engine 'Last update' line can show the previous attempt's timestamp right after a new failed update", "evidence": "The UI read 'Last update · 17:59:20 UTC' right after the failure appeared, while the API update.started_at was 18:00:47. It probably refreshes shortly after."}
+  ],
+  "action_items": [
+    "Not exercised: a real successful 'Update now' (it restarts the engine host). Only forced-failure updates were run.",
+    "Environment: localhost:3000 calls the preview backend and is blocked by CORS, so browser checks run against the preview URL."
+  ]
+}

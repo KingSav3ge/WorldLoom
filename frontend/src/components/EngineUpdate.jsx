@@ -23,11 +23,14 @@ const useUpdateNow = () => {
   const run = async () => {
     if (sending) return;
     setSending(true);
+    const previous = qc.getQueryData(KEY);
+    qc.setQueryData(KEY, (d) => d && { ...d, updating: true, update: { ...d.update, status: "running", finished_at: null, reason: null } });
     try {
       const { data } = await api.post("/ww/admin/engine-update/update");
-      qc.setQueryData(KEY, data);
+      qc.setQueryData(KEY, data);  // the new attempt's own state at once, not the previous result
+      if (data.started) qc.invalidateQueries({ queryKey: KEY });
       if (!data.started) toast(data.detail);
-    } catch (e) { toast.error(errMsg(e)); } finally { setSending(false); }
+    } catch (e) { qc.setQueryData(KEY, previous); toast.error(errMsg(e)); } finally { setSending(false); }
   };
   return { run, sending };
 };
