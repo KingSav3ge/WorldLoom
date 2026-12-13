@@ -17,13 +17,16 @@ const readable = (text) => {
 };
 
 const AREAS = [["timeline", "Timeline"], ["personal", "Personal"], ["biographies", "People"], ["places", "Places"]];
+// Areas the engine does not provide yet: shown as "coming soon" without asking the engine.
+const COMING_SOON = new Set(["places"]);
 
 export default function Chronicle() {
   const { pid: cid } = useParams();
   const [area, setArea] = useState("timeline");
   const [q, setQ] = useState("");
   const { data: meta } = useQuery({ queryKey: ["ww-campaign", cid], queryFn: () => api.get(`/ww/campaigns/${cid}`).then((r) => r.data) });
-  const { data, error } = useQuery({ queryKey: ["ww-chronicle", cid, area, q],
+  const soon = COMING_SOON.has(area);
+  const { data, error } = useQuery({ queryKey: ["ww-chronicle", cid, area, q], enabled: !soon,
     queryFn: () => api.get(`/ww/campaigns/${cid}/chronicle`, { params: { area, q: q || undefined, limit: 100 } }).then((r) => r.data) });
 
   return (
@@ -46,7 +49,13 @@ export default function Chronicle() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search records" className="pl-9 bg-tome border-line" data-testid="chronicle-search-input" />
           </div>
         </div>
-        {error && <p className="text-crimson text-sm">{errMsg(error)}</p>}
+        {soon && (
+          <div className="border border-dashed border-line p-6 space-y-2" data-testid="chronicle-coming-soon">
+            <p className="tactical-label">Coming soon</p>
+            <p className="font-prose text-lg text-ash">Places is not in the engine yet. Records of the places you know will appear here once the Fulcrum Engine provides them.</p>
+          </div>
+        )}
+        {!soon && error && <p className="text-crimson text-sm">{errMsg(error)}</p>}
         <ol className="space-y-3" data-testid="chronicle-entries">
           {(data?.entries || []).map((e) => (
             <li key={e.id} className="border-l-2 border-line pl-4 py-1" data-testid={`chronicle-entry-${e.id}`}>
