@@ -15,7 +15,8 @@ from runtime_contracts import WorldScope
 
 SCHEMA_VERSION = 'irgs-communication-capabilities-1'
 RESULT_FIELDS = ('actor', 'recipient', 'request_id', 'status', 'utterance', 'truth_status',
-    'evidence_id', 'source_ref', 'at', 'elapsed_status', 'offer_id', 'terms', 'terms_digest', 'supersedes')
+    'evidence_id', 'source_ref', 'at', 'elapsed_status', 'offer_id', 'terms', 'terms_digest', 'supersedes',
+    'elapsed_seconds', 'duration_seconds')  # the last two only in a game started with a clock profile
 
 
 class CommunicationUnavailable(Exception):
@@ -163,6 +164,9 @@ def _public(world, actor, raw, branch_id, restore_id):
     result = {key: copy.deepcopy(raw[key]) for key in RESULT_FIELDS if key in raw}
     result.update(schema_version=SCHEMA_VERSION, status_basis='received_communication', live_status_probed=False,
         received_at=world.s['knowledge'][actor][raw['evidence_id']]['received_at'], time_axis='causal_sequence')
+    if 'elapsed_seconds' in result:
+        import clock
+        result['clock'] = clock.settlement_stamp(world.s, result['elapsed_seconds'])
     result['receipt'] = committed_receipt(world, actor, 'communication:' + raw['request_id'],
                                         branch_id=branch_id, restore_id=restore_id)
     result['presentation'] = result['receipt']['presentation']

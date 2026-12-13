@@ -1,0 +1,182 @@
+{
+  "app_name": "WorldLoom Mobile",
+  "personality": "3 Editorial Mobile (Dark, Literary RPG)",
+  "personality_one_liner": "A deeply literary, tactile, and atmospheric interactive fiction experience that feels like reading an ancient, living manuscript.",
+  "color": {
+    "surface": "#15110E",
+    "onSurface": "#EDE3D1",
+    "surfaceSecondary": "#1C1714",
+    "onSurfaceSecondary": "#B9AC98",
+    "surfaceTertiary": "#241D19",
+    "onSurfaceTertiary": "#857868",
+    "surfaceInverse": "#EDE3D1",
+    "onSurfaceInverse": "#15110E",
+    "brand": "#C9594C",
+    "brandPrimary": "#C9594C",
+    "onBrandPrimary": "#EDE3D1",
+    "brandSecondary": "#D2453A",
+    "onBrandSecondary": "#EDE3D1",
+    "brandTertiary": "#3A2F28",
+    "onBrandTertiary": "#EDE3D1",
+    "success": "#5E9C8A",
+    "onSuccess": "#15110E",
+    "warning": "#B08A5A",
+    "onWarning": "#15110E",
+    "error": "#D2453A",
+    "onError": "#EDE3D1",
+    "info": "#72B5A3",
+    "onInfo": "#15110E",
+    "border": "#3A2F28",
+    "borderStrong": "#C9594C",
+    "divider": "#3A2F28",
+    "muted": "#857868",
+    "onBrand": "#EDE3D1",
+    "manuscript_surface": "#120D0A",
+    "manuscript_surfaceSecondary": "#1A130F",
+    "manuscript_surfaceTertiary": "#231A14",
+    "manuscript_onSurface": "#EADBC0",
+    "manuscript_onSurfaceSecondary": "#BFAE90",
+    "manuscript_brandPrimary": "#C7402F",
+    "manuscript_border": "#3D2E22",
+    "settlement_surface": "#1A1612",
+    "settlement_surfaceSecondary": "#241F19",
+    "settlement_surfaceTertiary": "#2E2820",
+    "settlement_onSurface": "#EFE4D0",
+    "settlement_onSurfaceSecondary": "#BCAD92",
+    "settlement_brandPrimary": "#E3C494",
+    "settlement_border": "#5B4B36"
+  },
+  "typography": {
+    "displayFontFamily": "Fraunces",
+    "textFontFamily": "Newsreader",
+    "uiFontFamily": "Instrument Sans",
+    "labelFontFamily": "IBM Plex Mono",
+    "manuscriptDisplayFontFamily": "IM Fell English SC",
+    "manuscriptTextFontFamily": "IM Fell English",
+    "settlementDisplayFontFamily": "Bitter",
+    "settlementTextFontFamily": "Lora",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Use generous editorial spacing for reading comfort, but keep tactical UI elements (composer, labels) tight and structured.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 2,
+    "md": 4,
+    "lg": 8,
+    "pill": 999
+  },
+  "shadow_tier": "2",
+  "navigation": "bottom_tabs",
+  "icon_set": "Feather",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Use solid dark surfaces (tome, void) to maintain the manuscript/ledger illusion."
+    ],
+    "dont's": [
+      "Do not use blur or glassmorphism. It breaks the tactile, paper-and-ink literary aesthetic."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Sign In",
+      "purpose": "Authenticate the user into the WorldLoom engine.",
+      "states": {
+        "loading": "Centered spinner with 'Connecting to Fulcrum Engine...'",
+        "empty": "N/A",
+        "error": "Inline error text below inputs in crimson (#D2453A)."
+      },
+      "layout": "Centered form on 'void' background. Large 'WorldLoom' Fraunces heading. Inputs use 'surfaceSecondary' with 1px 'border'. Primary CTA is 'brandPrimary' with 'gold-frame' styling (1px accent border + shadow)."
+    },
+    {
+      "name": "Library",
+      "purpose": "Browse active campaigns, start new ones, and view worlds in development.",
+      "states": {
+        "loading": "Skeleton cards with subtle pulse.",
+        "empty": "Illustration of an open manuscript with 'Your library is empty. Begin a new chronicle.'",
+        "error": "Text 'Failed to load library' with a 'Retry' button."
+      },
+      "layout": "Top: Engine build label (IBM Plex Mono, uppercase, letter-spaced). Section 1: 'Your campaigns' horizontal scroll of cards. Section 2: 'Start a campaign' vertical list of large cards with cover images (1415, The Rise of You) using gradient scrims. Section 3: Collapsible list of 37 dated starts."
+    },
+    {
+      "name": "Start Setup",
+      "purpose": "Configure a new campaign before launching into the engine.",
+      "states": {
+        "loading": "Spinner with 'Preparing the world...'",
+        "empty": "N/A",
+        "error": "Toast or inline error if setup fails."
+      },
+      "layout": "Stack screen. Step-by-step vertical flow. Mode picker (Quick/Guided/Detailed) as selectable cards. Form fields for name/species/background. Bottom sticky CTA 'Review' -> opens a bottom sheet summarizing the engine start-mode readiness -> 'Confirm and begin'."
+    },
+    {
+      "name": "Play",
+      "purpose": "The core interactive fiction loop: reading the story and submitting intents.",
+      "states": {
+        "loading": "Subtle inline loading indicator at the bottom of the feed 'Engine is weaving...'",
+        "empty": "N/A",
+        "error": "Banner at the top: 'Connection lost. The engine awaits your return.'"
+      },
+      "layout": "Full-screen stack. Top: Scene title & description. Middle: Scrollable story feed (oldest to newest). Feed blocks use distinct typography: 'Engine result' (Newsreader prose), 'AI narration' (Arcane tinted box), 'Your attempt' (Instrument Sans). Bottom: Sticky Composer anchored above keyboard. Composer contains: horizontally scrolling action chips, 'AI suggest' button, and an expanding textarea for custom input. 'Review attempt' button triggers a bottom sheet to Confirm/Edit/Withdraw."
+    },
+    {
+      "name": "Chronicle",
+      "purpose": "Review the history, people, and places of the current campaign.",
+      "states": {
+        "loading": "Skeleton list items.",
+        "empty": "Text 'No records have been inscribed yet.'",
+        "error": "Text 'Failed to retrieve chronicle' with 'Retry'."
+      },
+      "layout": "Top: Filter chips (Timeline, Personal, People, Places) horizontally scrollable. Below: Search bar. Main: Vertical list of records using 'surfaceSecondary' cards with 'border'."
+    }
+  ],
+  "images": {
+    "campaign_1415": {
+      "url": "https://images.unsplash.com/photo-1578924825332-401f6a5f73be?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHxIdW5kcmVkJTIweWVhcnMlMjB3YXIlMjBiYXR0bGUlMjBtZWRpZXZhbCUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3OTcxODM2NTl8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Sketch of medieval knights and horses in battle"
+    },
+    "campaign_rise": {
+      "url": "https://images.unsplash.com/uploads/1411466585165ac273a34/45418c5a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwxfHxtZWRpZXZhbCUyMHNldHRsZW1lbnQlMjB2aWxsYWdlJTIwbGFuZHNjYXBlJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8MTc5NzE4MzY1OXww&ixlib=rb-4.1.0&q=85",
+      "alt": "Medieval settlement village landscape"
+    },
+    "library_empty": {
+      "url": "https://images.unsplash.com/photo-1519884705082-b505c3001e63?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwxfHxvbGQlMjBtYW51c2NyaXB0JTIwcGFyY2htZW50JTIwYm9vayUyMG9wZW58ZW58MHx8fHwxNzk3MTgzNjU5fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Old manuscript parchment book open"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Apply the 'Ledger' theme as the global app shell. Use the specific hex codes provided in the color block (void, tome, surface, line, parchment, ash, dust, gold/accent).",
+    "Implement the 'Manuscript' and 'Settlement' color/font variations dynamically when a user enters those specific campaigns. Wrap the Play and Chronicle screens in a ThemeProvider or context that overrides the base colors.",
+    "Typography is critical: Use Fraunces (Headings), Newsreader (Prose/Story text), Instrument Sans (UI), and IBM Plex Mono (Tactical labels, uppercase, letter-spaced 0.2em). Ensure these are loaded via expo-font.",
+    "For cards, implement the 'gold-frame' style: a 1px border tinted with the accent color (brandPrimary) and a deep shadow (shadow tier 2).",
+    "The Play screen layout must anchor the Composer to the bottom using KeyboardAvoidingView. The story feed must scroll behind it, and the Composer should be easily reachable by thumbs, containing action chips, an AI suggest button, and a growing textarea.",
+    "Do NOT use glassmorphism or blur effects. The aesthetic relies on solid, matte dark surfaces to mimic paper, ink, and leather bounds.",
+    "Use a gradient scrim (top-to-bottom transparent to surface) on campaign cover images to ensure text readability.",
+    "Limit the bottom tab bar to 3 tabs: Library, Campaigns, Account. Play and Chronicle are stack screens launched from the Library or Campaigns."
+  ]
+}

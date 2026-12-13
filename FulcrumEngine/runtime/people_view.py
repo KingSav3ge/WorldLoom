@@ -1,0 +1,240 @@
+"""The people a player's character knows: one field set for the app's People tab.
+
+Schema `fulcrum-people-1`, documented in docs/engine/RISE_WORLD_API.md ("People view").
+This is a view only. It reads the game and changes nothing, it decides nothing, and it shows only
+what the character has themselves seen, been told, or agreed: never another person's private
+records, never the campaign's template, never where someone is once they are out of sight.
+
+`people(state, actor)` serves every campaign kept in the one Core state: the first Rise (Steward
+Elin, Oren, the clearing) and the dated starts such as 1415. It is built from records the engine
+already keeps:
+
+- what the character received (`knowledge` and `evidence`): introductions and spoken words;
+- in the first Rise, the character's own receipts, whose lines name who spoke or acted;
+- the character's own household, its debts and deals, its grant, and offers made in conversation.
+
+Words and deeds are kept apart: every entry in `known` says whether it is something the person
+said (`kind: words`), something the character saw them do (`kind: deed`), or something a third
+party or a record said about them (`kind: record`).
+
+The engine has no relationship rules yet, so `relationship` is always None and
+`sections.relationship.available` is False. A campaign or an older save without a kind of record
+gets that section marked unavailable with a plain reason, instead of a failure or an empty list
+that looks like a fact.
+"""
+import copy
+
+import clock as day_clock
+from types import SimpleNamespace
+
+SCHEMA = 'fulcrum-people-1'
+SECTIONS = ('known', 'obligations', 'relationship')
+KNOWN_LIMIT = 30  # how many `known` entries a person carries unless asked (a view size, not a game rule)
+
+_NO_RELATIONSHIP = ('The engine has no relationship rules yet. Nothing is hidden: it keeps no record of how '
+                    'people regard one another.')
+_NO_RECORDS = 'This game keeps no record of what its people have seen or been told.'
+_NO_DEALS = 'This campaign has no rules for deals or debts between people. Nothing is hidden: the engine keeps no such record here.'
+_SOURCE_OF_KIND = {'reported': ('told', 'words'), 'deed': ('seen', 'deed')}
+
+
+def _section(available, note=None):
+    return {'available': available, 'note': note}
+
+
+def _location(state, actor):
+    value = state.get('actors', {}).get(actor, {}).get('current', {}).get('location')
+    if isinstance(value, dict): value = value.get('value')
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def _received(state, actor):
+    """What the character received, oldest first: (record id, the evidence, the sequence it arrived at)."""
+    clock = state.get('clock', 0)
+    rows = []
+    for key, receipt in state.get('knowledge', {}).get(actor, {}).items():
+        evidence = state.get('evidence', {}).get(key)
+        if not evidence or not evidence['recorded_at'] <= receipt['received_at'] <= clock:
+            continue
+        rows.append((key, evidence, receipt['received_at']))
+    return sorted(rows, key=lambda r: (r[2], r[0]))
+
+
+def _offers(state, actor):
+    """Offers made in conversation that the character took part in (the communication contract's own list)."""
+    if not isinstance(state.get('communication_results'), dict):
+        return []
+    import communication_contract
+    return communication_contract._offers(SimpleNamespace(s=state), actor)
+
+
+def people(state, actor, limit=KNOWN_LIMIT):
+    """Everyone `actor` knows, in the `fulcrum-people-1` field set. `limit=None` returns every entry."""
+    actors = state.get('actors', {})
+    settlement = 'settlement_model' in state
+    clocked = isinstance(state.get('elapsed_time'), dict) and type(state['elapsed_time'].get('seconds')) is int
+    found = {}  # person -> {'known': [...], 'said_to': [...], 'obligations': [...], 'first': (sequence, seconds, at_start, how)}
+
+    def person(pid):
+        return found.setdefault(pid, {'known': [], 'said_to': [], 'obligations': [], 'first': []})
+
+    def other(pid):
+        return isinstance(pid, str) and pid != actor and pid in actors
+
+    def name(pid):
+        return actors[pid].get('name') if pid in actors else None
+
+    # 1. What the character received: words from the person, or a record about them.
+    recipients = {r['evidence_id']: r['recipient'] for r in (state.get('communication_results') or {}).values()
+                  if r.get('actor') == actor and 'evidence_id' in r}
+    for key, evidence, sequence in _received(state, actor):
+        at_start = key.startswith('setup:')
+        seconds = 0 if at_start and clocked else None
+        if seconds is None and settlement:
+            # A conversation: the time it began (stamped under a clock profile, else placed by its order).
+            seconds = day_clock.seconds_at_sequence(state, sequence)
+        speaker, subject = evidence.get('originator'), evidence.get('subject')
+        if other(speaker):
+            person(speaker)['known'].append({'id': 'evidence:' + key, 'at_seconds': seconds, 'at_sequence': sequence,
+                'at_start': at_start, 'text': evidence['assertion'], 'source': 'told', 'kind': 'words',
+                'from': speaker, 'from_name': name(speaker)})
+            person(speaker)['first'].append((sequence, seconds, at_start, 'introduced' if at_start else 'told'))
+        if other(subject) and subject != speaker and speaker != actor:
+            teller = speaker if other(speaker) else None
+            person(subject)['known'].append({'id': 'evidence:' + key, 'at_seconds': seconds, 'at_sequence': sequence,
+                'at_start': at_start, 'text': evidence['assertion'], 'source': 'reported', 'kind': 'record',
+                'from': teller, 'from_name': name(teller) if teller else None})
+            person(subject)['first'].append((sequence, seconds, at_start, 'reported'))
+        if speaker == actor and other(recipients.get(key)):
+            # The character's own words to someone: kept apart, because they are not knowledge of that person.
+            person(recipients[key])['said_to'].append({'id': 'evidence:' + key, 'at_seconds': seconds,
+                'at_sequence': sequence, 'text': evidence['assertion']})
+            person(recipients[key])['first'].append((sequence, seconds, at_start, 'spoke_to'))
+
+    # 2. The first Rise: the character's own receipts name who spoke (words) and who acted (deeds).
+    if settlement:
+        receipts = state.get('settlement_receipts', {}).get(actor, {})
+        order = sorted(receipts, key=lambda k: (receipts[k]['recorded_at'], receipts[k]['elapsed_seconds'], k))
+        for key in order:
+            receipt = receipts[key]
+            for index, line in enumerate(receipt.get('lines') or []):
+                if not other(line.get('speaker')) or line.get('kind') not in _SOURCE_OF_KIND: continue
+                source, kind = _SOURCE_OF_KIND[line['kind']]
+                who = line['speaker']
+                person(who)['known'].append({'id': f'receipt:{key}:{index}', 'at_seconds': receipt['elapsed_seconds'],
+                    'at_sequence': receipt['recorded_at'], 'at_start': False, 'text': line['text'],
+                    'source': source, 'kind': kind, 'from': who, 'from_name': name(who)})
+                person(who)['first'].append((receipt['recorded_at'], receipt['elapsed_seconds'], False, source))
+
+    # 3. People the character was told of by name at the start of a dated campaign.
+    clock = state.get('clock', 0)
+    for grant in (state.get('gameplay_visibility') or {}).get(actor, {}).get('known_actors', []):
+        if (isinstance(grant, dict) and grant.get('active') is True and other(grant.get('actor_id'))
+                and type(grant.get('received_at')) is int and 0 <= grant['received_at'] <= clock
+                and (grant.get('valid_until') is None or type(grant['valid_until']) is int and grant['valid_until'] >= clock)):
+            person(grant['actor_id'])['first'].append((grant['received_at'], None, False, 'known'))
+
+    # 4. The character's own household, and what it owes or has agreed (first Rise).
+    household = roles = None
+    if settlement:
+        from household_view import settlement_debts
+        from settlement_runtime import household_of
+        roles = {org['actor']: key for key, org in state.get('organizations', {}).items() if org.get('actor')}
+    # Someone who keeps no household of their own in this Rise (the steward) has only what they received.
+    if settlement and any(actor in h['members'] for h in state.get('households', {}).values()):
+        household = household_of(state, actor)
+        for member in state['households'][household]['members']:
+            if other(member):
+                person(member)['first'].append((0, 0 if clocked else None, True, 'household'))
+        for debt in settlement_debts(state, household):
+            if not other(debt['to']): continue
+            # An offer heard but not yet answered is theirs to take or leave; nothing is owed until accepted.
+            person(debt['to'])['obligations'].append({**debt,
+                'direction': 'they_offered' if debt['status'] == 'offered' else 'you_owe',
+                'open': debt['status'] in ('offered', 'open', 'lapsed')})
+        grant = state.get('grants', {}).get('founding')
+        if grant and grant.get('household') == household:
+            giver = state.get('organizations', {}).get(grant['issuer'], {}).get('actor')
+            if other(giver):
+                person(giver)['obligations'].append({'id': 'grant:founding', 'to': giver, 'to_name': name(giver),
+                    'kind': 'grant', 'direction': 'granted_to_you', 'status': grant['status'],
+                    'open': bool(grant.get('active')) and grant['status'] in ('offered', 'accepted'),
+                    'site': grant['site'], 'rights': list(grant['rights']),
+                    'suspended_rights': list(grant.get('suspended_rights', [])),
+                    'since_seconds': None, 'due_seconds': None})
+        for key, move in state.get('migrations', {}).items():
+            # An agreement the founder made with a neighbour to move to the camp; made face to face.
+            for mover in move.get('members', []):
+                if not other(mover) or mover not in found: continue
+                person(mover)['obligations'].append({'id': 'move:' + key, 'to': mover, 'to_name': name(mover),
+                    'kind': 'move_to_camp', 'direction': 'they_agreed', 'status': move['status'],
+                    'open': move['status'] in ('agreed', 'transit'),
+                    'since_seconds': None, 'due_seconds': move.get('arrive_at')})
+
+    # 5. Offers made in conversation, as the character received them.
+    offers = _offers(state, actor)
+    for offer in offers:
+        partner = offer['recipient'] if offer['offerer'] == actor else offer['offerer']
+        if not other(partner): continue
+        person(partner)['obligations'].append({'id': 'offer:' + offer['offer_id'], 'to': partner, 'to_name': name(partner),
+            'kind': 'offer', 'direction': 'you_offered' if offer['offerer'] == actor else 'they_offered',
+            'status': offer['status'], 'open': offer['status'] == 'offered',
+            'terms': copy.deepcopy(offer['terms']),
+            'since_seconds': day_clock.seconds_at_sequence(state, offer['proposed_at']) if settlement else None,
+            'since_sequence': offer['proposed_at'],
+            'due_seconds': None})
+
+    here = _location(state, actor)
+    rows = []
+    for pid, record in found.items():
+        known = _merge_repeats(sorted(record['known'], key=lambda e: (e['at_sequence'], e['id'])))
+        first = min(record['first'], key=lambda f: (f[0], f[3])) if record['first'] else (None, None, False, None)
+        in_household = bool(household) and pid in state['households'][household]['members']
+        rows.append({'id': pid, 'name': name(pid),
+            'role': (roles or {}).get(pid) or ('household' if in_household else None),
+            'in_household': in_household,
+            # Whether they are where the character is now. Where an absent person is, the character does not know.
+            'here': (_location(state, pid) == here) if settlement and here else None,
+            'first_met_seconds': first[1], 'first_met_sequence': first[0], 'first_met_at_start': first[2],
+            'first_met_how': first[3],
+            'relationship': None,
+            'known_total': len(known), 'known': known[-limit:] if limit else known,
+            'said_to': sorted(record['said_to'], key=lambda e: (e['at_sequence'], e['id'])),
+            'obligations': record['obligations']})
+    def at(seconds):
+        return day_clock.settlement_stamp(state, seconds) if settlement else None
+    for row in rows:
+        # The time of day of every dated entry (None in a game started without a clock).
+        row['first_met_clock'] = at(row['first_met_seconds'])
+        for entry in row['known']:
+            entry['at_clock'], entry['last_at_clock'] = at(entry['at_seconds']), at(entry['last_at_seconds'])
+        for entry in row['said_to']:
+            entry['at_clock'] = at(entry['at_seconds'])
+        row['obligations'] = [{**o, 'since_clock': at(o.get('since_seconds')), 'due_clock': at(o.get('due_seconds'))}
+                              for o in row['obligations']]
+    rows.sort(key=lambda r: (r['first_met_sequence'] is None, r['first_met_sequence'] or 0, r['id']))
+    has_records = isinstance(state.get('knowledge'), dict) and isinstance(state.get('evidence'), dict)
+    deals = settlement or isinstance(state.get('communication_results'), dict)
+    return {'schema': SCHEMA, 'campaign': 'rise-settlement' if settlement else 'core', 'actor': actor,
+            'elapsed_seconds': state['elapsed_time']['seconds'] if clocked else None,
+            'clock': day_clock.of_settlement(state) if settlement else None,
+            'sections': {'known': _section(has_records, None if has_records else _NO_RECORDS),
+                         'obligations': _section(deals, None if deals else _NO_DEALS),
+                         'relationship': _section(False, _NO_RELATIONSHIP)},
+            'people': rows}
+
+
+def _merge_repeats(entries):
+    """The same thing seen or heard again (Oren's standing offer, restated at every look) is one entry:
+    it keeps its first time, and gains `times` and the last time it was repeated."""
+    merged, index = [], {}
+    for entry in entries:
+        key = (entry['text'], entry['source'], entry['kind'], entry['from'])
+        if key in index:
+            first = index[key]
+            first['times'] += 1
+            first['last_at_seconds'], first['last_at_sequence'] = entry['at_seconds'], entry['at_sequence']
+        else:
+            index[key] = {**entry, 'times': 1, 'last_at_seconds': entry['at_seconds'], 'last_at_sequence': entry['at_sequence']}
+            merged.append(index[key])
+    return merged

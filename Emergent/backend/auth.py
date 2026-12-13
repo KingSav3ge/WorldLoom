@@ -95,7 +95,8 @@ async def login_user(email: str, password: str):
             upsert=True,
         )
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    await db.login_attempts.delete_one({"identifier": identifier})
+    # Soft reset (no hard deletes): the record stays, its count goes back to zero.
+    await db.login_attempts.update_one({"identifier": identifier}, {"$set": {"count": 0, "locked_until": None, "cleared_at": now_iso()}})
     return _public_user(user), create_access_token(user["user_id"], user.get("email") or email)
 
 
@@ -153,7 +154,7 @@ async def get_current_user(request: Request) -> dict:
         pass
 
     # 2) try Google session token
-    session = await db.user_sessions.find_one({"session_token": token})
+    session = await db.user_sessions.find_one({"session_token": token, "revoked_at": None})
     if session:
         expires_at = session["expires_at"]
         if isinstance(expires_at, str):

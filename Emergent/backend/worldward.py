@@ -1,4 +1,4 @@
-"""WorldWard bridge: every gameplay decision comes from the official Fulcrum Engine host (worldward/WorldWard).
+"""WorldLoom bridge: every gameplay decision comes from the official Fulcrum Engine host (worldward/WorldWard).
 
 This app keeps accounts, ownership, presentation extras (AI narration, suggestions, painting, voice)
 and housekeeping. It never resolves, schedules or invents a game outcome.
@@ -25,65 +25,142 @@ router = APIRouter(prefix="/api/ww")
 ROOT = Path(os.environ["WORLDWARD_ROOT"])
 PORT = int(os.environ["WORLDWARD_PORT"])
 SAVES = os.environ["WORLDWARD_SAVES"]
-BASE = f"http://127.0.0.1:{PORT}/api/"
-HOST_HEADER = f"127.0.0.1:{PORT}"
+PORTS = (PORT, PORT + 1)  # the live host and the second port an update starts on
+DATA = Path(SAVES).parent
+RUN = DATA / "run"  # each host runs from its own copy, so the vendored tree can be swapped under it
+ACTIVE_PORT = DATA / "active_port"
+STAGED = DATA / "stage" / "worldward"
+PREV = DATA / "worldward.prev"
+REFRESH_STATUS = DATA / "refresh_status.json"
+CHECKOUT = Path(os.environ.get("WORLDWARD_CHECKOUT", "/app/upstream_ww/WorldWard"))
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+HOST_LOG = "/var/log/supervisor/worldward.log"
+NOTES_DIR = Path(__file__).resolve().parents[1] / "worldward_notes"
 RID = re.compile(r"^[A-Za-z0-9_-]{1,60}$")
 HYW_COVER = "https://images.pexels.com/photos/2873895/pexels-photo-2873895.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
 RISE_COVER = "https://images.unsplash.com/photo-1580699692353-c8e4d6372a89?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600"
-_state = {"token": None, "proc": None, "library": None}
+
+
+def _saved_port() -> int:
+    try:
+        port = int(ACTIVE_PORT.read_text())
+    except (OSError, ValueError):
+        return PORT
+    return port if port in PORTS else PORT
+
+
+_state = {"token": None, "library": None, "port": _saved_port(), "inflight": 0, "python": None}
+_open = asyncio.Event()  # cleared only while the proxy switches hosts; requests wait instead of failing
+_open.set()
+_host_lock = asyncio.Lock()
+_refresh_lock = asyncio.Lock()
 _locks: dict = {}
 
 
 # ---------------------------------------------------------------- host process
-async def _probe() -> Optional[dict]:
+async def _probe(port: Optional[int] = None) -> Optional[dict]:
+    port = port or _state["port"]
     try:
         async with httpx.AsyncClient(timeout=5) as c:
-            r = await c.get(BASE + "campaigns", headers={"Host": HOST_HEADER})
+            r = await c.get(f"http://127.0.0.1:{port}/api/campaigns", headers={"Host": f"127.0.0.1:{port}"})
             return r.json() if r.status_code == 200 else None
     except httpx.HTTPError:
         return None
 
 
-REFRESH_STATUS = Path(SAVES).parent / "refresh_status.json"
+def _python() -> str:
+    """The engine needs Python 3.12+; use the uv-managed interpreter when the system one is older."""
+    if not _state["python"]:
+        import shutil
+        uv = shutil.which("uv") or "/opt/bin/uv"
+        env = {**os.environ, "HOME": os.environ.get("HOME") or "/root"}
+        find = lambda: subprocess.run([uv, "python", "find", ">=3.12"], capture_output=True, text=True, env=env)  # noqa: E731
+        try:
+            found = find()
+            if found.returncode:
+                subprocess.run([uv, "python", "install", "3.12"], capture_output=True, env=env, timeout=300)
+                found = find()
+            path = found.stdout.strip() if not found.returncode else ""
+        except (OSError, subprocess.SubprocessError):
+            path = ""
+        _state["python"] = path or "python3"
+    return _state["python"]
 
 
-async def refresh_engine():
-    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts.
-    If the swapped-in engine then fails to serve, the previous engine is put back and restarted."""
-    try:
-        await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/refresh_worldward.sh"], timeout=900)
-    except Exception as e:
-        logger.error(f"engine refresh failed: {e}")
-    st = refresh_status()
-    if st.get("state") == "updated":
-        before = (await _probe() or {}).get("campaigns")
-        subprocess.run(["pkill", "-f", "emergent_host.py"])
-        _state["token"] = _state["library"] = None
-        await asyncio.sleep(2)
-        await ensure_host()
-        after = await _probe()
-        if not after or (before is not None and len(after.get("campaigns") or []) != len(before)):
-            await _roll_back(st.get("detail"))
+def _host_pids(port: int) -> list:
+    """Engine hosts serving this port (found by command line and WORLDWARD_PORT, so reloads lose nothing)."""
+    pids = []
+    for proc in Path("/proc").iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if b"emergent_host.py" not in (proc / "cmdline").read_bytes():
+                continue
+            if f"WORLDWARD_PORT={port}".encode() in (proc / "environ").read_bytes().split(b"\0"):
+                pids.append(int(proc.name))
+        except OSError:
+            continue
+    return pids
+
+
+async def _stop(port: int):
+    import signal
+    for pid in _host_pids(port):
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+    for _ in range(50):
+        if not _host_pids(port):
+            return
+        await asyncio.sleep(0.1)
+    for pid in _host_pids(port):
+        os.kill(pid, signal.SIGKILL)
+
+
+def _prepare_run(tree: Path, port: int) -> Path:
+    import shutil
+    run = RUN / str(port)
+    shutil.rmtree(run, ignore_errors=True)
+    shutil.copytree(tree, run, symlinks=True)
+    shutil.copy2(SCRIPTS / "worldward_host.py", run / "emergent_host.py")
+    return run
+
+
+async def _start(port: int, tree: Path) -> bool:
+    """Start a host for `tree` on `port` with the real saves; True once it answers."""
+    await _stop(port)
+    run = await asyncio.to_thread(_prepare_run, tree, port)
+    Path(SAVES).mkdir(parents=True, exist_ok=True)
+    log = open(HOST_LOG, "ab")
+    py = await asyncio.to_thread(_python)
+    proc = subprocess.Popen([py, "-B", str(run / "emergent_host.py")], cwd=str(run), stdout=log, stderr=log,
+                            env={**os.environ, "WORLDWARD_PORT": str(port), "WORLDWARD_SAVES": SAVES}, start_new_session=True)
+    for _ in range(90):
+        await asyncio.sleep(1)
+        if proc.poll() is not None:
+            break
+        if await _probe(port):
+            return True
+    await _stop(port)
+    return False
+
+
+async def ensure_host():
+    """Start (or reuse) the official host on the active port. It keeps running across backend reloads."""
+    async with _host_lock:
+        if await _probe():
+            return
+        await asyncio.to_thread(subprocess.run, ["sh", str(SCRIPTS / "setup_worldward.sh")], check=True)
+        if await _start(_state["port"], ROOT):
+            logger.info(f"WorldLoom engine host is ready on port {_state['port']}")
         else:
-            logger.info(f"Engine updated to main {st.get('detail')}")
-    await ensure_host()
+            logger.error(f"WorldLoom engine host did not start; see {HOST_LOG}")
 
 
-async def _roll_back(commit: Optional[str]):
+def _write_status(state: str, detail: str):
     import json
-    prev = Path(SAVES).parent / "worldward.prev"
-    logger.error(f"Engine main {commit} did not serve the saved campaigns; restoring the previous engine")
-    subprocess.run(["pkill", "-f", "emergent_host.py"])
-    _state["token"] = _state["library"] = None
-    await asyncio.sleep(2)
-    if prev.is_dir():
-        failed = Path(SAVES).parent / "worldward.failed"
-        subprocess.run(["rm", "-rf", str(failed)])
-        ROOT.rename(failed)
-        prev.rename(ROOT)
-    REFRESH_STATUS.write_text(json.dumps({"state": "failed", "detail": f"main {commit} failed after the swap; the previous engine was restored",
-                                          "checked_at": now_iso()}))
-    await ensure_host()
+    REFRESH_STATUS.write_text(json.dumps({"state": state, "detail": detail, "checked_at": now_iso()}))
 
 
 def refresh_status() -> dict:
@@ -94,22 +171,81 @@ def refresh_status() -> dict:
         return {}
 
 
-async def ensure_host():
-    """Start (or reuse) the official host. It keeps running across backend reloads."""
-    if await _probe():
-        return
-    await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/setup_worldward.sh"], check=True)
-    Path(SAVES).mkdir(parents=True, exist_ok=True)
-    log = open("/var/log/supervisor/worldward.log", "ab")
-    _state["proc"] = subprocess.Popen(
-        ["python3", "-B", str(ROOT / "emergent_host.py")], cwd=str(ROOT), stdout=log, stderr=log,
-        env={**os.environ, "WORLDWARD_PORT": str(PORT), "WORLDWARD_SAVES": SAVES}, start_new_session=True)
-    for _ in range(90):
-        await asyncio.sleep(1)
-        if await _probe():
-            logger.info("WorldWard host is ready")
+def _keep_notes():
+    """Keep the official release notes of each edition this app has run (Library "What's new" and archive)."""
+    import json
+    import shutil
+    try:
+        ver = json.loads((ROOT / "VERSION.json").read_text())["version"].replace(".", "_")
+        NOTES_DIR.mkdir(exist_ok=True)
+        shutil.copy2(CHECKOUT / "docs" / "releases" / f"CHANGES_{ver}.md", NOTES_DIR)
+    except (OSError, ValueError, KeyError):
+        pass
+
+
+async def switch_engine(tree: Path, label: str) -> bool:
+    """Zero-downtime swap: start `tree` on the second port, check it, point the proxy at it, then stop the old host.
+    If the new host fails, it is stopped and the old host keeps serving."""
+    old = _state["port"]
+    new = PORTS[1] if old == PORTS[0] else PORTS[0]
+    before = await _probe(old)
+    after = await _probe(new) if await _start(new, tree) else None
+    if not after or (before is not None and len(after.get("campaigns") or []) != len(before.get("campaigns") or [])):
+        await _stop(new)
+        _write_status("failed", f"{label} did not start on port {new}; the previous engine keeps serving")
+        logger.error(f"Engine {label} failed its start on port {new}; still serving from port {old}")
+        return False
+    _open.clear()
+    try:
+        for _ in range(1200):  # let requests already sent to the old host finish (up to 2 minutes)
+            if not _state["inflight"]:
+                break
+            await asyncio.sleep(0.1)
+        _state.update(port=new, token=None, library=None)
+        ACTIVE_PORT.write_text(str(new))
+    finally:
+        _open.set()
+    await _stop(old)
+    logger.info(f"Engine {label} now serves on port {new}; port {old} stopped")
+    return True
+
+
+async def refresh_engine(force: bool = False):
+    """Stage the newest WorldLoom main (verified and trial-started by refresh_worldward.sh), then switch to it
+    with no downtime. Runs once per backend start and on an admin request (force re-stages the same main).
+    main is fetched read-only through the owner's GitHub connection; the token lives only in this call."""
+    import shutil
+    import github_conn
+    async with _refresh_lock:
+        await ensure_host()
+        hooks = await db.engine_update.find_one({"key": "hooks"}, {"_id": 0}) or {}
+        try:
+            git_auth = await github_conn.git_auth_header(expired_hook=bool(hooks.get("fake_expired")))
+        except github_conn.GitHubUnavailable as e:
+            _write_status("failed", f"GitHub connection: {e.reason}; the running engine stays")
+            logger.error(f"engine refresh skipped: GitHub connection: {e.reason}")
             return
-    logger.error("WorldWard host did not start; see /var/log/supervisor/worldward.log")
+        env = {**os.environ, "WORLDWARD_PORT": str(_state["port"]), "WORLDWARD_PYTHON": await asyncio.to_thread(_python),
+               "WORLDWARD_GIT_AUTH": git_auth, **({"WORLDWARD_REFRESH_FORCE": "1"} if force else {}),
+               **({"WORLDWARD_REFRESH_FAIL": "1"} if hooks.get("force_fail") else {})}
+        try:
+            await asyncio.to_thread(subprocess.run, ["sh", str(SCRIPTS / "refresh_worldward.sh")], timeout=900, env=env)
+        except Exception as e:
+            logger.error(f"engine refresh failed: {type(e).__name__}")
+            _write_status("failed", f"the refresh did not finish ({type(e).__name__}); the running engine stays")
+        finally:
+            env.clear()
+        st = refresh_status()
+        if st.get("state") == "staged" and STAGED.is_dir():
+            if await switch_engine(STAGED, f"main {st.get('detail')}"):
+                # The vendored tree follows the running engine; no host runs from it, so this swap is safe.
+                shutil.rmtree(PREV, ignore_errors=True)
+                ROOT.rename(PREV)
+                STAGED.rename(ROOT)
+                _keep_notes()
+                _write_status("updated", st.get("detail"))
+                start_journey("engine refresh")  # sustained-play check of the new engine, in the background
+        await ensure_host()
 
 
 async def _token(refresh=False) -> str:
@@ -119,25 +255,33 @@ async def _token(refresh=False) -> str:
             await ensure_host()
             data = await _probe()
         if not data:
-            raise HTTPException(status_code=503, detail="The WorldWard engine is starting. Try again in a moment.")
+            raise HTTPException(status_code=503, detail="The WorldLoom engine is starting. Try again in a moment.")
         _state["token"] = data["token"]
         _state["build"] = data.get("build")
     return _state["token"]
 
 
+async def _call(path: str, body: Optional[dict], params: Optional[dict], refresh: bool):
+    await _open.wait()
+    _state["inflight"] += 1
+    try:
+        port = _state["port"]
+        headers = {"Host": f"127.0.0.1:{port}", "X-IRGS-Token": await _token(refresh=refresh)}
+        async with httpx.AsyncClient(timeout=60) as c:
+            url = f"http://127.0.0.1:{port}/api/{path}"
+            return await (c.get(url, headers=headers, params=params) if body is None else c.post(url, headers=headers, json=body))
+    finally:
+        _state["inflight"] -= 1
+
+
 async def host(path: str, body: Optional[dict] = None, params: Optional[dict] = None, ok404=False):
     for attempt in (0, 1):
-        headers = {"Host": HOST_HEADER, "X-IRGS-Token": await _token(refresh=attempt == 1)}
         try:
-            async with httpx.AsyncClient(timeout=60) as c:
-                if body is None:
-                    r = await c.get(BASE + path, headers=headers, params=params)
-                else:
-                    r = await c.post(BASE + path, headers=headers, json=body)
+            r = await _call(path, body, params, refresh=attempt == 1)
         except httpx.HTTPError:
             _state["token"] = None
             if attempt:
-                raise HTTPException(status_code=503, detail="The WorldWard engine is unavailable. Your last request is kept; recover it shortly.")
+                raise HTTPException(status_code=503, detail="The WorldLoom engine is unavailable. Your last request is kept; recover it shortly.")
             await ensure_host()
             continue
         data = r.json()
@@ -229,7 +373,57 @@ class RiseCreateIn(BaseModel):
 @router.get("/status")
 async def status():
     await _token()
-    return {"ready": True, "build": _state.get("build"), "refresh": refresh_status()}
+    return {"ready": True, "build": _state.get("build"), "refresh": refresh_status(), "port": _state["port"]}
+
+
+_bg_refresh: set = set()
+_journey: dict = {"task": None}
+
+
+def start_journey(trigger: str, tamper: bool = False) -> bool:
+    """Run the sustained-play journey (sustained_play.py) in a background thread; one at a time."""
+    import sustained_play
+    if _journey["task"] and not _journey["task"].done():
+        return False
+    _journey["task"] = asyncio.create_task(asyncio.to_thread(sustained_play.run, os.environ["JOURNEY_API_URL"], tamper, trigger))
+    return True
+
+
+@router.post("/admin/sustained-play")
+async def admin_journey(tamper: bool = False, user: dict = Depends(auth.get_current_user)):
+    """Admin: run the sustained-play journey; tamper (test only) corrupts the pre-reload copy to prove failures are named."""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    started = start_journey("admin", tamper)
+    return {"started": started, "detail": None if started else "A journey is already running"}
+
+
+@router.get("/admin/sustained-play/latest")
+async def admin_journey_latest(user: dict = Depends(auth.get_current_user)):
+    import json
+    import sustained_play
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    running = bool(_journey["task"] and not _journey["task"].done())
+    try:
+        report = json.loads(sustained_play.LATEST.read_text())
+    except (OSError, ValueError):
+        report = None
+    return {"running": running, "report": report}
+
+
+@router.post("/admin/engine/refresh")
+async def admin_refresh(force: bool = False, user: dict = Depends(auth.get_current_user)):
+    """Admin: stage newest main and switch with no downtime (force re-stages the running main). Poll /api/ww/status."""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+    if _refresh_lock.locked():
+        return {"started": False, "detail": "An engine refresh is already running"}
+    _write_status("refreshing", "staging the newest WorldLoom main")
+    task = asyncio.create_task(refresh_engine(force=force))
+    _bg_refresh.add(task)
+    task.add_done_callback(_bg_refresh.discard)
+    return {"started": True, "port": _state["port"]}
 
 
 @router.get("/library")
@@ -237,7 +431,6 @@ async def library(user: dict = Depends(auth.get_current_user)):
     lib = await _library()
     return {**lib, "build": _state.get("build"), "refresh": refresh_status(), "covers": {"historical": HYW_COVER, "rise": RISE_COVER}}
 
-NOTES_DIR = Path(__file__).resolve().parents[1] / "worldward_notes"
 
 
 @router.get("/whats-new")
@@ -353,7 +546,9 @@ async def get_campaign(cid: str, actor_id: Optional[str] = None, user: dict = De
     view = await host(f"playthrough/{cid}", params={"actor_id": actor_id} if actor_id else None)
     if not meta.get("character_name") and view.get("character"):
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"character_name": view["character"].get("name")}})
-    return {"meta": _meta_out(meta), "view": view, "extras": await _results(cid)}
+    # The engine's household sheet (fulcrum-household-1), passed through unchanged for the Household screens.
+    household = (view.get("settlement") or {}).get("household")
+    return {"meta": _meta_out(meta), "view": view, "extras": await _results(cid), "household": household}
 
 
 FAMILIES = {"intent": "intent", "communication": "communication", "process": "process"}
@@ -366,7 +561,10 @@ async def _record(cid: str, user: dict, family: str, res: dict):
     await db.ww_results.update_one({"campaign_id": cid, "request_id": res["request_id"]}, {"$setOnInsert": {
         "campaign_id": cid, "request_id": res["request_id"], "user_id": user["user_id"], "family": family,
         "declaration": res.get("declaration") or res.get("intention"), "text": text, "status": res["status"],
-        "elapsed": res.get("elapsed_time"), "revision": res.get("revision"), "created_at": now_iso()}}, upsert=True)
+        "elapsed": res.get("elapsed_time"), "revision": res.get("revision"), "created_at": now_iso(),
+        # The engine's speaker attribution (communication results only); engine result text has none.
+        "speaker": (res.get("communication") or {}).get("actor"), "utterance": (res.get("communication") or {}).get("utterance"),
+        "recipient": (res.get("communication") or {}).get("recipient")}}, upsert=True)
     turns = await db.ww_results.count_documents({"campaign_id": cid})
     await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"updated_at": now_iso(), "turns": turns}})
     if turns > 1 and (turns - 1) % CHAPTER_SIZE == 0:
@@ -389,15 +587,15 @@ class FollowOut(BaseModel):
 
 async def _live_share(share_id: str) -> dict:
     share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
-    if not share:
-        raise HTTPException(status_code=404, detail="This storybook is no longer shared")
+    if not share or not await _shareable(share["campaign_id"]):
+        raise HTTPException(status_code=404, detail="Storybook not found. The author is no longer sharing it.")
     return share
 
 
 @router.get("/stories/{share_id}/follow", response_model=FollowOut)
 async def follow_status(share_id: str, user: dict = Depends(auth.get_current_user)):
     share = await _live_share(share_id)
-    f = await db.story_follows.find_one({"share_id": share_id, "user_id": user["user_id"]}, {"_id": 0})
+    f = await db.story_follows.find_one({"share_id": share_id, "user_id": user["user_id"], "removed_at": None}, {"_id": 0})
     return {"following": bool(f), "can_follow": share["mode"] == "live" and share["user_id"] != user["user_id"]}
 
 
@@ -410,13 +608,13 @@ async def follow(share_id: str, request: Request, user: dict = Depends(auth.get_
         raise HTTPException(status_code=400, detail="This is your own storybook")
     host_name = (request.headers.get("x-forwarded-host") or request.headers.get("host", "")).split(",")[0].strip()
     await db.story_follows.update_one({"share_id": share_id, "user_id": user["user_id"]}, {"$set": {
-        "share_id": share_id, "user_id": user["user_id"], "origin": f"https://{host_name}", "created_at": now_iso()}}, upsert=True)
+        "share_id": share_id, "user_id": user["user_id"], "origin": f"https://{host_name}", "created_at": now_iso(), "removed_at": None}}, upsert=True)
     return {"following": True, "can_follow": True}
 
 
 @router.delete("/stories/{share_id}/follow", response_model=FollowOut)
 async def unfollow(share_id: str, user: dict = Depends(auth.get_current_user)):
-    await db.story_follows.delete_one({"share_id": share_id, "user_id": user["user_id"]})
+    await db.story_follows.update_one({"share_id": share_id, "user_id": user["user_id"]}, {"$set": {"removed_at": now_iso()}})  # soft delete
     return {"following": False, "can_follow": True}
 
 
@@ -471,7 +669,8 @@ async def chronicle(cid: str, request: Request, user: dict = Depends(auth.get_cu
 async def list_results(cid: str, user: dict = Depends(auth.get_current_user)):
     await _owned(cid, user)
     docs = await db.ww_results.find({"campaign_id": cid}, {"_id": 0}).sort("created_at", 1).to_list(2000)
-    return [{**{k: d.get(k) for k in ("request_id", "family", "declaration", "text", "status", "elapsed", "narration", "created_at")},
+    return [{**{k: d.get(k) for k in ("request_id", "family", "declaration", "text", "status", "elapsed", "narration",
+                                      "narration_status", "narration_notice", "created_at", "speaker", "utterance")},
              "image_url": _file_url(d.get("image_path")), "video_url": _file_url(d.get("video_path"))} for d in docs]
 
 
@@ -490,9 +689,8 @@ async def trash(cid: str, user: dict = Depends(auth.get_current_user)):
         return _meta_out(meta)
     async with _lock(cid):
         await host("delete", {"id": cid, "revision": await _revision(cid)})
+        # Shared storybook links answer "not found" while the campaign is in Trash (see _shared_book) and work again on restore.
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"status": "trashed", "updated_at": now_iso()}})
-        # Shared storybook links stop for good; restoring the campaign does not bring them back.
-        await db.shares.update_many({"campaign_id": cid, "active": True}, {"$set": {"active": False, "ended_by": "trash", "ended_at": now_iso()}})
     return _meta_out(await _owned(cid, user))
 
 
@@ -503,6 +701,8 @@ async def restore(cid: str, user: dict = Depends(auth.get_current_user)):
         if meta["status"] == "trashed":
             await host("restore", {"id": cid, "revision": await _revision(cid, trashed=True)})
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"status": "active", "updated_at": now_iso()}})
+        # Links an older release ended at Trash come back too.
+        await db.shares.update_many({"campaign_id": cid, "ended_by": "trash"}, {"$set": {"active": True}, "$unset": {"ended_by": "", "ended_at": ""}})
     return _meta_out(await _owned(cid, user))
 
 
@@ -546,16 +746,18 @@ def _scene_text(view: dict) -> str:
 
 @router.post("/campaigns/{cid}/results/{rid}/narrate")
 async def narrate(cid: str, rid: str, user: dict = Depends(auth.get_current_user)):
+    """Narrate (or retry narrating) a stored engine result. Always 200: a cap, spend limit, provider failure or
+    grounding failure returns the status and notice, and the engine text stays the record. No engine action runs."""
+    import narration
     await _owned(cid, user)
     d = await _result_doc(cid, rid)
-    if d.get("narration"):
-        return {"request_id": rid, "narration": d["narration"]}
-    view = await host(f"playthrough/{cid}")
-    text = await ai.narrate_result(_scene_text(view), d.get("declaration") or "", d["text"])
-    if not text:
-        raise HTTPException(status_code=502, detail="AI narration is unavailable right now. The engine result stands as recorded.")
-    await db.ww_results.update_one({"campaign_id": cid, "request_id": rid}, {"$set": {"narration": text}})
-    return {"request_id": rid, "narration": text}
+    if not d.get("narration_scene") and not d.get("narration"):
+        try:
+            d["narration_scene"] = _scene_text(await host(f"playthrough/{cid}"))
+        except HTTPException:
+            d["narration_scene"] = ""  # engine unreachable: narrate from the stored result alone
+        await db.ww_results.update_one({"campaign_id": cid, "request_id": rid}, {"$set": {"narration_scene": d["narration_scene"]}})
+    return await narration.narrate(user, d, d.get("narration_scene") or "")
 
 
 @router.post("/campaigns/{cid}/suggest")
@@ -725,9 +927,15 @@ async def build_storybook(cid: str) -> Optional[dict]:
 public = APIRouter(prefix="/api")
 
 
+async def _shareable(cid: str) -> bool:
+    return bool(await db.ww_campaigns.find_one({"campaign_id": cid, "status": {"$nin": ["deleted", "trashed"]}}, {"_id": 1}))
+
+
 async def _shared_book(share: dict) -> Optional[dict]:
-    live = await build_storybook(share["campaign_id"])
-    return (share.get("snapshot") or live) if live else None
+    """None while the campaign is in Trash or deleted, so every share link answers 404."""
+    if not await _shareable(share["campaign_id"]):
+        return None
+    return share.get("snapshot") or await build_storybook(share["campaign_id"])
 
 
 @public.get("/public/stories/{share_id}")
@@ -735,7 +943,7 @@ async def public_story(share_id: str):
     share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
     book = await _shared_book(share) if share else None
     if not book:
-        raise HTTPException(status_code=404, detail="This storybook is no longer shared")
+        raise HTTPException(status_code=404, detail="Storybook not found. The author is no longer sharing it.")
     return {**book, "mode": share["mode"], "shared_at": share["created_at"]}
 
 
@@ -750,19 +958,19 @@ async def share_card(share_id: str, request: Request):
     target = f"{origin}/story/{share_id}"
     if book:
         title = f"{book['title']} · the story of {book['character']['name']}"
-        desc = f"{book['campaign_title']}. A WorldWard storybook of {book['turns']} engine-recorded turns."
+        desc = f"{book['campaign_title']}. A WorldLoom storybook of {book['turns']} engine-recorded turns."
         image = book.get("cover_image") or ""
         video = f"{origin}{book['cover_video']}" if book.get("cover_video") else ""
     else:
-        title, desc, image, video = "WorldWard storybook", "This storybook is no longer shared.", "", ""
+        title, desc, image, video = "WorldLoom storybook", "Storybook not found. The author is no longer sharing it.", "", ""
     t, d, i, u = (escape(x, quote=True) for x in (title, desc, image, target))
     html = (f'<!doctype html><html><head><meta charset="utf-8"><title>{t}</title><meta name="description" content="{d}">'
-            f'<meta property="og:type" content="article"><meta property="og:site_name" content="WorldWard">'
+            f'<meta property="og:type" content="article"><meta property="og:site_name" content="WorldLoom">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{u}">'
             f'<meta property="og:image" content="{i}"><meta name="twitter:card" content="summary_large_image">'
             + (f'<meta property="og:video" content="{escape(video, quote=True)}"><meta property="og:video:type" content="video/mp4">' if video else "") +
             f'<meta http-equiv="refresh" content="0;url={u}"></head><body><a href="{u}">{t}</a></body></html>')
-    return RawResponse(content=html, media_type="text/html")
+    return RawResponse(content=html, media_type="text/html", status_code=200 if book else 404)
 
 
 class ShareIn(BaseModel):

@@ -2580,3 +2580,44 @@ The Rise campaign rebuilt on the region, settlement and carrier systems
 the grant can be up to 30 km away (6 hours' walk in the test seed). Hearing is coarse:
 everyone in the same place hears speech. The receipt's digest does not yet include
 friendships. Saves with the city are large.
+
+### The 24-hour clock (`clock-1`, asked for and chosen by the user, 13 December 2026)
+
+The user, 13 December 2026: "The engine needs a built in 24hr clock for time of day and conversation time
+tracking."
+
+**What was there.** The living world counted seconds from midnight of day 0 and worked out the hour in several
+places. The first Rise counted elapsed seconds from the game's start and had no time of day. Conversations in
+the first Rise carried only their order and took no game time.
+
+**What is built.** One module, `runtime/clock.py`, reads a game's own seconds as day, hour and minute. The
+living world uses it as it stands (midnight start is the existing fact, not a new rule). The first Rise uses it
+only when a game is started with the new opt-in profile `clock-1`, which records its rules in the save; games
+without it keep their meaning exactly. In a clocked game every conversation is stamped with the time it began
+and how long it took. Household, people and receipt data carry the time of day. See RISE_WORLD_API.md, "The
+24-hour clock".
+
+**The user's choices (13 December 2026, about 3:15 PM Saint John, on three decision cards).**
+
+1. *How long a conversation takes.* Options put: (1) every exchange 5 minutes, recommended by Claude; (2) plain
+   talk 2 minutes, offers and answers 10 minutes; (3) by length, 1 minute for every 30 words spoken, at least
+   1 minute; (4) no time, stamped only. **The user chose option 3: "By length: 1 min per 30 words".**
+   Ten minutes later he asked for "a seconds clock in for when an action would take less than a full 60
+   seconds". The clock already counted whole seconds; it now also shows them ("14:05:09"). Because the rule
+   as first built rounded every remark up to a full minute, a further card put: (1) count talk by the second,
+   2 seconds per word, no rounding; (2) the same with a 10 second minimum; (3) keep whole minutes. **The user
+   chose option 1: "Count talk by the second"**: 2 seconds a word, the same pace as 30 words a minute, so
+   5 words take 10 seconds and 45 words take 1 minute 30. One detail is Claude's reading and is kept for the
+   user's review: the words counted are the speaker's own (the engine holds no text for a reply). While people talk the world carries on: meals fall due, work goes on, inspections come round.
+2. *Which hours are night.* Options put: (1) night 22:00 to 06:00, day otherwise; (2) four parts; (3) night
+   21:00 to 05:00, day otherwise. **The user chose option 2: "Four parts of the day"**: morning 06:00 to 12:00,
+   afternoon 12:00 to 18:00, evening 18:00 to 22:00, night 22:00 to 06:00. The parts name the time in every
+   game, the living world included. Nothing in the engine acts on a part of the day; a rule that should (no
+   work at night, for instance) would be a further choice.
+3. *The hour the first Rise opens at.* Options put: (1) 00:00; (2) 06:00; (3) 08:00. **The user chose option 2:
+   "06:00, dawn".** The founder arrives at dawn. Oren, who starts work 8 hours into each day, works 14:00 to
+   18:00, and meals fall at 12:00, 18:00, 00:00 and 06:00. The living world still starts at midnight, as it
+   always has.
+
+The numbers are in data/clock.json. A game started with `clock-1` keeps the rules in its save; games started
+without it are unchanged. Any later change to these rules is a new profile (`clock-2`), not an edit.

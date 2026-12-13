@@ -286,6 +286,11 @@ def playthrough(record, actor_id=None, *, mode='player'):
                 'recorded_at': receipt['recorded_at'], 'received_at': receipt['recorded_at'],
                 'elapsed_seconds': receipt['elapsed_seconds'], 'status': 'received', 'source_available': True,
                 'source_refs': [state['settlement_model']['source_ref']]})
+    # Who this character knows, from their own received records only (Engine field set fulcrum-people-1).
+    # `settlement.people` stays the plain list of names present; this is the People tab's data.
+    if actor_id and exists:
+        from people_view import people
+        result['people'] = people(state, actor_id)
     from local_presentation import response_view
     result['local_responses'] = response_view(record, result)
     return result

@@ -1,0 +1,58 @@
+{
+  "schema": "fulcrum-clock-data-1",
+  "note": "The engine's one 24-hour clock (runtime/clock.py). A clock reading is counted from a game's own seconds. The clock counts whole seconds. The rules Ian adopted are recorded in docs/engine/LIVING_WORLD_DESIGN.md, 'The 24-hour clock'.",
+  "living_world": {
+    "note": "The living world (people.py, rise_world) has always counted its seconds from midnight of day 0. This states that existing fact; it is not a new rule.",
+    "start_second_of_day": 0
+  },
+  "profiles": {
+    "clock-1": {
+      "id": "clock-1",
+      "source_ref": "adopted-user-rule:clock-1:2026-12-13",
+      "summary": "The first Rise keeps a 24-hour clock. The game's elapsed seconds are counted from the start hour below. Conversations are stamped with the time they begin and take game time by their length.",
+      "start_second_of_day": 21600,
+      "start_note": "ADOPTED by the user on 13 December 2026: \"06:00, dawn\". The founder arrives at dawn; Oren, who starts 8 hours into each day, works 14:00-18:00; meals fall at 12:00, 18:00, 00:00 and 06:00.",
+      "day_parts": [
+        {
+          "name": "morning",
+          "from_hour": 6
+        },
+        {
+          "name": "afternoon",
+          "from_hour": 12
+        },
+        {
+          "name": "evening",
+          "from_hour": 18
+        },
+        {
+          "name": "night",
+          "from_hour": 22
+        }
+      ],
+      "conversation": {
+        "seconds_per_word": 2
+      },
+      "conversation_note": "ADOPTED by the user on 13 December 2026. First \"By length: 1 min per 30 words\"; then, the same afternoon, \"Count talk by the second\": 2 seconds per word (the same pace), with no rounding and no minimum, so 5 words take 10 seconds and 45 words take 1 minute 30. Claude's reading, for review: the words counted are the speaker's own (the engine holds no reply text). The world carries on meanwhile (meals, work, inspections)."
+    }
+  },
+  "day_parts": [
+    {
+      "name": "morning",
+      "from_hour": 6
+    },
+    {
+      "name": "afternoon",
+      "from_hour": 12
+    },
+    {
+      "name": "evening",
+      "from_hour": 18
+    },
+    {
+      "name": "night",
+      "from_hour": 22
+    }
+  ],
+  "day_parts_note": "ADOPTED by the user on 13 December 2026: \"Four parts of the day\". Morning 06:00-12:00, afternoon 12:00-18:00, evening 18:00-22:00, night 22:00-06:00. Each part runs until the next one starts. The parts only name the time; no rule acts on them."
+}

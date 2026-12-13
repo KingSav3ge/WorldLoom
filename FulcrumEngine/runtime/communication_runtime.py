@@ -128,10 +128,23 @@ def operate(core, s, at, p):
     else:
         raise AssertionError('unsupported communication command')
     evidence_id = _receive(core, s, at, p, recipient)
+    import clock
+    began = took = None
+    if clock.settlement_rules(s):
+        # The game keeps a 24-hour clock (opt-in): the exchange is stamped with the time it began and
+        # takes game time by the length of what was said (rule clock-1: 2 seconds a word), while
+        # the world carries on. It took place either way; time passing never undoes it.
+        from settlement_runtime import _advance
+        began = s['elapsed_time']['seconds']
+        remaining = clock.conversation_seconds(s, p['intention'])
+        while remaining: remaining -= _advance(s, remaining, causal_at=at)
+        took = s['elapsed_time']['seconds'] - began
     result = {'actor': actor, 'recipient': recipient, 'request_id': p['request_id'], 'status': status,
         'utterance': p['intention'], 'truth_status': 'testimony', 'evidence_id': evidence_id,
         'source_ref': p['source_ref'], 'at': at, 'elapsed_status': 'not_resolved',
         'params_digest': digest(p)}
+    if began is not None:
+        result.update(elapsed_status='clocked', elapsed_seconds=began, duration_seconds=took)
     if offer is not None:
         result['offer_id'] = offer_id
         result['terms'] = copy.deepcopy(offer['offer']['terms'])
@@ -256,4 +269,7 @@ def presentation(world, actor, request_id):
         'speaker':result['actor'],'recipient':result['recipient'],'at':result['at'],'request_id':request_id,
         'source_refs':[result['source_ref'],result['evidence_id']],
         'committed_transfer':copy.deepcopy(result.get('terms')) if result['status']=='fulfilled' else None,
-        'elapsed_status':result['elapsed_status']}
+        'elapsed_status':result['elapsed_status'],
+        **({'elapsed_seconds':result['elapsed_seconds'],'duration_seconds':result['duration_seconds'],
+            'clock':__import__('clock').settlement_stamp(world.s,result['elapsed_seconds'])}
+           if 'elapsed_seconds' in result else {})}

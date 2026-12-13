@@ -57,7 +57,7 @@ export default function GiftClaim() {
           <div className="space-y-2">
             <Button disabled={busy} onClick={claim} className="h-12 px-8 font-heading tracking-widest" data-testid="gift-claim-button">
               {busy ? "Claiming…" : user ? "Claim this gift" : "Sign in to claim"}</Button>
-            {!user && <p className="text-xs text-dust" data-testid="gift-signin-note">New to WorldWard? You can create a free account on the next screen.</p>}
+            {!user && <p className="text-xs text-dust" data-testid="gift-signin-note">New to WorldLoom? You can create a free account on the next screen.</p>}
           </div>
         )}
         {own && g.status === "unclaimed" && <p className="text-sm text-dust" data-testid="gift-own-note">This is your gift link. Send it to your friend to claim on their account.</p>}

@@ -47,28 +47,36 @@ def location(s, actor):
 
 
 def said(speaker, text):
-    """A part of a receipt that reports what a named character says or decides (see notice)."""
-    return (speaker, text)
+    """A part of a receipt that reports a named character's words: what they say, offer, agree to,
+    refuse or decide aloud (see notice)."""
+    return (speaker, text, 'reported')
+
+
+def did(speaker, text):
+    """A part of a receipt that reports a named character's deed, not their words: goods they hand
+    over or take, a right they suspend or restore, their setting out (see notice)."""
+    return (speaker, text, 'deed')
 
 
 def notice(s, actor, at, key, text):
-    """Record a receipt. `text` is a sentence, or a list of parts: plain sentences (narration) and
-    said(speaker, sentence) parts. The stored text is the parts joined by a space, exactly as before
-    speakers were labelled; when a part has a speaker the receipt also keeps `lines`, each with its
-    speaker (display and voice only: a label decides nothing)."""
+    """Record a receipt. `text` is a sentence, or a list of parts: plain sentences (narration),
+    said(speaker, sentence) parts (their words) and did(speaker, sentence) parts (their deeds). The
+    stored text is the parts joined by a space, exactly as before speakers were labelled; when a part
+    names a character the receipt also keeps `lines`, each with that character and its kind: reported
+    (words), deed, or narration (display and voice only: a label decides nothing)."""
     records = s['settlement_receipts'].setdefault(actor, {})
     assert key not in records, 'receipt identity already used'
-    parts = [(None, text)] if isinstance(text, str) else [(None, p) if isinstance(p, str) else p for p in text]
-    record = {'text': ' '.join(t for _, t in parts), 'recorded_at': at, 'elapsed_seconds': s['elapsed_time']['seconds']}
-    if any(speaker for speaker, _ in parts):
+    parts = [(None, text, 'narration')] if isinstance(text, str) else [(None, p, 'narration') if isinstance(p, str) else p for p in text]
+    record = {'text': ' '.join(t for _, t, _ in parts), 'recorded_at': at, 'elapsed_seconds': s['elapsed_time']['seconds']}
+    if any(speaker for speaker, _, _ in parts):
         lines = []
-        for speaker, sentence in parts:
-            if lines and lines[-1]['speaker'] == speaker:
+        for speaker, sentence, kind in parts:
+            if lines and lines[-1]['speaker'] == speaker and lines[-1]['kind'] == kind:
                 lines[-1]['text'] += ' ' + sentence
             else:
                 lines.append({'text': sentence, 'speaker': speaker,
                               'speaker_name': s['actors'][speaker]['name'] if speaker else None,
-                              'kind': 'reported' if speaker else 'narration'})
+                              'kind': kind})
         record['lines'] = lines
     records[key] = record
 
@@ -141,7 +149,7 @@ def _restore_after_discharge(s, household, at, key):
     if _open_obligation(s, household):
         return
     grant['suspended_rights'] = []
-    notice(s, 'founder', at, key, [said('elin', 'Steward Elin confirms the footpath upkeep is done and restores your temporary-dwelling right.')])
+    notice(s, 'founder', at, key, [did('elin', 'Steward Elin confirms the footpath upkeep is done and restores your temporary-dwelling right.')])
 
 
 def _steward_inspection(s, at):
@@ -156,8 +164,8 @@ def _steward_inspection(s, at):
                 and 'temporary_dwelling' not in grant.get('suspended_rights', [])):
             grant['suspended_rights'] = ['temporary_dwelling']
             notice(s, 'founder', at, f'steward-inspection:{now}',
-                   [said('elin', 'Steward Elin finds your footpath upkeep overdue and suspends your temporary-dwelling right. '
-                                 'Your camp right stays. She will restore it when the owed upkeep is done.')])
+                   [did('elin', 'Steward Elin finds your footpath upkeep overdue and suspends your temporary-dwelling right.'),
+                    said('elin', 'Your camp right stays. She will restore it when the owed upkeep is done.')])
     s['steward_inspection']['next_at'] += rules['inspection_interval_seconds']
 
 
@@ -495,7 +503,8 @@ def operate_settlement_action(core, s, at, p):
         if worker != actor:
             assert worker == 'rowan' and s['rise']['choices']['company'] == 'sibling', 'bounded reviewed consent required'
         _start(s, household, worker, resume=action == 'resume')
-        message = s['actors'][worker]['name'] + ' begins the shelter work. Inputs are reserved; the shelter is not complete.'
+        begins = s['actors'][worker]['name'] + ' begins the shelter work.'
+        message = [begins if worker == actor else did(worker, begins), 'Inputs are reserved; the shelter is not complete.']
     elif action == 'pause':
         project = s['projects']['shelter']
         assert site == project['site'], 'local instruction required'
@@ -543,7 +552,7 @@ def operate_settlement_action(core, s, at, p):
         migration['arrive_at'] = migration['depart_at'] + s['settlement_model']['migration_seconds']
         s['actors']['oren']['current']['location'] = 'route:commons-clearing'
         s['stock_accounts']['oren-home']['site'] = 'route:commons-clearing'
-        message = 'Oren departs with private supplies. Membership and local service demand change only on arrival.'
+        message = [did('oren', 'Oren departs with private supplies.'), 'Membership and local service demand change only on arrival.']
     elif action == 'feed_household':
         assert _needs_on(s), 'the reviewed needs profile is required'
         model = s['settlement_model']
@@ -614,8 +623,8 @@ def operate_settlement_action(core, s, at, p):
             s['relief_obligations'][key] = {'debtor': household, 'creditor': 'steward', 'kind': 'footpath_upkeep',
                 'grain': grain, 'owed_seconds': owed, 'discharged_seconds': 0, 'status': 'open',
                 'shortfall': latest_key, 'created_at': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
-            message = [said('elin', f'Elin lends {grain} grain portions from the commons store, and you carry them to your household stores. '
-                                    f'You owe {owed // 3600} hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.')]
+            message = [did('elin', f'Elin lends {grain} grain portions from the commons store, and you carry them to your household stores.'),
+                       said('elin', f'You owe {owed // 3600} hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.')]
     elif action == 'path_upkeep':
         assert _needs_on(s), 'the reviewed needs profile is required'
         assert site == 'clearing', 'the footpath upkeep is at the clearing'
@@ -672,8 +681,8 @@ def operate_settlement_action(core, s, at, p):
                 obligation['status'] = 'discharged'
                 obligation['discharged_at'] = s['elapsed_time']['seconds']
             left = max(0, obligation['owed_seconds'] - obligation['discharged_seconds'])
-            message = (f'You carry a timber bundle across the ford and Steward Elin takes it as an hour of footpath upkeep. '
-                       + (f'{left // 60} minutes of upkeep remain.' if left else 'Your upkeep is complete.'))
+            message = [did('elin', 'You carry a timber bundle across the ford and Steward Elin takes it as an hour of footpath upkeep.'),
+                       f'{left // 60} minutes of upkeep remain.' if left else 'Your upkeep is complete.']
             _restore_after_discharge(s, household, at, key + ':restore')
     elif action == 'forage':
         assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
@@ -714,8 +723,8 @@ def operate_settlement_action(core, s, at, p):
             deal['status'] = 'open'
             deal['accepted_at'] = s['elapsed_time']['seconds']
             deal['due_at'] = deal['accepted_at'] + s['needs_rules']['deal_due_seconds']
-            message = ['You accept.', said('oren', f"Oren gives you {deal['grain']} grain portions, and you carry them to your stores. "
-                                                  f"You owe him {deal['labour_seconds'] // 3600} hours of work on his repair within a day.")]
+            message = ['You accept.', did('oren', f"Oren gives you {deal['grain']} grain portions, and you carry them to your stores."),
+                       said('oren', f"You owe him {deal['labour_seconds'] // 3600} hours of work on his repair within a day.")]
     elif action == 'oren_work':
         assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
         deal_key, deal = _current_deal(s)
@@ -749,6 +758,8 @@ def operate_settlement_action(core, s, at, p):
 
 
 def validate_settlement(s):
+    import clock
+    clock.validate(s)
     if 'settlement_model' not in s: return
     assert s['binding']['campaign_profile'] == 'rise'
     assert s['elapsed_time']['axis'] == 'settlement-seconds'

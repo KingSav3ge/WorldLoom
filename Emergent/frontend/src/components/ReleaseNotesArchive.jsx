@@ -16,14 +16,14 @@ export const ReleaseNotesArchive = () => {
         <DialogContent className="bg-tome border-gold/30 max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="release-notes-dialog">
           <DialogHeader>
             <DialogTitle className="font-heading text-parchment">Release notes</DialogTitle>
-            <DialogDescription className="text-ash">Official WorldWard notes for each edition this app has run.</DialogDescription>
+            <DialogDescription className="text-ash">Official WorldLoom notes for each edition this app has run.</DialogDescription>
           </DialogHeader>
           {isLoading && <p className="tactical-label">Loading…</p>}
           {!isLoading && !data.length && <p className="text-sm text-dust" data-testid="release-notes-empty">No release notes yet.</p>}
           <div className="space-y-8">
             {data.map((n) => (
               <section key={n.version} className="border-t border-line pt-5" data-testid={`release-notes-${n.version}`}>
-                <p className="tactical-label mb-1">WorldWard {n.version}</p>
+                <p className="tactical-label mb-1">WorldLoom {n.version}</p>
                 <h3 className="font-heading text-base text-parchment mb-3">{notesTitle(n.notes, n.version)}</h3>
                 <NotesBody md={n.notes} testid={`release-notes-body-${n.version}`} />
               </section>

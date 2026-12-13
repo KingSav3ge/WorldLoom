@@ -17,7 +17,7 @@ export const RiseReview = ({ r, busy, onBack, onConfirm }) => {
       <p data-testid="rise-review-stocks">Your household owns {s.grain} grain portions, {s.timber} prepared timber bundles and one serviceable axe.</p><p>{r.neighbors}</p>
       {r.offer_setup && <><H>Household offers</H><p>{r.offer_setup.scope}</p><p>{r.offer_setup.notice}</p></>}
       {r.needs_setup && (
-        <div data-testid="rise-review-needs"><H>Ordinary needs</H><p>{r.needs_setup.summary}</p>
+        <div data-testid="rise-review-needs"><H>Needs profile · {r.needs_setup.id}</H><p>{r.needs_setup.summary}</p>
           <ul className="list-disc pl-5">{r.needs_setup.limits.map((t) => <li key={t}>{t}</li>)}</ul>
           <p className="text-xs text-dust">{r.needs_setup.status} · {r.needs_setup.source_ref}</p></div>
       )}
