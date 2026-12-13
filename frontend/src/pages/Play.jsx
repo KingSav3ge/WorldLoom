@@ -12,6 +12,7 @@ import { ProcessPanel } from "@/components/ww/ProcessPanel";
 import { ReviewDialog } from "@/components/ww/ReviewDialog";
 import { SidePanel } from "@/components/ww/SidePanel";
 import { HouseholdTab } from "@/components/ww/HouseholdTab";
+import { PeopleTab } from "@/components/ww/PeopleTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LAST_PLAY_KEY } from "@/components/AppShell";
 import { GuidePanel, useGuide } from "@/components/ww/Guide";
@@ -114,6 +115,7 @@ export default function Play() {
             <TabsList className="bg-transparent border border-line rounded-none p-0 h-auto mb-6">
               <TabsTrigger value="story" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-story">Story</TabsTrigger>
               <TabsTrigger value="household" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-household">Household</TabsTrigger>
+              <TabsTrigger value="people" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-people">People</TabsTrigger>
             </TabsList>
             {/* forceMount keeps the feed (auto-read, auto-narrate) alive while the Household tab is open. */}
             <TabsContent value="story" forceMount className="mt-0 data-[state=inactive]:hidden">
@@ -121,6 +123,9 @@ export default function Play() {
             </TabsContent>
             <TabsContent value="household" className="mt-0">
               <HouseholdTab view={view} household={data.household} />
+            </TabsContent>
+            <TabsContent value="people" className="mt-0">
+              <PeopleTab cid={cid} />
             </TabsContent>
           </Tabs>
           {pending && (

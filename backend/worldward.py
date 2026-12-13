@@ -551,7 +551,8 @@ async def _record(cid: str, user: dict, family: str, res: dict):
         "declaration": res.get("declaration") or res.get("intention"), "text": text, "status": res["status"],
         "elapsed": res.get("elapsed_time"), "revision": res.get("revision"), "created_at": now_iso(),
         # The engine's speaker attribution (communication results only); engine result text has none.
-        "speaker": (res.get("communication") or {}).get("actor"), "utterance": (res.get("communication") or {}).get("utterance")}}, upsert=True)
+        "speaker": (res.get("communication") or {}).get("actor"), "utterance": (res.get("communication") or {}).get("utterance"),
+        "recipient": (res.get("communication") or {}).get("recipient")}}, upsert=True)
     turns = await db.ww_results.count_documents({"campaign_id": cid})
     await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"updated_at": now_iso(), "turns": turns}})
     if turns > 1 and (turns - 1) % CHAPTER_SIZE == 0:

@@ -43,3 +43,15 @@ Unchanged from the existing app: Stripe (owner's own key via secrets), Emergent-
 
 ## Seed Data
 Only the admin account from env (seed_admin) and test players the tests create. No demo campaigns.
+
+## Phase 7 (requested 2026-12-12; phases 2–6 are earlier Emergent-branch work)
+| id | feature | persona | phase |
+|---|---|---|---|
+| F-40 | People tab on Play: everyone the player's character has met or heard from, built only from engine records (introductions, communication results, received testimony, receipts naming them); relationship shows "Not recorded yet" | player | 7 |
+| F-41 | Written request to Claude for an engine people view (relationship, what the founder knows) for the first Rise and 1415, committed in `plan/` | owner | 7 |
+| F-42 | Guided Household tour: every player, first time they open the Household tab; explains needs, ledger and provisions; Skip; "Replay tour" in Settings | player | 7 |
+| F-43 | Engine update notice for admins: once a day the app reads main's VERSION.json via the user's GitHub connection; when newer than running, admins see "WorldLoom <new> is available (running <old>)" with "Update now" | admin | 7 |
+| F-44 | "Update now" and the existing automatic refresh fetch main through the GitHub connection, running the existing safe swap with rollback | admin | 7 |
+
+- Phase 7: People tab, Household tour, engine update notice → F-40..F-44. [requirement](phase7/requirement.md) · [journeys](phase7/journeys.md)
+- Integration: GitHub connector (connection_id in backend/.env as GITHUB_CONNECTION_ID; read-only, token from Emergent access-token, kept in memory only).
