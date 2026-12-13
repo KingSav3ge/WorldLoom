@@ -1,7 +1,13 @@
 import { elapsedLabel } from "@/lib/ww";
 
-// Every value here is a field of the engine's view or a line of engine text, shown as given (REQ-100).
-const COMING = "Coming with the next engine update";
+// Every value here is a field of the engine's view, of its household sheet (fulcrum-household-1) or a
+// line of engine text, shown as given (REQ-100). The app works out nothing: no totals and no need states.
+const NO_SHEET = "The engine publishes no household sheet for this campaign.";
+const words = (v) => (v == null ? v : String(v).replace(/_/g, " "));
+const yesNo = (v) => (v == null ? null : v ? "Yes" : "No");
+const span = (v) => (v == null ? null : elapsedLabel(v));
+const amount = (x) => (x ? [x.quantity, x.unit, words(x.material)].filter((v) => v != null).join(" ") : null);
+const shown = (v) => (v == null ? null : typeof v === "object" ? JSON.stringify(v) : typeof v === "boolean" ? yesNo(v) : String(v));
 // Selects (does not interpret) receipts that state needs or debts; the text is shown word for word.
 const NEEDS_TEXT = /work minutes since rest|You owe |still owe|suspended until/;
 
@@ -47,7 +53,7 @@ const Work = ({ projects }) => (
         <Field k="Kind" v={p.kind} testid={`household-project-${i}-kind`} />
         <Field k="Worker" v={p.worker} testid={`household-project-${i}-worker`} />
         <Field k="Status" v={p.status} testid={`household-project-${i}-status`} />
-        <Field k="Worked / required" v={`${p.worked_seconds} / ${p.required_seconds} seconds`} testid={`household-project-${i}-progress`} />
+        <Field k="Worked / required" v={`${span(p.worked_seconds)} / ${span(p.required_seconds)}`} testid={`household-project-${i}-progress`} />
       </dl>
     ))}
   </Section>
@@ -65,11 +71,94 @@ const Needs = ({ receipts }) => {
   );
 };
 
-const RiseHousehold = ({ s }) => (
+// One block per household member, straight from the sheet. Empty facts (age, job) are left out.
+const Members = ({ members }) => (!members?.length ? <Empty testid="household-members-empty">The engine lists no one in this household.</Empty> : (
+  <div className="space-y-3" data-testid="household-members">
+    {members.map((m) => (
+      <dl key={m.id} className="bg-tome/60 border border-line/60 p-3" data-testid={`household-member-${m.id}`}>
+        <p className="font-heading text-parchment mb-1">{m.name}{m.player ? " · you" : ""}</p>
+        <Field k="Here" v={yesNo(m.here)} testid={`household-member-${m.id}-here`} />
+        {m.age != null && <Field k="Age" v={m.age} testid={`household-member-${m.id}-age`} />}
+        {m.job != null && <Field k="Job" v={words(m.job)} testid={`household-member-${m.id}-job`} />}
+        {m.needs && (
+          <>
+            <Field k="Hungry" v={yesNo(m.needs.hungry)} testid={`household-member-${m.id}-hungry`} />
+            <Field k="Tired" v={yesNo(m.needs.tired)} testid={`household-member-${m.id}-tired`} />
+            <Field k="Soaked" v={yesNo(m.needs.soaked)} testid={`household-member-${m.id}-soaked`} />
+            {m.needs.soaked_seconds_left > 0 && <Field k="Soaked for another" v={span(m.needs.soaked_seconds_left)} testid={`household-member-${m.id}-soaked-left`} />}
+            <Field k="Work since rest" v={span(m.needs.work_seconds_since_rest)} testid={`household-member-${m.id}-work`} />
+            <Field k="Work limit before rest" v={span(m.needs.work_seconds_limit)} testid={`household-member-${m.id}-work-limit`} />
+          </>
+        )}
+      </dl>
+    ))}
+  </div>
+));
+
+// Health and Stats & skills: the engine's own note when the campaign has no such rules, else each member's record as given.
+const MemberRecords = ({ title, testid, section, members, keys }) => (
+  <Section title={title} testid={testid}>
+    {section?.note && <Empty testid={`${testid}-note`}>{section.note}</Empty>}
+    {section?.available && (members || []).map((m) => keys.map((key) => m[key] && typeof m[key] === "object" && (
+      <dl key={`${m.id}-${key}`} data-testid={`${testid}-${m.id}-${key}`}>
+        <p className="font-heading text-parchment mb-1">{m.name} · {key}</p>
+        {Object.entries(m[key]).map(([k, v]) => <Field key={k} k={words(k)} v={shown(v)} />)}
+      </dl>
+    )))}
+  </Section>
+);
+
+const Ledger = ({ sheet }) => {
+  const l = sheet.ledger || {}, entries = l.entries || [];
+  return (
+    <Section title="Ledger" testid="household-ledger">
+      {sheet.sections?.ledger?.note && <Empty testid="household-ledger-note">{sheet.sections.ledger.note}</Empty>}
+      {l.money != null && <dl><Field k="Money" v={shown(l.money)} testid="household-ledger-money" /></dl>}
+      <h4 className="text-xs uppercase tracking-widest text-dust pt-1">Debts</h4>
+      {!(l.debts || []).length ? <Empty testid="household-debts-empty">The engine records no debts.</Empty> : l.debts.map((d) => (
+        <dl key={d.id} className="bg-tome/60 border border-line/60 p-3" data-testid={`household-debt-${d.id}`}>
+          <p className="font-heading text-parchment mb-1">{d.to_name} · {words(d.kind)}</p>
+          <Field k="For" v={amount(d.for)} />
+          <Field k="Status" v={words(d.status)} testid={`household-debt-${d.id}-status`} />
+          <Field k="Work owed" v={span(d.owed_seconds)} />
+          <Field k="Work done" v={span(d.done_seconds)} />
+          <Field k="Work left" v={span(d.left_seconds)} testid={`household-debt-${d.id}-left`} />
+          <Field k="Since" v={span(d.since_seconds)} />
+          {d.due_seconds != null && <Field k="Due at" v={span(d.due_seconds)} />}
+        </dl>
+      ))}
+      <h4 className="text-xs uppercase tracking-widest text-dust pt-1">Goods in and out</h4>
+      {!entries.length ? <Empty testid="household-entries-empty">The engine records no movements yet.</Empty> : (
+        <ul className="divide-y divide-line/60 text-sm max-h-80 overflow-y-auto" data-testid="household-entries">
+          {entries.map((e) => (
+            <li key={e.id} className="py-1.5 flex flex-wrap justify-between gap-x-3 min-w-0" data-testid={`household-entry-${e.id}`}>
+              <span className="text-parchment break-words min-w-0">{words(e.direction)} · {amount(e)}{e.with_name ? ` · ${e.with_name}` : ""}{e.why ? ` · ${e.why}` : ""}</span>
+              <span className="text-dust">at {span(e.at_seconds)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {l.entries_total != null && <p className="text-xs text-dust" data-testid="household-entries-total">Movements listed: {entries.length} of {l.entries_total} recorded.</p>}
+    </Section>
+  );
+};
+
+const Animals = ({ sheet }) => (
+  <Section title="Animals" testid="household-animals">
+    {sheet.sections?.animals?.note && <Empty testid="household-animals-note">{sheet.sections.animals.note}</Empty>}
+    {sheet.sections?.animals?.available && (!(sheet.animals || []).length ? <Empty testid="household-animals-empty">The household keeps no animals.</Empty>
+      : sheet.animals.map((a, i) => <dl key={a.id ?? i} data-testid={`household-animal-${i}`}>{Object.entries(a).map(([k, v]) => <Field key={k} k={words(k)} v={shown(v)} />)}</dl>))}
+  </Section>
+);
+
+const RiseHousehold = ({ s, sheet }) => (
   <>
     <Section title="Household and people" testid="household-people">
-      <dl><Field k="Household" v={s.household_name} testid="household-name" /></dl>
-      <p className="text-sm text-ash" data-testid="household-people-list">People here: {(s.people || []).join(", ") || "—"}</p>
+      <dl>
+        <Field k="Household" v={sheet?.name ?? s.household_name} testid="household-name" />
+        {sheet && <Field k="Time played" v={span(sheet.elapsed_seconds)} testid="household-elapsed" />}
+      </dl>
+      {sheet ? <Members members={sheet.members} /> : <p className="text-sm text-ash" data-testid="household-people-list">People here: {(s.people || []).join(", ") || "—"}</p>}
     </Section>
     <Section title="Camp and shelter" testid="household-camp">
       {!s.camp ? <Empty testid="household-camp-none">No camp is visible from here.</Empty> : (
@@ -90,10 +179,11 @@ const RiseHousehold = ({ s }) => (
           <Field k="Delivered" v={s.provision.delivered} testid="household-provision-delivered" />
           <Field k="Demand" v={s.provision.demand} testid="household-provision-demand" />
           <Field k="Deficit" v={s.provision.deficit} testid="household-provision-deficit" />
+          {s.provision.at != null && <Field k="At" v={span(s.provision.at)} testid="household-provision-at" />}
         </dl>
       )}
     </Section>
-    <Needs receipts={s.receipts} />
+    {!sheet && <Needs receipts={s.receipts} />}
   </>
 );
 
@@ -119,14 +209,21 @@ const CharacterHousehold = ({ view }) => {
   );
 };
 
-export const HouseholdTab = ({ view, failed }) => {
+// `household` is the engine's sheet from GET /api/ww/campaigns/{cid} (null for campaigns that publish none, e.g. 1415).
+export const HouseholdTab = ({ view, household, failed }) => {
   if (failed || !view) return <p className="text-crimson text-sm border border-line p-5" data-testid="household-unavailable">Household unavailable right now</p>;
+  const sheet = household?.schema === "fulcrum-household-1" ? household : null;
   return (
     <div className="grid gap-4 md:grid-cols-2 min-w-0" data-testid="household-tab">
-      {view.settlement ? <RiseHousehold s={view.settlement} /> : <CharacterHousehold view={view} />}
-      {["Health", "Stats & skills", "Ledger", "Animals"].map((t) => (
-        <Section key={t} title={t} testid={`household-coming-${t.split(" ")[0].toLowerCase()}`}><Empty>{COMING}</Empty></Section>
-      ))}
+      {view.settlement ? <RiseHousehold s={view.settlement} sheet={sheet} /> : <CharacterHousehold view={view} />}
+      {sheet ? (
+        <>
+          <Ledger sheet={sheet} />
+          <MemberRecords title="Health" testid="household-health" section={sheet.sections?.health} members={sheet.members} keys={["health"]} />
+          <MemberRecords title="Stats & skills" testid="household-skills" section={sheet.sections?.skills} members={sheet.members} keys={["stats", "skills"]} />
+          <Animals sheet={sheet} />
+        </>
+      ) : <Section title="Health, skills, ledger and animals" testid="household-no-sheet"><Empty>{NO_SHEET}</Empty></Section>}
     </div>
   );
 };
