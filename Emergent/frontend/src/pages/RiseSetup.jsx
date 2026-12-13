@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { api, errMsg } from "@/lib/api";
 import { newRid, readLocal, writeLocal } from "@/lib/ww";
 import { LAST_PLAY_KEY } from "@/components/AppShell";
@@ -19,6 +18,9 @@ const SELECTS = {
   permission: [["seek", "Seek a grant during play"], ["held", "Arrive with an accepted limited grant"]],
   supplies: [["basic", "Basic · 12 grain, 6 timber, 1 axe"], ["stocked", "Stocked · 20 grain, 9 timber, 1 axe"]],
   offer_profile: [["", "No stock offers"], ["founder-household-offer-v1", "Allow reviewed household offer attempts"]],
+  // Engine needs profiles; what each one records is shown in the engine's review before creation.
+  needs_profile: [["", "No needs rules"], ["rise-needs-2", "Ordinary needs (updated in 3.5.1)"],
+    ["rise-needs-3", "Needs, steward, ford, foraging and Oren's own day and offers"]],
 };
 
 export default function RiseSetup() {
@@ -68,10 +70,9 @@ export default function RiseSetup() {
         {SELECTS[k].map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
   );
   const needs = (
-    <div className="flex items-start gap-3 border border-line p-4" data-testid="rise-needs-toggle-row">
-      <Switch checked={d.needs_profile === "rise-needs-2"} onCheckedChange={(v) => setD({ ...d, needs_profile: v ? "rise-needs-2" : "" })} data-testid="rise-needs-switch" />
-      <div><p className="text-parchment">Ordinary needs (updated in 3.5.1)</p>
-        <p className="text-xs text-dust">Unfed people cannot work until fed; four hours of work requires rest; Steward Elin may lend grain after a shortfall in return for footpath upkeep. She checks every day: upkeep overdue by two days suspends shelter building until it is done. A timber bundle carried across the ford counts as an hour of upkeep, but hungry or tired you may lose it. Adds: feed household, rest, request relief, path upkeep, carry timber across the ford.</p></div>
+    <div className="space-y-2 border border-line p-4" data-testid="rise-needs-row">
+      {select("needs_profile", "Needs profile")}
+      <p className="text-xs text-dust">The engine's review lists exactly what the chosen profile records before you start.</p>
     </div>
   );
   const groups = [

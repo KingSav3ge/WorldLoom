@@ -6,6 +6,8 @@ import { api, errMsg } from "@/lib/api";
 import { GiftLink } from "@/components/GiftDialog";
 import { EmailPrefs } from "@/components/EmailPrefs";
 
+const giftTime = (s) => `${Math.floor(s / 86400)} days ${Math.floor((s % 86400) / 3600)} h`;
+
 const money = (n, c = "usd") => `${(n ?? 0).toFixed(2)} ${c.toUpperCase()}`;
 
 export default function Billing() {
@@ -26,7 +28,7 @@ export default function Billing() {
       <section className="bg-tome gold-frame p-6 space-y-3" data-testid="billing-plan">
         <p className="tactical-label">Narrator Plan</p>
         {plan ? (
-          <p className="text-parchment" data-testid="billing-plan-status">{plan.active ? (plan.cancelled ? "Ends" : "Renews") : "Expired"} {plan.expires_at && new Date(plan.expires_at).toLocaleDateString()}{plan.provider === "gift" ? " · gift" : plan.provider !== "stripe" ? " · simulated" : ""}{plan.gift_days > 0 && plan.effective_expires_at ? ` · then ${plan.gift_days} gift days, until ${new Date(plan.effective_expires_at).toLocaleDateString()}` : ""}</p>
+          <p className="text-parchment" data-testid="billing-plan-status">{plan.active ? (plan.cancelled ? "Ends" : "Renews") : "Expired"} {plan.expires_at && new Date(plan.expires_at).toLocaleDateString()}{plan.provider === "gift" ? " · gift" : plan.provider !== "stripe" ? " · simulated" : ""}{plan.gift_seconds > 0 && plan.effective_expires_at ? ` · then ${giftTime(plan.gift_seconds)} of gift time, until ${new Date(plan.effective_expires_at).toLocaleDateString()}` : ""}</p>
         ) : <p className="text-ash">Not subscribed.</p>}
         <Button disabled={!data?.portal_available} onClick={portal} variant="outline" className="border-gold/40" data-testid="billing-portal-button">
           <Settings2 size={14} className="mr-2" /> Change card, cancel or download invoices

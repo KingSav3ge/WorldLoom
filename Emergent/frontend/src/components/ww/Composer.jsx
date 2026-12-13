@@ -7,7 +7,7 @@ import { api, errMsg } from "@/lib/api";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useVoicePref, VOICE_LANGUAGES } from "@/lib/voice";
 
-export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview, blocked }) => {
+export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview, blocked, highlight }) => {
   const [suggesting, setSuggesting] = useState(false);
   const [hint, setHint] = useState(null);
   const [lang, setLang] = useVoicePref("language", "");
@@ -46,7 +46,8 @@ export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview
       <div className="grid sm:grid-cols-2 gap-2" data-testid="listed-actions">
         {listed.map((c) => (
           <button key={c.capability_id} onClick={() => pick(c)} disabled={blocked} data-testid={`listed-action-${c.action?.action_id || c.capability_id.slice(4, 14)}`}
-            className={`text-left p-3 border transition-colors disabled:opacity-50 ${capId === c.capability_id ? "border-gold bg-gold/5" : "border-line hover:border-gold/40"}`}>
+            data-guide-highlight={highlight === c.capability_id ? "true" : undefined}
+            className={`text-left p-3 border transition-colors disabled:opacity-50 ${capId === c.capability_id ? "border-gold bg-gold/5" : "border-line hover:border-gold/40"} ${highlight === c.capability_id ? "guide-highlight" : ""}`}>
             <p className="text-parchment text-sm">{c.title}</p>
             {c.authored_intention && <p className="text-xs text-dust mt-1">{c.authored_intention}</p>}
           </button>

@@ -18,6 +18,11 @@ import GiftClaim from "@/pages/GiftClaim";
 import Store from "@/pages/Store";
 import Storybook from "@/pages/Storybook";
 import Marketplace from "@/pages/Marketplace";
+import About from "@/pages/About";
+import AdminNarration from "@/pages/AdminNarration";
+import LegalPlaceholder from "@/pages/LegalPlaceholder";
+import AdminEmailLog from "@/pages/AdminEmailLog";
+import Settings from "@/pages/Settings";
 
 function AppRouter() {
   const location = useLocation();
@@ -27,6 +32,8 @@ function AppRouter() {
       <Route path="/login" element={<AuthPage />} />
       <Route path="/story/:shareId" element={<Storybook />} />
       <Route path="/gift/:code" element={<GiftClaim />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/legal/:doc" element={<LegalPlaceholder />} />
       <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
         <Route path="/library" element={<Library />} />
         <Route path="/start/:entryId" element={<StartSetup />} />
@@ -37,6 +44,9 @@ function AppRouter() {
         <Route path="/store" element={<Store />} />
         <Route path="/payment/success" element={<PaymentSuccess />} />
         <Route path="/billing" element={<Billing />} />
+        <Route path="/admin/narration" element={<AdminNarration />} />
+        <Route path="/admin/email-log" element={<AdminEmailLog />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="/creator" element={<Creator />} />
         <Route path="/marketplace" element={<Marketplace />} />
       </Route>

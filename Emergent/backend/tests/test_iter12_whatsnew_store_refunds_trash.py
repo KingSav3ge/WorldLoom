@@ -33,12 +33,13 @@ class TestWhatsNew:
         r = requests.get(f"{API}/ww/whats-new", headers=a, timeout=T)
         assert r.status_code == 200
         d = r.json()
-        assert d["version"] == "3.5.6" and d["show"] is True
-        assert d["notes"].startswith("# WorldWard 3.5.6 Pre-Alpha: web app joins main")
-        with open("/app/worldward_notes/CHANGES_3_5_6.md") as f:
+        ver = __import__("json").load(open("/app/worldward/VERSION.json"))["version"]
+        assert d["version"] == ver and d["show"] is True
+        assert d["notes"].startswith((f"# WorldLoom {ver}", f"# WorldWard {ver}"))  # notes before 11 Dec 2026 keep the old name
+        with open(f"/app/worldward_notes/CHANGES_{ver.replace('.', '_')}.md") as f:
             assert d["notes"] == f.read()
         x = requests.post(f"{API}/ww/whats-new/dismiss", headers=a, timeout=T)
-        assert x.status_code == 200 and x.json()["version"] == "3.5.6"
+        assert x.status_code == 200 and x.json()["version"] == ver
         assert requests.get(f"{API}/ww/whats-new", headers=a, timeout=T).json()["show"] is False
         assert requests.get(f"{API}/ww/whats-new", headers=b, timeout=T).json()["show"] is True
 
@@ -55,7 +56,7 @@ class TestStore:
         for prov in ("paypal", "paystack", "razorpay", "stripe"):
             r = requests.post(f"{API}/store/checkout", headers=h, timeout=T, json={"item_id": "pack-portraits", "provider": prov})
             assert r.status_code == 410, r.text
-            assert "coming soon" in r.json()["detail"].lower()
+            assert "retired" in r.json()["detail"].lower()
         assert requests.get(f"{API}/store/entitlements", headers=h, timeout=T).json() == before
         assert requests.get(f"{API}/store/orders", headers=h, timeout=T).json() == []
 
@@ -108,9 +109,9 @@ class TestAdminRefunds:
         assert requests.post(f"{API}/admin/payments/cs_x/refund", headers=h, json={"amount": 1}, timeout=T).status_code == 403
 
 
-# --- trash ends shares
+# --- shares answer 404 while the campaign is in Trash and work again on restore (phase 1 F-5)
 class TestTrashShares:
-    def test_trash_restore_new_share(self):
+    def test_trash_hides_restore_reopens(self):
         h = new_player()
         cid = create_hyw(h)
         try:
@@ -121,16 +122,11 @@ class TestTrashShares:
             assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 200
             assert requests.post(f"{API}/ww/campaigns/{cid}/trash", headers=h, timeout=T).status_code == 200
             assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 404
-            assert "no longer shared" in requests.get(f"{API}/s/{sid}", timeout=T).text
-            shares = requests.get(f"{API}/ww/campaigns/{cid}/shares", headers=h, timeout=T).json()
-            assert all(s["share_id"] != sid for s in shares)
+            card = requests.get(f"{API}/s/{sid}", timeout=T)
+            assert card.status_code == 404 and "not found" in card.text.lower()
             assert requests.post(f"{API}/ww/campaigns/{cid}/restore", headers=h, timeout=T).status_code == 200
-            assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 404
-            r = requests.post(f"{API}/ww/campaigns/{cid}/shares", headers=h, json={"mode": "live"}, timeout=T)
-            assert r.status_code in (200, 201), r.text
-            sid2 = r.json()["share_id"]
-            assert sid2 != sid
-            assert requests.get(f"{API}/public/stories/{sid2}", timeout=T).status_code == 200
+            assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 200
+            assert requests.get(f"{API}/s/{sid}", timeout=T).status_code == 200
         finally:
             requests.post(f"{API}/ww/campaigns/{cid}/trash", headers=h, timeout=T)
             requests.delete(f"{API}/ww/campaigns/{cid}", headers=h, timeout=T)

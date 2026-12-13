@@ -17,7 +17,7 @@ SENT = []
 _real = emails.send_email
 
 
-async def _counting(*, to, subject, html):
+async def _counting(*, to, subject, html, **_):
     assert to.endswith("@resend.dev"), f"refusing to email {to}"
     SENT.append({"to": to, "subject": subject, "html": html})
     if os.environ.get("T1_STUB"):

@@ -172,7 +172,9 @@ export default defineConfig(async ({ mode, command }) => {
       ],
     },
     // CRA parity: production bundle lands in build/, not dist/.
-    build: { outDir: "build" },
+    // Keep the libraries' licence comments (/*! ... */, @license, @preserve) in the production bundle,
+    // and write the bundled dependencies' licences to build/.vite/license.md.
+    build: { outDir: "build", license: true, rolldownOptions: { output: { comments: { legal: true } } } },
     server: {
       host: true,
       port: 3000,

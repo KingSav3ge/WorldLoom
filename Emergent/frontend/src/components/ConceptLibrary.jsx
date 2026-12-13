@@ -77,7 +77,7 @@ export const ConceptLibrary = ({ isAdmin }) => {
     <section className="space-y-6 border-t border-line pt-10" data-testid={isAdmin ? "admin-concept-library" : "player-concept-library"}>
       <div className="flex flex-wrap items-center gap-4">
         <h2 className="font-heading text-base md:text-lg text-parchment">
-          {isAdmin ? `Content Library v${data.version}: ${data.counts.total} concepts` : "Coming to IRGS"}
+          {isAdmin ? `Content Library v${data.version}: ${data.counts.total} concepts` : "Coming to WorldLoom"}
         </h2>
         {isAdmin ? (
           <>

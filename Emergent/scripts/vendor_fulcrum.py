@@ -1,6 +1,6 @@
-"""Vendor the official WorldWard Fulcrum Engine host into this app.
+"""Vendor the official WorldLoom Fulcrum Engine host into this app.
 
-Copies the playable runtime from a verified WorldWard joined checkout into
+Copies the playable runtime from a verified WorldLoom joined checkout (KingSav3ge/WorldLoom) into
 worldward/: the Fulcrum Engine runtime and data (FulcrumEngine/), the official
 App host (WorldWard/) and the Catalog data (catalog/). Left out:
 the 512 MB Historical Grand Archive, reference documents and images, tests,
@@ -8,7 +8,7 @@ evidence and saves. VENDOR.json records the exact source commits and a
 SHA-256 for every vendored file; the host checks them at startup.
 
 Usage:
-    python3 scripts/vendor_fulcrum.py /path/to/WorldWard   # a clean, verified checkout of main
+    python3 scripts/vendor_fulcrum.py /path/to/WorldLoom   # a clean, verified checkout of main
 """
 import hashlib
 import json
@@ -51,7 +51,7 @@ def main():
         raise SystemExit(__doc__)
     source = Path(sys.argv[1]).resolve()
     if git(source, 'status', '--porcelain'):
-        raise SystemExit('Use a clean WorldWard checkout')
+        raise SystemExit('Use a clean WorldLoom checkout')
     # The checkout's own full verification must pass before anything is copied.
     subprocess.run([sys.executable, '-B', str(source / 'tools' / 'verify_development.py')],
                    check=True, stdout=subprocess.DEVNULL)
@@ -75,9 +75,9 @@ def main():
         manifest[relative] = hashlib.sha256(data).hexdigest()
     vendor = {
         'schema_version': 1,
-        'product': 'WorldWard', 'engine': 'Fulcrum Engine',
+        'product': 'WorldLoom', 'engine': 'Fulcrum Engine',
         'version': json.loads((source / 'VERSION.json').read_text())['version'],
-        'source_repository': 'KingSav3ge/WorldWard',
+        'source_repository': 'KingSav3ge/WorldLoom',
         'source_commit': git(source, 'rev-parse', 'HEAD'),
         'component_commits': {k: components[k]['commit'] for k in ('engine', 'app', 'catalog')},
         'omitted': 'Historical Grand Archive, reference documents and images, tests, evidence, saves',

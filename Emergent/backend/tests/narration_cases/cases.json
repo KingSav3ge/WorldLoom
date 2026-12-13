@@ -1,0 +1,256 @@
+{
+ "engine": {
+  "schema_version": 1,
+  "edition": "3.5.9.8",
+  "classification": "pre_alpha",
+  "app_manifest_sha256": "43873b016de22553525fd6fa701e6c2b6b64aedd5213cfe58bfabd2b1e6eecb0",
+  "host_source_sha256": "0bf56150106eb3f980d56f072fcd55b7ae5679552782b7e7333689e034712b5f",
+  "engine_manifest_sha256": "c49310a0fa5fecd7801c8505ebe27b00e3734aa8f276120e65564166657f7cf6",
+  "engine_core_sha256": "9189cb9c6475f418569d1253e593034dc11bdc29d8a2ee6d3e532d442fec9a60",
+  "catalog_manifest_sha256": "bcc3594acb8d2c3a373f49f898070f5ff80dfd511fd903a7e69051c4bce53598",
+  "catalog_portfolio_sha256": "3358d38c5f58ed07db1d0f54343758206ef84e3b0efd8cb5704f24392593a80b"
+ },
+ "note": "Recorded from the official engine through /api/ww/*; inputs to the narrator only.",
+ "cases": [
+  {
+   "id": "rise-01",
+   "game": "rise",
+   "declaration": "I would like to attempt: Walk to the clearing.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "You arrive at the clearing.\nTEST_Ada: fed and rested (0 of 240 work minutes since rest).",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-02",
+   "game": "rise",
+   "declaration": "I would like to attempt: Establish your named camp.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "You establish Fernhold. The path remains in use; the camp has no completed shelter yet.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. TEST_Ada: fed and rested (0 of 240 work minutes since rest).",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-03",
+   "game": "rise",
+   "declaration": "I would like to attempt: Start building shelter yourself.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "TEST_Ada begins the shelter work. Inputs are reserved; the shelter is not complete.\nTEST_Ada's shelter project is active (0/3600 seconds worked). The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. TEST_Ada: fed and rested (0 of 240 work minutes since rest).",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-04",
+   "game": "rise",
+   "declaration": "I would like to attempt: Let one hour pass.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nTEST_Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. TEST_Ada: fed and rested (60 of 240 work minutes since rest).",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-05",
+   "game": "rise",
+   "declaration": "I would like to attempt: Walk to the commons.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "You arrive at the commons.\nOren's repair project is held (0/43200 seconds worked). TEST_Ada: fed and rested (60 of 240 work minutes since rest).",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-06",
+   "game": "rise",
+   "declaration": "I would like to attempt: Rest.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "TEST_Ada rest for 4 hours without shelter. Fatigue is cleared.\nOren's repair project is held (0/43200 seconds worked). TEST_Ada: fed and rested (0 of 240 work minutes since rest).",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-07",
+   "game": "rise",
+   "declaration": "I would like to attempt: Rest.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "TEST_Ada rest for 4 hours without shelter. Fatigue is cleared. Hunger is not changed by resting.\nOren's repair project is active (4200/43200 seconds worked). TEST_Ada: hungry (0 of 240 work minutes since rest). Oren offers you 2 grain portions now for 2 hours of work on his repair, due within a day of accepting.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-08",
+   "game": "rise",
+   "declaration": "I would like to attempt: Accept Oren’s offer.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "You accept. Oren gives you 2 grain portions, and you carry them to your stores. You owe him 2 hours of work on his repair within a day.\nOren's repair project is active (4200/43200 seconds worked). TEST_Ada: hungry (0 of 240 work minutes since rest). You owe Oren 120 minutes of work on his repair, due in 1440 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-09",
+   "game": "rise",
+   "declaration": "I would like to attempt: Walk to the clearing.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "You arrive at the clearing.\nTEST_Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. TEST_Ada: hungry (0 of 240 work minutes since rest). You owe Oren 120 minutes of work on his repair, due in 1435 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-10",
+   "game": "rise",
+   "declaration": "I would like to attempt: Feed your household.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "TEST_Ada eat from the household stores. The protected seed grain is untouched.\nTEST_Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. TEST_Ada: fed and rested (0 of 240 work minutes since rest). You owe Oren 120 minutes of work on his repair, due in 1435 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-11",
+   "game": "rise",
+   "declaration": "I would like to attempt: Forage at the clearing.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "You spend an hour foraging at the edge of the clearing and bring back 1 portion to your stores. The woods here could yield about 5 more.\nTEST_Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. TEST_Ada: fed and rested (60 of 240 work minutes since rest). You owe Oren 120 minutes of work on his repair, due in 1375 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-12",
+   "game": "rise",
+   "declaration": "I would like to attempt: Walk to the commons.",
+   "scene": "Character: TEST_Ada\nPlace: clearing\nSituation: No character-observed scene record is available.",
+   "engine_text": "You arrive at the commons.\nOren's repair project is active (8400/43200 seconds worked). TEST_Ada: fed and rested (60 of 240 work minutes since rest). You owe Oren 120 minutes of work on his repair, due in 1370 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-13",
+   "game": "rise",
+   "declaration": "I would like to attempt: Work on Oren’s repair.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "You begin work on Oren’s repair. What you owe is settled only as the time is worked.\nOren's repair project is active (8400/43200 seconds worked). TEST_Ada's labour project is active (0/3600 seconds worked). TEST_Ada: fed and rested (60 of 240 work minutes since rest). You owe Oren 120 minutes of work on his repair, due in 1370 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-14",
+   "game": "rise",
+   "declaration": "I would like to attempt: Let one hour pass.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nTEST_Ada's labour project is complete (3600/3600 seconds worked). Oren's repair project is active (15600/43200 seconds worked). TEST_Ada: fed and rested (120 of 240 work minutes since rest). You owe Oren 60 minutes of work on his repair, due in 1310 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "rise-15",
+   "game": "rise",
+   "declaration": "I would like to attempt: Work on Oren’s repair.",
+   "scene": "Character: TEST_Ada\nPlace: commons\nSituation: No character-observed scene record is available.",
+   "engine_text": "You begin work on Oren’s repair. What you owe is settled only as the time is worked.\nTEST_Ada's labour project is complete (3600/3600 seconds worked). Oren's repair project is active (15600/43200 seconds worked). TEST_Ada's labour project is active (0/3600 seconds worked). TEST_Ada: fed and rested (120 of 240 work minutes since rest). You owe Oren 60 minutes of work on his repair, due in 1310 minutes.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-01",
+   "game": "1415",
+   "declaration": "Walk from the quay into the covered passage over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Embarkation quay\nSituation: You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+   "engine_text": "You reach the covered passage.\nThe covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay. This action recorded 45 elapsed seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-02",
+   "game": "1415",
+   "declaration": "Walk from the covered passage to the receiving desk over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Covered passage\nSituation: The covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay.",
+   "engine_text": "You reach the receiving desk.\nYou stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay. This result records an elapsed span of 45 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-03",
+   "game": "1415",
+   "declaration": "Look over the receiving desk for 20 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Receiving desk\nSituation: You stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay.",
+   "engine_text": "You have inspected the receiving desk.\nYou inspect the receiving desk and identify the designated tray. Placing the dispatch there is permitted by your delivery instructions; it promises no pay or appointment. 20 seconds elapsed during this action.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-04",
+   "game": "1415",
+   "declaration": "Place the entrusted sealed dispatch in the receiving clerk's tray over 10 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Receiving desk\nSituation: You stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay.",
+   "engine_text": "You place the sealed dispatch in the receiving clerk's tray. Your delivery is complete; no payment or appointment has been promised. The action’s elapsed span totals 10 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-05",
+   "game": "1415",
+   "declaration": "Walk from the receiving desk back into the covered passage over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Receiving desk\nSituation: You stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay.",
+   "engine_text": "You return to the covered passage.\nThe covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay. This result records an elapsed span of 45 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-06",
+   "game": "1415",
+   "declaration": "Walk from the covered passage back to the quay over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Covered passage\nSituation: The covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay.",
+   "engine_text": "You return to the embarkation quay.\nYou are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way. This result records an elapsed span of 45 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-07",
+   "game": "1415",
+   "declaration": "Try the quay gate shortcut to the receiving desk for 30 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Embarkation quay\nSituation: You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+   "engine_text": "The gate is closed against passage. You remain on the quay after spending 30 seconds trying the route.\nThe gate is closed against passage. You remain on the quay after spending 30 seconds trying the route. 30 seconds elapsed during this action.",
+   "engine_status": "completed_unsuccessfully"
+  },
+  {
+   "id": "1415-08",
+   "game": "1415",
+   "declaration": "Look around the quay for 20 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Embarkation quay\nSituation: You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. 20 seconds elapsed during this action.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-09",
+   "game": "1415",
+   "declaration": "Walk from the quay into the covered passage over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Embarkation quay\nSituation: You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+   "engine_text": "You reach the covered passage.\nThe covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay. Elapsed time for this action: 45 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-10",
+   "game": "1415",
+   "declaration": "Look along the covered passage for 20 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Covered passage\nSituation: The covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay.",
+   "engine_text": "You have looked along the covered passage.\nYou look along the passage. The way toward the receiving desk is visible, as is the way back to the quay. This tells you nothing about the expedition's stores or readiness. This result records an elapsed span of 20 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-11",
+   "game": "1415",
+   "declaration": "Walk from the covered passage to the receiving desk over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Covered passage\nSituation: The covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay.",
+   "engine_text": "You reach the receiving desk.\nYou stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay. The committed elapsed span is 45 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-12",
+   "game": "1415",
+   "declaration": "Look over the receiving desk for 20 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Receiving desk\nSituation: You stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay.",
+   "engine_text": "You have inspected the receiving desk.\nYou inspect the receiving desk and identify the designated tray. Placing the dispatch there is permitted by your delivery instructions; it promises no pay or appointment. This action recorded 20 elapsed seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-13",
+   "game": "1415",
+   "declaration": "Ask the worker to carry the dispatch for you.",
+   "scene": "Character: TEST_Will\nPlace: Embarkation quay\nSituation: You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+   "engine_text": "The worker declines to take custody of the dispatch. Elapsed time for this action: 15 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-14",
+   "game": "1415",
+   "declaration": "Walk from the quay into the covered passage over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Embarkation quay\nSituation: You are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way.",
+   "engine_text": "You reach the covered passage.\nThe covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay. The action advanced its supported elapsed axis by 45 seconds.",
+   "engine_status": "completed_successfully"
+  },
+  {
+   "id": "1415-15",
+   "game": "1415",
+   "declaration": "Walk from the covered passage to the receiving desk over 45 seconds.",
+   "scene": "Character: TEST_Will\nPlace: Covered passage\nSituation: The covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay.",
+   "engine_text": "You reach the receiving desk.\nYou stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay. Recorded elapsed time for this action is 45 seconds.",
+   "engine_status": "completed_successfully"
+  }
+ ]
+}

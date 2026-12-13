@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errMsg } from "@/lib/api";
+import { LegalLinks } from "@/components/LegalLinks";
 
 export const GiftLink = ({ code, compact }) => {
   const url = `${window.location.origin}/gift/${code}`;
@@ -61,6 +62,7 @@ export const GiftDialog = ({ item, onClose }) => {
         <Button disabled={busy || price == null} onClick={pay} className="w-full h-11" data-testid="gift-pay-button">
           {busy ? "Opening checkout…" : `Pay $${(price ?? 0).toFixed(2)} by card (Stripe)`}
         </Button>
+        <LegalLinks prefix="gift-checkout" lead="By paying you agree to the " />
       </DialogContent>
     </Dialog>
   );

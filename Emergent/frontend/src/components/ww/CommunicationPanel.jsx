@@ -50,7 +50,7 @@ export const CommunicationPanel = ({ view, blocked, onPrepare }) => {
       {targets.length > 0 && (
         <div className="grid sm:grid-cols-2 gap-3">
           <select value={to} onChange={(e) => setTo(e.target.value)} className="h-10 bg-tome border border-line px-3 text-sm text-parchment" data-testid="communication-recipient-select">
-            {targets.map((t) => <option key={`${t.channel_id}|${t.actor_id}`} value={`${t.channel_id}|${t.actor_id}`}>{t.actor_id} · {t.channel_id}</option>)}
+            {targets.map((t) => <option key={`${t.channel_id}|${t.actor_id}`} value={`${t.channel_id}|${t.actor_id}`}>{`${t.actor_id} · ${t.channel_id}`}</option>)}
           </select>
           <select value={cmd} onChange={(e) => setCommand(e.target.value)} className="h-10 bg-tome border border-line px-3 text-sm text-parchment" data-testid="communication-command-select">
             {cmds.map((c) => <option key={c} value={c}>{LABEL[c] || c}</option>)}

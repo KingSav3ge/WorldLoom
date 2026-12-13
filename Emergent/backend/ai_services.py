@@ -1,8 +1,7 @@
-"""AI layer: multi-provider narration, TTS, STT, image generation, and the Jev
-fast-decision layer (action-intent classification + content moderation).
+"""AI layer: presentation helpers (listed-action suggestions, voice casting, TTS, STT, images).
 
-Everything runs through the Emergent Universal LLM key. The AI narrates only;
-it never mutates authoritative world state (that is the engine's job).
+Everything runs through the Emergent Universal LLM key. The AI never decides outcomes, NPC actions or what a
+player knows: that is the engine's job. Narration of committed results lives in narration.py.
 """
 import os
 import io
@@ -27,74 +26,13 @@ PROVIDERS = [
 DEFAULT_PROVIDER = "openai"
 DEFAULT_MODEL = "gpt-5.6-terra"
 
-TTS_VOICES = ["fable", "onyx", "nova", "sage", "shimmer", "echo"]
+TTS_VOICES = ["fable", "onyx", "nova", "sage", "shimmer", "echo", "alloy"]
 ELEVEN_VOICES = [
     {"id": "el-chronicler", "label": "The Chronicler", "style": "Deep, measured elder", "fallback": "onyx"},
     {"id": "el-bard", "label": "The Bard", "style": "Warm, theatrical storyteller", "fallback": "fable"},
     {"id": "el-seer", "label": "The Seer", "style": "Hushed, mystical", "fallback": "shimmer"},
     {"id": "el-herald", "label": "The Herald", "style": "Bright, commanding", "fallback": "nova"},
 ]
-
-
-def _model_for(provider: str, model: str):
-    for p in PROVIDERS:
-        if p["id"] == provider:
-            return provider, (model or p["model"])
-    return DEFAULT_PROVIDER, DEFAULT_MODEL
-
-
-async def narrate(scene_context: str, declaration: str, intent: str, provider: str, model: str) -> str:
-    """Generate player-facing narration for a committed action. Presentation only."""
-    from emergentintegrations.llm.chat import LlmChat, UserMessage
-
-    provider, model = _model_for(provider, model)
-    system = (
-        "You are the Narrator of a persistent roleplaying simulation (historical, fantasy or science-fiction settings). "
-        "The game engine is the sole authority over world state; you ONLY describe what the "
-        "player perceives as a result of their declared action. Rules you must obey: "
-        "do NOT change the player's inventory, inflict unrecorded injuries, award ranks, titles, "
-        "wealth or qualifications, advance the calendar, create binding obligations, reveal hidden "
-        "information, or rewrite history. Narrate in immersive second-person prose, 2-4 short "
-        "paragraphs, grounded strictly in the provided scene context. End on an open beat that "
-        "invites the player's next decision. Never resolve the outcome as guaranteed success. "
-        "Write plain prose with no markdown formatting."
-    )
-    chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id="narrate", system_message=system).with_model(provider, model)
-    prompt = (
-        f"SCENE CONTEXT:\n{scene_context}\n\n"
-        f"The player (intent classified as '{intent}') declares:\n\"{declaration}\"\n\n"
-        "Write the narration of what unfolds."
-    )
-    try:
-        reply = await chat.send_message(UserMessage(text=prompt))
-        return reply if isinstance(reply, str) else str(reply)
-    except Exception as e:
-        logger.error(f"narration failed: {e}")
-        return (
-            "The world holds its breath. Your words are recorded exactly as spoken, but the threads of "
-            "consequence have not yet been drawn — the Narrator's voice falters for a moment. (AI narration "
-            "is temporarily unavailable; your action is saved.)"
-        )
-
-
-async def narrate_result(scene: str, declaration: str, engine_text: str) -> str:
-    """Rewrite one engine-committed result as readable prose. Adds no facts, outcomes or consequences."""
-    from emergentintegrations.llm.chat import LlmChat, UserMessage
-
-    system = (
-        "You restyle a game engine's committed result into 1-2 short paragraphs of second-person prose. "
-        "The ENGINE RESULT is the only truth. Do not add events, people, objects, outcomes, feelings of others, "
-        "consent, transfers, injuries, time, or any consequence not stated in it. Do not suggest what happens next. "
-        "Keep every stated fact, including elapsed time. Plain prose, no markdown."
-    )
-    chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id=f"nar-{os.urandom(4).hex()}", system_message=system) \
-        .with_model(DEFAULT_PROVIDER, DEFAULT_MODEL)
-    try:
-        reply = await chat.send_message(UserMessage(text=f"CONTEXT:\n{scene}\n\nPLAYER ATTEMPT: {declaration[:800]}\n\nENGINE RESULT:\n{engine_text[:3000]}"))
-        return (reply if isinstance(reply, str) else str(reply)).strip()
-    except Exception as e:
-        logger.error(f"narration failed: {e}")
-        return ""
 
 
 async def suggest_listed(scene: str, options: list, recent: list) -> dict:
@@ -119,40 +57,6 @@ async def suggest_listed(scene: str, options: list, recent: list) -> dict:
         return {}
 
 
-async def jev_decide(declaration: str) -> dict:
-    """Jev fast-decision layer: classify action-intent and moderate content.
-
-    Returns {'intent': <category>, 'allowed': bool, 'reason': str}. Implemented as a
-    compact, structured LLM classification (fast, cheap model).
-    """
-    from emergentintegrations.llm.chat import LlmChat, UserMessage
-
-    system = (
-        "You are a fast routing + safety classifier for a roleplaying engine. "
-        "Given a player's action declaration, respond with STRICT JSON only, no prose: "
-        '{"intent": one of ["move","speak","observe","interact","combat","rest","other"], '
-        '"allowed": true|false, "understandable": true|false, "reason": short string}. '
-        "Set understandable=false when the text is gibberish, random characters or has no discernible action/meaning. "
-        "Set allowed=false only for content that is sexual content involving minors, real-world "
-        "hate/harassment targeting protected groups, or instructions for real-world violence/weapons. "
-        "In-fiction combat and conflict (any era or setting) is allowed."
-    )
-    chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id="jev", system_message=system).with_model("openai", "gpt-5.4-mini")
-    try:
-        reply = await chat.send_message(UserMessage(text=declaration[:1500]))
-        text = reply if isinstance(reply, str) else str(reply)
-        text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        data = json.loads(text)
-        intent = data.get("intent", "other")
-        if intent not in ("move", "speak", "observe", "interact", "combat", "rest", "other"):
-            intent = "other"
-        return {"intent": intent, "allowed": bool(data.get("allowed", True)), "reason": str(data.get("reason", "")),
-                "understandable": bool(data.get("understandable", True))}
-    except Exception as e:
-        logger.error(f"jev decide failed: {e}")
-        return {"intent": "other", "allowed": True, "reason": "classifier-unavailable"}
-
-
 async def cast_segments(text: str, speakers: list, player: str = "") -> list:
     """Split narration into narrator / character-dialogue segments for full-cast voicing."""
     from emergentintegrations.llm.chat import LlmChat, UserMessage
@@ -172,38 +76,6 @@ async def cast_segments(text: str, speakers: list, player: str = "") -> list:
     except Exception as e:
         logger.error(f"cast segmentation failed: {e}")
         return [{"speaker": "narrator", "text": text}]
-
-
-async def npc_turn(scene_context: str, latest: str, npcs: list, locations: list, elapsed: str = "") -> dict:
-    """Living Characters: propose bounded autonomous NPC reactions. The engine validates them."""
-    from emergentintegrations.llm.chat import LlmChat, UserMessage
-
-    system = (
-        "You simulate the off-screen agency of non-player characters in a roleplaying world. Given the scene and "
-        "the latest event, decide which characters plausibly react on their own right now. Usually 0-2 characters act; "
-        "if the event is broad news reaching many people (a proclamation, a mass letter, a riot), set scope to 'broad' "
-        "and up to 6 may act. Allowed kinds ONLY: 'disposition' (their attitude toward the player shifts; integer delta "
-        "-15..15), 'move' (they go to one of the KNOWN LOCATIONS, exact name), 'rumour' (they start or spread a rumour). "
-        "Never touch the player's body, inventory, rank or wealth, never kill or injure anyone, never decide the player's "
-        "actions. Respond with STRICT JSON only: {\"scope\": \"local\"|\"broad\", \"actions\": [{\"actor_id\": id, "
-        "\"kind\": kind, \"delta\": int, \"location\": name, \"rumour\": text, \"summary\": one or two sentences of "
-        "past-tense prose describing what they did}]}. An empty actions list is fine when nobody would react."
-    )
-    chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id="npc", system_message=system).with_model("openai", "gpt-5.4-mini")
-    roster = "\n".join(f"- {n['id']}: {n['name']} ({n['role']}), at {n.get('location') or 'unknown'}, "
-                       f"disposition toward player {n.get('disposition', 0)}" for n in npcs)
-    prompt = (f"SCENE:\n{scene_context}\n\nLATEST EVENT:\n{latest[:2500]}\n\nCHARACTERS:\n{roster}\n\n"
-              f"KNOWN LOCATIONS: {', '.join(locations)}"
-              + (f"\n\nTIME HAS PASSED: {elapsed}. Over this span more characters may act (use scope 'broad' when "
-                 "news would plausibly spread to several of them), and rumours travel." if elapsed else ""))
-    try:
-        reply = await chat.send_message(UserMessage(text=prompt))
-        raw = (reply if isinstance(reply, str) else str(reply)).strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        data = json.loads(raw)
-        return {"scope": "broad" if data.get("scope") == "broad" else "local", "actions": list(data.get("actions") or [])}
-    except Exception as e:
-        logger.error(f"npc turn failed: {e}")
-        return {"scope": "local", "actions": []}
 
 
 async def generate_image(prompt: str) -> bytes:
@@ -228,6 +100,11 @@ async def tts_speak(text: str, voice: str = "fable") -> str:
         voice = "fable"
     audio_b64 = await tts.generate_speech_base64(text=text[:4000], model="tts-1", voice=voice)
     return audio_b64
+
+
+# ISO 639-1 codes Whisper transcribes (the Voice Language select offers a subset of these).
+STT_LANGUAGES = frozenset("af ar az be bg bs ca cs cy da de el en es et fa fi fr gl he hi hr hu hy id is it ja kk kn ko lt lv mi "
+                          "mk mr ms ne nl no pl pt ro ru sk sl sr sv sw ta th tl tr uk ur vi zh".split())
 
 
 async def stt_transcribe(audio_bytes: bytes, filename: str = "audio.webm", language: Optional[str] = None) -> str:

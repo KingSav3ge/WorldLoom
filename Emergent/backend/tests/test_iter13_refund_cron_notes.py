@@ -44,10 +44,11 @@ class TestReleaseNotes:
         r = s.get(f"{BASE_URL}/api/ww/release-notes")
         assert r.status_code == 200
         data = r.json()
-        assert isinstance(data, list) and data[0]["version"] == "3.5.6"
-        assert "3.5.6" in data[0]["notes"] and len(data[0]["notes"]) > 50
+        ver = json.load(open("/app/worldward/VERSION.json"))["version"]
+        assert isinstance(data, list) and data[0]["version"] == ver
+        assert ver in data[0]["notes"] and len(data[0]["notes"]) > 50
         w = s.get(f"{BASE_URL}/api/ww/whats-new").json()
-        assert w["version"] == "3.5.6" and w["notes"] == data[0]["notes"]
+        assert w["version"] == ver and w["notes"] == data[0]["notes"]
 
 
 # ---- cron endpoint auth / idempotency
@@ -104,7 +105,7 @@ class TestCronReminders:
             run = f"TEST_run_{tag}"
             r = requests.post(f"{BASE_URL}/api/cron/gift-reminders", json={"run_id": run},
                               headers={"Authorization": f"Bearer {CRON}"})
-            assert r.status_code == 200 and r.json() == {"accepted": True}
+            assert r.status_code == 200 and r.json()["accepted"] is True
             time.sleep(10)
             for code, (_, _, _, exp) in rows.items():
                 g = DB.gifts.find_one({"gift_code": code}, {"_id": 0})
@@ -139,7 +140,7 @@ def _send(event):
 class TestRefundWebhook:
     def test_bad_signature(self):
         r = requests.post(f"{BASE_URL}/api/webhook/stripe", data="{}", headers={"Stripe-Signature": "t=1,v1=bad"})
-        assert r.status_code == 400
+        assert r.status_code == (400 if _secret() else 503)  # 503: no webhook secret registered in this environment
 
     def test_partial_dashboard_refund_revokes(self):
         if not _secret():
@@ -184,7 +185,7 @@ class TestEndAccessDirect:
         assert res["A_own_purchase"]["first"] is True and res["A_own_purchase"]["second"] is False
         assert res["A_own_purchase"]["revoked"] is True
         b = res["B_banked_gift"]
-        assert abs(b["gift_days"] - 10.0) < 1e-6 and b["gift_codes"] == ["other"] and b["revoked"] is False
+        assert b["gift_seconds"] == 10 * 86400 and b["gift_codes"] == ["other"] and b["revoked"] is False
         assert b["gift_status"] == "refunded"
         assert res["D_unclaimed_gift"]["gift_status"] == "refunded"
         assert res["E_gift_plan"]["revoked"] is True

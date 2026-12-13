@@ -1,11 +1,15 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { Hexagon, LogOut, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/AuthContext";
+import { SiteFooter } from "@/components/LegalLinks";
+import { EngineUpdateBanner } from "@/components/EngineUpdate";
 
 export const LAST_PLAY_KEY = "irgs_last_playthrough";
 
@@ -33,15 +37,20 @@ const MobileMenu = ({ last }) => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="md:hidden p-2 text-ash hover:text-gold" aria-label="Open menu" data-testid="nav-mobile-menu-button"><Menu size={20} /></SheetTrigger>
       <SheetContent side="left" className="bg-tome border-line w-64" data-testid="nav-mobile-menu">
-        <SheetTitle className="font-heading tracking-[0.25em] text-gold text-sm mb-6">WORLDWARD</SheetTitle>
+        <SheetTitle className="font-heading tracking-[0.25em] text-gold text-sm mb-6">WORLDLOOM</SheetTitle>
         <nav className="flex flex-col gap-1"><NavItems last={last} onPick={() => setOpen(false)} prefix="mobile-nav" /></nav>
       </SheetContent>
     </Sheet>
   );
 };
 
+// The running WorldLoom edition, as reported by the engine host (VERSION.json).
+export const useEdition = () => useQuery({ queryKey: ["ww-status"], staleTime: 300000,
+  queryFn: () => api.get("/ww/status").then((r) => r.data) }).data?.build?.edition;
+
 export const AppShell = () => {
   const { user, signOut } = useAuth();
+  const edition = useEdition();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const last = pathname.match(/^\/(?:play|chronicle)\/([^/]+)/)?.[1] || localStorage.getItem(LAST_PLAY_KEY);
@@ -52,7 +61,7 @@ export const AppShell = () => {
         <div className="mx-auto max-w-[1600px] h-16 px-4 sm:px-8 flex items-center gap-3 sm:gap-6">
           <NavLink to="/library" className="flex items-center gap-2 order-first md:order-none" data-testid="nav-logo-link">
             <Hexagon size={18} className="text-gold" />
-            <span className="font-heading tracking-[0.25em] text-gold text-sm">WORLDWARD</span>
+            <span className="font-heading tracking-[0.25em] text-gold text-sm">WORLDLOOM</span>
           </NavLink>
           <MobileMenu last={last} />
           <nav className="hidden md:flex items-center min-w-0 flex-1 whitespace-nowrap" data-testid="nav-links">
@@ -71,10 +80,13 @@ export const AppShell = () => {
                 <span className="text-sm text-ash hidden sm:inline" data-testid="nav-user-name">{user?.name}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-tome/95 backdrop-blur-md border-line">
-                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldWard 3.5.0 · Fulcrum Engine</span></DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldLoom {edition || "…"} · Fulcrum Engine</span></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/billing")} data-testid="nav-account-billing">Billing & invoices</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/creator")} data-testid="nav-account-creator">Creator payouts</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/settings")} data-testid="nav-account-settings">Settings</DropdownMenuItem>
+                {user?.role === "admin" && <DropdownMenuItem onClick={() => navigate("/admin/narration")} data-testid="nav-admin-narration">Narration & engine checks (admin)</DropdownMenuItem>}
+                {user?.role === "admin" && <DropdownMenuItem onClick={() => navigate("/admin/email-log")} data-testid="nav-admin-email-log">Email log (admin)</DropdownMenuItem>}
                 <DropdownMenuItem onClick={async () => { await signOut(); navigate("/login"); }} data-testid="nav-logout-button">
                   <LogOut size={14} className="mr-2" /> Sign out
                 </DropdownMenuItem>
@@ -83,7 +95,9 @@ export const AppShell = () => {
           </div>
         </div>
       </header>
+      <EngineUpdateBanner isAdmin={user?.role === "admin"} />
       <main className="relative z-10"><Outlet /></main>
+      <SiteFooter />
     </div>
   );
 };

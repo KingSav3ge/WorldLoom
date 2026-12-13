@@ -1,31 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Clapperboard, Feather, ImageIcon, Volume2 } from "lucide-react";
+import { Clapperboard, ImageIcon, Volume2 } from "lucide-react";
+import { AutoNarrateToggle, NarrationBlock, useAutoNarrate } from "@/components/ww/Narration";
 import { Switch } from "@/components/ui/switch";
 import { api, errMsg, fileUrl } from "@/lib/api";
 import { elapsedLabel, STATUS_LABEL } from "@/lib/ww";
-import { playAudio, useVoicePref } from "@/lib/voice";
-
-const play = async (text) => {
-  try {
-    const { data } = await api.post("/voice/tts", { text, engine: "openai", voice: "fable" }, { timeout: 90000 });
-    await playAudio(data.audio_base64);
-  } catch (e) {
-    // Browsers may block sound that starts without a tap; say so instead of failing silently.
-    toast.error(e?.name === "NotAllowedError" ? "Your browser blocked automatic sound. Tap Read aloud once to allow it." : errMsg(e, "Read-aloud is unavailable"));
-  }
-};
+import { resultSegments, speak, useVoicePref } from "@/lib/voice";
 
 // Reads each newly recorded engine result aloud; results already on screen are never re-read.
-const useAutoRead = (results, on) => {
+// Seeds the seen set only from loaded results (not the [] placeholder), so nothing already recorded is read on load.
+const useAutoRead = (results, loaded, on, receipts) => {
   const seen = useRef(null);
   useEffect(() => {
+    if (!loaded) return;
     const ids = results.map((r) => r.request_id);
     if (seen.current === null) { seen.current = new Set(ids); return; }
     const fresh = results.filter((r) => !seen.current.has(r.request_id));
     ids.forEach((id) => seen.current.add(id));
-    if (on && fresh.length) play(fresh.map((r) => r.text).join("\n\n"));
-  }, [results, on]);
+    if (on && fresh.length) speak(fresh.flatMap((r) => resultSegments(r, receipts)));
+  }, [results, loaded, on, receipts]);
 };
 
 const AutoReadToggle = ({ on, setOn }) => (
@@ -71,7 +64,7 @@ const Animate = ({ cid, r, onChange }) => {
   );
 };
 
-const ResultEntry = ({ cid, r, onChange }) => {
+const ResultEntry = ({ cid, r, receipts, onChange }) => {
   const [busy, setBusy] = useState(null);
   const run = async (kind) => {
     setBusy(kind);
@@ -87,15 +80,9 @@ const ResultEntry = ({ cid, r, onChange }) => {
       </div>
       {r.video_url && <video src={fileUrl(r.video_url)} controls playsInline loop className="w-full max-w-xl aspect-video gold-frame bg-void" data-testid={`feed-video-${r.request_id}`} />}
       {r.image_url && !r.video_url && <img src={fileUrl(r.image_url)} alt="" className="w-full max-w-xl aspect-[3/2] object-cover gold-frame" data-testid={`feed-image-${r.request_id}`} />}
-      {r.narration && (
-        <div className="bg-surface/40 border border-line p-4" data-testid={`feed-narration-${r.request_id}`}>
-          <p className="tactical-label !text-arcane mb-1">AI narration · not engine fact</p>
-          <p className="font-prose text-lg text-ash whitespace-pre-line">{r.narration}</p>
-        </div>
-      )}
+      <NarrationBlock cid={cid} r={r} onChange={onChange} />
       <div className="flex flex-wrap gap-4">
-        {!r.narration && <Tool onClick={() => run("narrate")} icon={Feather} label="Narrate (AI)" busy={busy === "narrate"} testid={`feed-narrate-${r.request_id}`} />}
-        <Tool onClick={() => play(r.narration || r.text)} icon={Volume2} label="Read aloud" testid={`feed-read-${r.request_id}`} />
+        <Tool onClick={() => speak(resultSegments(r, receipts))} icon={Volume2} label="Read aloud" testid={`feed-read-${r.request_id}`} />
         {r.image_url && !r.video_url && <Animate cid={cid} r={r} onChange={onChange} />}
         {!r.image_url && <Tool onClick={() => run("paint")} icon={ImageIcon} label="Paint this moment" busy={busy === "paint"} testid={`feed-paint-${r.request_id}`} />}
       </div>
@@ -103,14 +90,35 @@ const ResultEntry = ({ cid, r, onChange }) => {
   );
 };
 
-export const StoryFeed = ({ cid, view, results, onChange }) => {
+// Testimony the engine attributes to a speaker (record.originator); read in that speaker's voice.
+const Heard = ({ view }) => {
+  const records = (view.communication_control?.received_sources?.records || []).filter((x) => x.originator && x.text);
+  if (!records.length) return null;
+  const people = view.settlement?.people || [];
+  const name = (id) => people.find((p) => typeof p === "string" && p.toLowerCase().split(" ").includes(id)) || id.charAt(0).toUpperCase() + id.slice(1);
+  return (
+    <section className="space-y-2" data-testid="feed-heard">
+      <p className="tactical-label">Heard · received testimony</p>
+      {records.map((x) => (
+        <p key={x.record_id} className="font-prose text-lg text-ash flex flex-wrap items-baseline gap-x-3" data-testid={`feed-heard-${x.record_id}`}>
+          <span><span className="text-gold">{name(x.originator)}:</span> “{x.text}”</span>
+          <Tool onClick={() => speak([{ text: x.text, speaker: x.originator }])} icon={Volume2} label="Read aloud" testid={`feed-heard-read-${x.record_id}`} />
+        </p>
+      ))}
+    </section>
+  );
+};
+
+export const StoryFeed = ({ cid, view, results, loaded = true, onChange }) => {
   const blocks = view.opening?.blocks || [];
   const receipts = view.settlement?.receipts || [];
   const [autoRead, setAutoRead] = useVoicePref("autoRead", false);
-  useAutoRead(results, autoRead);
+  const [autoNarrate, setAutoNarrate] = useVoicePref("autoNarrate", true);
+  useAutoRead(results, loaded, autoRead, receipts);
+  useAutoNarrate(cid, results, loaded, autoNarrate, onChange);
   return (
     <div className="space-y-8" data-testid="story-feed" aria-label="Your story, oldest to newest">
-      <AutoReadToggle on={autoRead} setOn={setAutoRead} />
+      <div className="flex flex-wrap gap-6"><AutoReadToggle on={autoRead} setOn={setAutoRead} /><AutoNarrateToggle on={autoNarrate} setOn={setAutoNarrate} /></div>
       {(blocks.length > 0 || receipts.length > 0) && (
         <section className="space-y-2" data-testid="feed-opening">
           <p className="tactical-label">Opening · received records</p>
@@ -118,7 +126,8 @@ export const StoryFeed = ({ cid, view, results, onChange }) => {
           {receipts.map((x, i) => <p key={`r${i}`} className="font-prose text-lg text-ash whitespace-pre-line">{typeof x === "string" ? x : x.text || x.summary}</p>)}
         </section>
       )}
-      {results.map((r) => <ResultEntry key={r.request_id} cid={cid} r={r} onChange={onChange} />)}
+      <Heard view={view} />
+      {results.map((r) => <ResultEntry key={r.request_id} cid={cid} r={r} receipts={receipts} onChange={onChange} />)}
     </div>
   );
 };

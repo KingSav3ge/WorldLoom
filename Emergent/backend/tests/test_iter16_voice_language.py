@@ -62,7 +62,7 @@ def test_stt_language_fr_accepted(headers, audio):
 def test_stt_invalid_language_400(headers, audio, bad):
     r = _stt(headers, audio, bad)
     assert r.status_code == 400, r.text
-    assert "two-letter" in r.json()["detail"]
+    assert "does not support the language code" in r.json()["detail"]
 
 
 def test_stt_empty_file_400(headers):
