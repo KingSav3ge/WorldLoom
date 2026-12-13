@@ -247,6 +247,12 @@ def _learn(game, who, fact):
     del k[:-2000]
 
 
+def clock_now(game):
+    """The time of day where the player's household lives: the engine's one 24-hour clock (clock.py)."""
+    import clock
+    return clock.of_world(game['rw']['places'][game['player']['sid']]['world'])
+
+
 def _hour_of_day(game):
     w = game['rw']['places'][game['player']['sid']]['world']
     return (w['seconds'] % DAY) // HOUR
@@ -672,6 +678,7 @@ def command(game, request_id, verb, **args):
         return {'request_id': request_id, 'verb': verb, 'committed': False, 'reason': f'unknown verb {verb}'}
     snapshot = copy.deepcopy({k: v for k, v in game.items() if k != 'receipts'})
     day_before = game['rw']['region']['day']
+    began = clock_now(game)
     try:
         if verb == 'wait':
             result = wait(game, **args)
@@ -698,7 +705,8 @@ def command(game, request_id, verb, **args):
         return receipt
     committed = not (verb == 'act' and result.get('committed') is False)
     receipt = {'request_id': request_id, 'verb': verb, 'args': args, 'committed': committed, 'result': result,
-               'day': game['rw']['region']['day'], 'digest': _digest(game)}
+               'day': game['rw']['region']['day'], 'digest': _digest(game),
+               'began': began, 'clock': clock_now(game)}
     game['receipts'][request_id] = receipt
     game['log'].append({'request_id': request_id, 'verb': verb, 'args': args, 'day_before': day_before,
                         'digest': receipt['digest']})
@@ -761,7 +769,8 @@ def household(game):
         'projects': [{'type': p['type'], 'status': p['status'], 'labour_left_hours': p['labour_left'] // HOUR,
                       'needed': p['needed']} for p in w['projects'].values() if p.get('for') == hid or p['owner'] == hid],
         'home': w['households'][hid].get('home_building'), 'routine': game['player']['routine'],
-        'at': game['player']['at'], 'day': game['rw']['region']['day'], 'hour': _hour_of_day(game)}
+        'at': game['player']['at'], 'day': game['rw']['region']['day'], 'hour': _hour_of_day(game),
+        'clock': clock_now(game)}
 
 
 def household_sheet(game, limit=None):

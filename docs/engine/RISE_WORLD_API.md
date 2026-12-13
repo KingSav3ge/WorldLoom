@@ -235,7 +235,7 @@ from the campaign's template, and not where someone is once they are out of sigh
 |---|---|
 | `schema` | `fulcrum-people-1` |
 | `campaign` | `rise-settlement` (the first Rise) or `core` (dated starts) |
-| `actor`, `elapsed_seconds` | whose view this is; the game's clock, or null where the campaign has none |
+| `actor`, `elapsed_seconds`, `clock` | whose view this is; the game's seconds, or null where the campaign has none; the time of day now (a clock reading, below), or null in a game without a clock |
 | `sections` | `known`, `obligations`, `relationship`: each `{available, note}`. Not available means the engine keeps no such record here, with the reason in `note` |
 | `people[]` | one entry per person known, in the order first met |
 
@@ -279,10 +279,13 @@ Each `obligations` entry has `id`, `to`, `to_name`, `kind`, `direction`, `status
 
 An offer of Oren's that the founder has not yet heard is not listed, as in the household sheet.
 
-**Times.** Receipts carry the game clock, so everything from the first Rise's receipts has `at_seconds`.
-Conversation takes no game time under the present rules and its records carry only the engine's order number,
-so spoken words after the start have `at_seconds` null and `at_sequence` set. Records from the opening have
-`at_start` true and `at_seconds` 0.
+**Times.** Every dated entry has `at_seconds` (the game's own seconds) and, since 13 December 2026, a time of
+day beside it: `at_clock`, `last_at_clock`, `first_met_clock`, `since_clock` and `due_clock`, each a clock stamp
+(see "The 24-hour clock" below) or null in a game started without a clock. Spoken words now have `at_seconds`
+too: in a game with a clock a conversation is stamped when it happens, and in any other first-Rise game it is
+placed exactly by its order (time there moves only inside the founder's actions, and each leaves a receipt with
+its seconds). The view's own `clock` is the time now. Records from the opening have `at_start` true and
+`at_seconds` 0. In the dated starts (campaign `core`) spoken words still have `at_seconds` null.
 
 **Older saves.** A save without a kind of record gives the view with what it has, and a section it cannot
 fill is marked not available. Receipts from before 11 December have no speaker labels, so they add nothing to
@@ -290,3 +293,63 @@ fill is marked not available. Receipts from before 11 December have no speaker l
 
 **Not covered.** Rise on the living duchy (`rise_world`) keeps no record of whom the founder has met, only
 who is present now (`rise_world.people`). A people view there needs that record to be built first.
+
+## The 24-hour clock (`fulcrum-clock-1`, 13 December 2026)
+
+Module: `FulcrumEngine/runtime/clock.py`, numbers in `FulcrumEngine/data/clock.json`. Asked for by the user on
+13 December 2026: one clock for the whole engine that gives the hour and minute, and that conversations are
+timed by.
+
+Every game already counted seconds; none gave a shared time of day. The living world worked out an hour for
+itself in several places, and the first Rise had elapsed seconds with no time of day at all. The clock reads
+those same seconds, the same way everywhere. It moves nothing and decides nothing.
+
+**A clock stamp** (beside any dated entry):
+
+| Field | Meaning |
+|---|---|
+| `day` | the day of the game, 0 for the first; turns at midnight |
+| `hour`, `minute`, `second` | the time of day, 0 to 23 and 0 to 59 |
+| `text` | `"HH:MM"`, ready to show, for example `"14:05"` |
+| `text_seconds` | `"HH:MM:SS"`, for example `"14:05:09"`: the clock counts whole seconds, so anything shorter than a minute is timed exactly |
+| `part` | the part of the day: `morning` (06:00 to 12:00), `afternoon` (12:00 to 18:00), `evening` (18:00 to 22:00) or `night` (22:00 to 06:00). A name only: no rule acts on it |
+
+**A clock reading** (a view's `clock`, the time now) is a stamp plus `schema` (`fulcrum-clock-1`), `profile`
+(`living-world` or `clock-1`), `elapsed_seconds` (the game's own counter) and `second_of_day`.
+
+**Where it appears**
+
+| Game | Where | Field |
+|---|---|---|
+| Rise on the living duchy | `household(game)`, `household_sheet(game)` | `clock` (now) |
+| | each command receipt | `began` and `clock`: the time the command started and ended |
+| | `household_sheet` ledger entries | `at_clock` beside `at_seconds` |
+| | `rise_world.clock_now(game)` | the reading on its own |
+| First Rise, started with `clock_profile` | `household_view.settlement_household` | `clock` (now); ledger entries `at_clock`; debts `since_clock`, `due_clock` |
+| | `household_view.settlement_receipts` | `clock` on every receipt |
+| | `people_view.people` | `clock` (now) and the stamps listed under "Times" above |
+| | a conversation's result (`communication_contract`) | `elapsed_status: "clocked"`, `elapsed_seconds` (when it began), `duration_seconds` (how long it took), `clock` |
+| First Rise, started without it | all of the above | the same fields, null: the game has elapsed seconds and no time of day |
+
+The living duchy has always counted from midnight of day 0, so its clock needs no opt-in and old saves read
+correctly: `clock.hour` equals the existing `hour`, and `clock.day` the existing `day`.
+
+**Opting in (first Rise).** Add `"clock_profile": "clock-1"` to the setup choices, beside `needs_profile`. The
+review then shows `clock_setup` (the rules), and the rules are copied into the save, so a game keeps the clock
+it began with. Without the choice nothing changes: same review, same save, same results as before. An existing
+save cannot gain a clock afterwards, because the hour it began at was never recorded.
+
+**Conversations.** In a clocked game each exchange is stamped with the time it began (`elapsed_seconds`, and
+`clock` for the time of day) and how long it took (`duration_seconds`). It takes 2 seconds for every word the
+speaker says (30 words a minute), with no rounding and no minimum: 5 words take 10 seconds, 45 take 1 minute
+30, 150 take 5 minutes. The world carries on meanwhile: meals fall due, work goes on, the steward's inspection comes round,
+so the game's clock after a conversation is later than before it. A repeated request passes no more time. The
+app should show the player that talking takes time (the result's `duration_seconds`).
+
+**The rules (`clock-1`, chosen by the user on 13 December 2026).** The first Rise opens at 06:00; a conversation
+takes 2 seconds a word (30 words a minute), counted by the second; the day has the four parts above. The record of the choices and
+the options put is in LIVING_WORLD_DESIGN.md, "The 24-hour clock".
+
+**Not covered.** The dated starts (1415 and the others) keep no seconds counter, so they have no clock.
+Conversations in the living duchy (free text) were already stamped with the settlement's seconds;
+`clock.world_stamp(seconds)` gives their time of day. Time there still moves a whole hour at a time.

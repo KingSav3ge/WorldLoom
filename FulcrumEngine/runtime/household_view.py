@@ -14,6 +14,8 @@ reason, so the app can say so instead of guessing or showing an empty list as if
 """
 import copy
 
+import clock
+
 SCHEMA = 'fulcrum-household-1'
 SECTIONS = ('health', 'skills', 'ledger', 'animals')
 ENTRY_LIMIT = 30  # how many ledger entries a view returns unless asked (a view size, not a game rule)
@@ -59,7 +61,8 @@ def settlement_receipts(s, actor):
     """
     records = s['settlement_receipts'].get(actor, {})
     order = sorted(records, key=lambda k: (records[k]['recorded_at'], records[k]['elapsed_seconds'], k))
-    return [{'id': key, **copy.deepcopy(records[key]), 'lines': receipt_lines(records[key])} for key in order]
+    return [{'id': key, **copy.deepcopy(records[key]), 'lines': receipt_lines(records[key]),
+             'clock': clock.settlement_stamp(s, records[key]['elapsed_seconds'])} for key in order]
 
 
 def _account_name(s, account):
@@ -97,6 +100,9 @@ def settlement_debts(s, h):
                       'status': d['status'], 'since_seconds': d.get('accepted_at', d['offered_at']),
                       'due_seconds': d.get('due_at')})
     debts.sort(key=lambda d: (d['since_seconds'], d['id']))
+    for debt in debts:
+        debt['since_clock'] = clock.settlement_stamp(s, debt['since_seconds'])
+        debt['due_clock'] = clock.settlement_stamp(s, debt['due_seconds'])
     return debts
 
 
@@ -130,17 +136,19 @@ def settlement_household(s, actor, limit=ENTRY_LIMIT):
         if h not in (t['from'], t['to']): continue
         coming_in = t['to'] == h
         other = t['from'] if coming_in else t['to']
-        entries.append({'id': key, 'at_seconds': t['elapsed_seconds'], 'direction': 'in' if coming_in else 'out',
+        entries.append({'id': key, 'at_seconds': t['elapsed_seconds'], 'at_clock': clock.settlement_stamp(s, t['elapsed_seconds']),
+                        'direction': 'in' if coming_in else 'out',
                         'material': t['material'], 'quantity': t['quantity'], 'unit': units.get(t['material']),
                         'with': other, 'with_name': _account_name(s, other), 'why': None})
     for key, f in s['material_flows'].items():
         if f.get('account') != h: continue
-        entries.append({'id': key, 'at_seconds': f['elapsed_seconds'], 'direction': 'used',
+        entries.append({'id': key, 'at_seconds': f['elapsed_seconds'], 'at_clock': clock.settlement_stamp(s, f['elapsed_seconds']),
+                        'direction': 'used',
                         'material': f['material'], 'quantity': f['quantity'], 'unit': units.get(f['material']),
                         'with': None, 'with_name': None, 'why': f['purpose']})
     entries.sort(key=lambda e: (e['at_seconds'], e['id']))
     return {'schema': SCHEMA, 'campaign': 'rise-settlement', 'name': household.get('name'),
-            'elapsed_seconds': now, 'members': members,
+            'elapsed_seconds': now, 'clock': clock.of_settlement(s), 'members': members,
             'sections': {'health': _section(False, _NOT_IN_THIS_RISE.format(what='health or injury')),
                          'skills': _section(False, _NOT_IN_THIS_RISE.format(what='stats or skills')),
                          'ledger': _section(True, 'This Rise has no coin: debts are owed in work, and goods move in whole portions and bundles.'),
@@ -192,7 +200,7 @@ def world_household(w, hid, player=None, limit=ENTRY_LIMIT):
         coming_in = t['to'] in own
         other = t['from'] if coming_in else t['to']
         text = money.display(t['quantity'], w['currency']) if t['material'] == 'money' else materials.display(t['material'], t['quantity'])
-        entries.append({'id': str(index), 'at_seconds': t['at'], 'day': t['at'] // 86400,
+        entries.append({'id': str(index), 'at_seconds': t['at'], 'at_clock': clock.world_stamp(t['at']), 'day': t['at'] // 86400,
                         'direction': 'in' if coming_in else 'out', 'material': t['material'],
                         'quantity': t['quantity'], 'text': text, 'with': other,
                         'with_name': w['households'].get(other, {}).get('name', other), 'why': t['why']})
@@ -202,7 +210,7 @@ def world_household(w, hid, player=None, limit=ENTRY_LIMIT):
         adults = len(animals._adults(w, herd, animals.species()[kind]))
         herds.append({'kind': kind, 'count': len(herd['born']), 'adults': adults, 'young': len(herd['born']) - adults})
     return {'schema': SCHEMA, 'campaign': 'rise-world', 'name': household.get('name'),
-            'elapsed_seconds': w['seconds'], 'members': members,
+            'elapsed_seconds': w['seconds'], 'clock': clock.of_world(w), 'members': members,
             'sections': {name: _section(True) for name in SECTIONS},
             'ledger': {'money': {'coins': coins, 'text': money.display(coins, w['currency'])}, 'debts': debts,
                        'entries_total': len(entries), 'entries': entries[-limit:] if limit else entries},

@@ -5,7 +5,7 @@
   "engine": {
     "repository": "https://github.com/KingSav3ge/Fulcrum-Engine.git",
     "branch": "main",
-    "commit": "81339995d4301ea2f1ce7bd143640eeb7fdb6418",
+    "commit": "e776ea1d4c87d5bfe2be32e94af0859362c4351e",
     "source_paths": [
       "FulcrumEngine",
       "docs/engine"
@@ -14,7 +14,7 @@
   "app": {
     "repository": "https://github.com/KingSav3ge/WorldLoom-APP-WEB.git",
     "branch": "main",
-    "commit": "d68560952392a967009a07aa2e639f34d6d28223",
+    "commit": "0b4c04b4ba11151d435dd8b0950d909b84f2a229",
     "source_paths": [
       "WorldWard",
       "Start-WorldWard.cmd"

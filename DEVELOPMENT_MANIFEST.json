@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "e7c7b48b7519d9d576d0f40f2f3c350ee6749bd2dcd7c5274fb389939a5bf6cb"
+      "sha256": "1ed3c3c1d8b747c5e25ad880eb6bc0e7bbc1685b0031b701ab50840aba2b795a"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 8394,
-      "sha256": "d9649a34bec35a0447623f88427ff81434d73589787c6e761060a2902786967b"
+      "bytes": 8971,
+      "sha256": "9b081ef95a71cfb08f80b9d73807a32cc0b4a8ed3b95dc1f6c065bb042f68c03"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1134,6 +1134,11 @@
       "sha256": "0dde4a1d719288ec600e79f702d3b956777046789de0314c31306c1637bce1f1"
     },
     {
+      "path": "FulcrumEngine/data/clock.json",
+      "bytes": 2472,
+      "sha256": "4a8aea65aab6d00e8a5e7e55cc1b2f5a46674bf3080430729b17878215a06b03"
+    },
+    {
       "path": "FulcrumEngine/data/coc_conditional_references.json",
       "bytes": 129602,
       "sha256": "1029549dfa8645e5c84cad46f50982ad3fb16cb8677b6ff583b588625a741058"
@@ -1490,8 +1495,8 @@
     },
     {
       "path": "FulcrumEngine/release.json",
-      "bytes": 50078,
-      "sha256": "76ee79c42caf1a126045d08d679e80b2305957ffdaa4b79c91372f1c21fa2772"
+      "bytes": 50261,
+      "sha256": "8601c420b15f080a1943afb2304421371a7dad98a34162112db2cc0079c68e6f"
     },
     {
       "path": "FulcrumEngine/runtime/abilities.py",
@@ -1534,14 +1539,19 @@
       "sha256": "15d3a7374e1bfe6575808fce1cb542fdde266825f7c4ee1d6dccb3f022a5811e"
     },
     {
+      "path": "FulcrumEngine/runtime/clock.py",
+      "bytes": 8261,
+      "sha256": "9281e0f267cc9e78b8480b4dc1de7687cc3cf24ccecf91fd575bbd2e8dea1adb"
+    },
+    {
       "path": "FulcrumEngine/runtime/communication_contract.py",
-      "bytes": 13188,
-      "sha256": "733ee353083706d2f7830195a5521f83876c737ac70d5386869c4bffb4ba5fe9"
+      "bytes": 13433,
+      "sha256": "d46a63d0a99c74d51692f74d711d92b9e1c327ebf5be13a7be556d8d8f0502eb"
     },
     {
       "path": "FulcrumEngine/runtime/communication_runtime.py",
-      "bytes": 13994,
-      "sha256": "c25286c3112e97b5dc392dbfd0549e9b10212196576ca5f11da3587bf606e9c3"
+      "bytes": 15010,
+      "sha256": "00bbeadc53abe4879f72c79d87a4a6262dc56109d6494d63660d226c5ce96f81"
     },
     {
       "path": "FulcrumEngine/runtime/community.py",
@@ -1645,8 +1655,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/household_view.py",
-      "bytes": 12245,
-      "sha256": "f5c31c98a09e11d0be0e400e51fe199d616a116c1ff2c6d027f90caf970115a1"
+      "bytes": 12789,
+      "sha256": "c42e0ffc699fea79821216017661cbe3213b085970c6bd2a785c80299cf7a473"
     },
     {
       "path": "FulcrumEngine/runtime/inference_accounting.py",
@@ -1715,8 +1725,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/people_view.py",
-      "bytes": 13788,
-      "sha256": "f694a1766455f4ba15eb7e3999aa78ad374d7e11724a5ad2613358039dc4aaf1"
+      "bytes": 14903,
+      "sha256": "652775d008c01cf1045e50f95e826bd47b640f18bc4dd27eccf8404e59503766"
     },
     {
       "path": "FulcrumEngine/runtime/phase_contract.py",
@@ -1870,8 +1880,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/rise_world.py",
-      "bytes": 39987,
-      "sha256": "b13334f25219fd882ada00edc10041c7d9c828d368866480c6bdd6b95e04e7b5"
+      "bytes": 40331,
+      "sha256": "8e80804261e3b8b6b3ae69ff3fdd525eb3e2f585e76656ec50c60afeaff24c13"
     },
     {
       "path": "FulcrumEngine/runtime/routine_format.py",
@@ -1910,13 +1920,13 @@
     },
     {
       "path": "FulcrumEngine/runtime/settlement_runtime.py",
-      "bytes": 53890,
-      "sha256": "eaf46159c82d65c592d7c5bb7ac1e9d0b6cdfe2b76b1653c6324a8d7cca08ce9"
+      "bytes": 53929,
+      "sha256": "47ab614fc8e24c023ca8ce4051df32b8ba490376f1d3551039a593a1e02220c5"
     },
     {
       "path": "FulcrumEngine/runtime/settlement_setup.py",
-      "bytes": 18471,
-      "sha256": "96de53802625e23242ef7bbee08be29df803060d5cde1d495bd1c80423e18e4a"
+      "bytes": 18956,
+      "sha256": "f0fce48f5d07c5b96fdec08e57e71920c4def96520c28052a70cfa2f6171d35e"
     },
     {
       "path": "FulcrumEngine/runtime/shared_runtime.py",
@@ -1997,6 +2007,11 @@
       "path": "FulcrumEngine/tests/test_character_background.py",
       "bytes": 7026,
       "sha256": "162e48c492aabcce64e6e446aed3e2d3bdb78548dbb4def7d64f4952e4f5d04a"
+    },
+    {
+      "path": "FulcrumEngine/tests/test_clock.py",
+      "bytes": 11063,
+      "sha256": "abb6226f56cc27fc46bf7fdefac13864939a86fcaea0a1d178f8de1d6d1d433c"
     },
     {
       "path": "FulcrumEngine/tests/test_communication_contract.py",
@@ -5240,8 +5255,8 @@
     },
     {
       "path": "docs/engine/LIVING_WORLD_DESIGN.md",
-      "bytes": 164585,
-      "sha256": "0f21a2c8070f95e571f2eb72ee91bbb10cfde3b752fa55892356476728815280"
+      "bytes": 167948,
+      "sha256": "f47a1e4f6afaccdc808db96a45a02d668a34de7de9ff5cb927ff353a036ac493"
     },
     {
       "path": "docs/engine/NEEDS_AND_RELIEF_RULES.md",
@@ -5310,8 +5325,8 @@
     },
     {
       "path": "docs/engine/RISE_WORLD_API.md",
-      "bytes": 21833,
-      "sha256": "eec7239c303a873fa5b67693b411e221763dd3a19ffa955227713e79afc2f733"
+      "bytes": 26586,
+      "sha256": "467327953a0ec27a4d562691720b7c7a9431721612ad822530b8ffcc1dcce97b"
     },
     {
       "path": "docs/engine/SHARED_SYSTEMS_API.md",
@@ -5455,8 +5470,8 @@
     },
     {
       "path": "docs/releases/CHANGES_3_5_9_10.md",
-      "bytes": 3143,
-      "sha256": "1baed9f4dc1e50a1d8dca4dd3f8374801b571227c6511086004c55639a573a13"
+      "bytes": 4700,
+      "sha256": "4a0805a974088281a21f3821a3497bb725af00c55f772e01947aa35e6d2950bd"
     },
     {
       "path": "docs/releases/CHANGES_3_5_9_2.md",

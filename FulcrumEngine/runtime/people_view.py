@@ -23,6 +23,8 @@ gets that section marked unavailable with a plain reason, instead of a failure o
 that looks like a fact.
 """
 import copy
+
+import clock as day_clock
 from types import SimpleNamespace
 
 SCHEMA = 'fulcrum-people-1'
@@ -88,6 +90,9 @@ def people(state, actor, limit=KNOWN_LIMIT):
     for key, evidence, sequence in _received(state, actor):
         at_start = key.startswith('setup:')
         seconds = 0 if at_start and clocked else None
+        if seconds is None and settlement:
+            # A conversation: the time it began (stamped under a clock profile, else placed by its order).
+            seconds = day_clock.seconds_at_sequence(state, sequence)
         speaker, subject = evidence.get('originator'), evidence.get('subject')
         if other(speaker):
             person(speaker)['known'].append({'id': 'evidence:' + key, 'at_seconds': seconds, 'at_sequence': sequence,
@@ -174,7 +179,9 @@ def people(state, actor, limit=KNOWN_LIMIT):
         person(partner)['obligations'].append({'id': 'offer:' + offer['offer_id'], 'to': partner, 'to_name': name(partner),
             'kind': 'offer', 'direction': 'you_offered' if offer['offerer'] == actor else 'they_offered',
             'status': offer['status'], 'open': offer['status'] == 'offered',
-            'terms': copy.deepcopy(offer['terms']), 'since_seconds': None, 'since_sequence': offer['proposed_at'],
+            'terms': copy.deepcopy(offer['terms']),
+            'since_seconds': day_clock.seconds_at_sequence(state, offer['proposed_at']) if settlement else None,
+            'since_sequence': offer['proposed_at'],
             'due_seconds': None})
 
     here = _location(state, actor)
@@ -194,11 +201,23 @@ def people(state, actor, limit=KNOWN_LIMIT):
             'known_total': len(known), 'known': known[-limit:] if limit else known,
             'said_to': sorted(record['said_to'], key=lambda e: (e['at_sequence'], e['id'])),
             'obligations': record['obligations']})
+    def at(seconds):
+        return day_clock.settlement_stamp(state, seconds) if settlement else None
+    for row in rows:
+        # The time of day of every dated entry (None in a game started without a clock).
+        row['first_met_clock'] = at(row['first_met_seconds'])
+        for entry in row['known']:
+            entry['at_clock'], entry['last_at_clock'] = at(entry['at_seconds']), at(entry['last_at_seconds'])
+        for entry in row['said_to']:
+            entry['at_clock'] = at(entry['at_seconds'])
+        row['obligations'] = [{**o, 'since_clock': at(o.get('since_seconds')), 'due_clock': at(o.get('due_seconds'))}
+                              for o in row['obligations']]
     rows.sort(key=lambda r: (r['first_met_sequence'] is None, r['first_met_sequence'] or 0, r['id']))
     has_records = isinstance(state.get('knowledge'), dict) and isinstance(state.get('evidence'), dict)
     deals = settlement or isinstance(state.get('communication_results'), dict)
     return {'schema': SCHEMA, 'campaign': 'rise-settlement' if settlement else 'core', 'actor': actor,
             'elapsed_seconds': state['elapsed_time']['seconds'] if clocked else None,
+            'clock': day_clock.of_settlement(state) if settlement else None,
             'sections': {'known': _section(has_records, None if has_records else _NO_RECORDS),
                          'obligations': _section(deals, None if deals else _NO_DEALS),
                          'relationship': _section(False, _NO_RELATIONSHIP)},

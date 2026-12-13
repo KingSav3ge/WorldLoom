@@ -758,6 +758,8 @@ def operate_settlement_action(core, s, at, p):
 
 
 def validate_settlement(s):
+    import clock
+    clock.validate(s)
     if 'settlement_model' not in s: return
     assert s['binding']['campaign_profile'] == 'rise'
     assert s['elapsed_time']['axis'] == 'settlement-seconds'

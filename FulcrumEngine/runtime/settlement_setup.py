@@ -5,6 +5,7 @@ The other eight families share this catalogue/preview contract and remain held
 until their missing content and providers have been qualified.
 """
 import copy
+import clock
 from irgs_reference import digest
 from core_world import CoreWorld
 
@@ -92,7 +93,7 @@ def templates():
 
 
 def preview(choices):
-    optional = {'offer_profile', 'needs_profile'}
+    optional = {'offer_profile', 'needs_profile', 'clock_profile'}
     if not isinstance(choices, dict) or not FIELDS <= set(choices) <= FIELDS | optional:
         raise ValueError('Review every setup field; unsupported choices cannot be inferred')
     choices = copy.deepcopy(choices)
@@ -100,6 +101,8 @@ def preview(choices):
         raise ValueError('Select a supported optional offer profile')
     if 'needs_profile' in choices and choices['needs_profile'] not in NEEDS_PROFILES:
         raise ValueError('Select a supported optional needs profile')
+    if 'clock_profile' in choices and choices['clock_profile'] not in clock.profiles():
+        raise ValueError('Select a supported optional clock profile')
     if choices['template_id'] != 'R00':
         raise ValueError('This start family has no qualified executable opening yet')
     for field in ('founder_name', 'household_name', 'settlement_name', 'region_name', 'date_label'):
@@ -140,6 +143,9 @@ def preview(choices):
             'notice': 'An offer grants no recipient consent, acceptance, transfer, reserved stock or NPC decision.'}
     if choices.get('needs_profile') in NEEDS_PROFILES:
         review['needs_setup'] = copy.deepcopy(NEEDS_PROFILES[choices['needs_profile']])
+    if 'clock_profile' in choices:
+        # Opt-in: the game keeps a 24-hour clock. The rules are copied into the review and the save.
+        review['clock_setup'] = clock.rules(choices['clock_profile'])
     review['review_digest'] = digest(review)
     return review
 
@@ -225,6 +231,8 @@ def initialize(choices, review_digest, campaign_id):
             s['oren_routine'] = {'next_start': rules['oren_work_start_seconds'],
                                  'next_end': rules['oren_work_start_seconds'] + rules['oren_work_seconds']}
             s['oren_deals'] = {}
+    if 'clock_profile' in c:
+        s['day_clock'] = copy.deepcopy(review['clock_setup'])
     s['households']['founder-home']['name'] = c['household_name']
     s['households']['oren-home']['name'] = 'Oren household'
     if 'mira-home' in s['households']: s['households']['mira-home']['name'] = 'Mira household'
