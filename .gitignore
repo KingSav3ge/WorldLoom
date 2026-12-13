@@ -29,3 +29,6 @@ Emergent/worldward_data/
 Emergent/frontend/node_modules/
 Emergent/backend/.env
 Emergent/worldward_notes/
+*.env
+credentials.json
+.credentials

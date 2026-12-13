@@ -1,0 +1,1 @@
+../Emergent/scripts/setup_worldward.sh
