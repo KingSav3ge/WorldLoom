@@ -1,0 +1,1495 @@
+{
+ "kind": "sustained_play",
+ "trigger": "engine refresh",
+ "tampered": false,
+ "started_at": "2026-12-13T16:55:40.126116+00:00",
+ "finished_at": "2026-12-13T16:57:12.620643+00:00",
+ "runtime_minutes": 1.54,
+ "engine": {
+  "edition": "3.5.9.9",
+  "build": {
+   "schema_version": 1,
+   "edition": "3.5.9.9",
+   "classification": "pre_alpha",
+   "app_manifest_sha256": "982c6441f12f6e559074207e4067f81aa223f917037d8b7488428499fe7c6e20",
+   "host_source_sha256": "0bf56150106eb3f980d56f072fcd55b7ae5679552782b7e7333689e034712b5f",
+   "engine_manifest_sha256": "3e463ee3dc09c5ed93c47c63db916905eb1833e12e1a4e28a0d71e3d79195557",
+   "engine_core_sha256": "9189cb9c6475f418569d1253e593034dc11bdc29d8a2ee6d3e532d442fec9a60",
+   "catalog_manifest_sha256": "bcc3594acb8d2c3a373f49f898070f5ff80dfd511fd903a7e69051c4bce53598",
+   "catalog_portfolio_sha256": "3358d38c5f58ed07db1d0f54343758206ef84e3b0efd8cb5704f24392593a80b"
+  }
+ },
+ "passed": true,
+ "assertions": {
+  "stock_conserved": {
+   "passed": true,
+   "failures": []
+  },
+  "no_dead_ends": {
+   "passed": true,
+   "failures": []
+  },
+  "rise_milestones": {
+   "passed": true,
+   "failures": []
+  },
+  "rise_three_days": {
+   "passed": true,
+   "failures": []
+  },
+  "feed_identical_after_reload": {
+   "passed": true,
+   "failures": []
+  },
+  "hyw_twenty_turns": {
+   "passed": true,
+   "failures": []
+  },
+  "journey_completed": {
+   "passed": true,
+   "failures": []
+  }
+ },
+ "engine_findings": {},
+ "summary": {
+  "steps": 80,
+  "rise_steps": 60,
+  "rise_in_game_hours": 73.0,
+  "hyw_turns": 20,
+  "dead_ends": 0,
+  "refused_attempts": 4,
+  "milestones": {
+   "camp_founded": 2,
+   "shelter_built": 4,
+   "hunger_handled": 16,
+   "fatigue_handled": 23,
+   "relief_taken": 11,
+   "foraged": 17,
+   "deal_accepted": 14,
+   "deal_completed": 22
+  },
+  "reloads": [
+   {
+    "game": "rise",
+    "feed_entries": 56,
+    "revision": 56
+   },
+   {
+    "game": "1415",
+    "feed_entries": 20,
+    "revision": 20
+   }
+  ],
+  "campaigns": {
+   "rise": "acfc7fc78d454cbac1c05419883ec82f",
+   "1415": "94580bcb7d1bc556e0008c3d104ec109"
+  }
+ },
+ "error": null,
+ "steps": [
+  {
+   "n": 1,
+   "game": "rise",
+   "action": "walk_clearing",
+   "title": "Walk to the clearing",
+   "status": "completed_successfully",
+   "engine_text": "You arrive at the clearing.\nJourney Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-ac6024e83ced4811",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 6,
+    "provision": null
+   }
+  },
+  {
+   "n": 2,
+   "game": "rise",
+   "action": "found",
+   "title": "Establish your named camp",
+   "status": "completed_successfully",
+   "engine_text": "You establish Fernhold. The path remains in use; the camp has no completed shelter yet.\nThe camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-8010b0c6cbd4457e",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 6,
+    "provision": null
+   }
+  },
+  {
+   "n": 3,
+   "game": "rise",
+   "action": "build",
+   "title": "Start building shelter yourself",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada begins the shelter work. Inputs are reserved; the shelter is not complete.\nJourney Ada's shelter project is active (0/3600 seconds worked). The camp has 1 residents and 0 completed shelter places. Shelter shortage: 1. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-4f13b6bba78046af",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 6,
+    "provision": null
+   }
+  },
+  {
+   "n": 4,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-190849e6232346ce",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 3,
+    "provision": null
+   }
+  },
+  {
+   "n": 5,
+   "game": "rise",
+   "action": "walk_commons",
+   "title": "Walk to the commons",
+   "status": "completed_successfully",
+   "engine_text": "You arrive at the commons.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-fcd45b40542a4576"
+  },
+  {
+   "n": 6,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-794e2953a2514d5d"
+  },
+  {
+   "n": 7,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-9bf56b9d104f4f3b"
+  },
+  {
+   "n": 8,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-5cb4f5a0ccc24fee"
+  },
+  {
+   "n": 9,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-f10d8932e6d64abe"
+  },
+  {
+   "n": 10,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3000 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: hungry (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-4847e95312694d6b"
+  },
+  {
+   "n": 11,
+   "game": "rise",
+   "action": "request_relief",
+   "title": "Ask Elin for relief",
+   "status": "completed_successfully",
+   "engine_text": "Elin lends 2 grain portions from the commons store, and you carry them to your household stores. You owe 1 hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: hungry (60 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-47db0ffaec8f4bf2"
+  },
+  {
+   "n": 12,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is held (0/43200 seconds worked). Journey Ada: hungry (60 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-cc6179c2649741df"
+  },
+  {
+   "n": 13,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nOren's repair project is active (0/43200 seconds worked). Journey Ada: hungry (60 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. Oren offers you 2 grain portions now for 2 hours of work on his repair, due within a day of accepting.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-559cfc57cefa4095"
+  },
+  {
+   "n": 14,
+   "game": "rise",
+   "action": "accept_deal",
+   "title": "Accept Oren’s offer",
+   "status": "completed_successfully",
+   "engine_text": "You accept. Oren gives you 2 grain portions, and you carry them to your stores. You owe him 2 hours of work on his repair within a day.\nOren's repair project is active (0/43200 seconds worked). Journey Ada: hungry (60 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 120 minutes of work on his repair, due in 1440 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-30d8f8f4f0634000"
+  },
+  {
+   "n": 15,
+   "game": "rise",
+   "action": "walk_clearing",
+   "title": "Walk to the clearing",
+   "status": "completed_successfully",
+   "engine_text": "You arrive at the clearing.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: hungry (60 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 120 minutes of work on his repair, due in 1435 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-32c7e468e5bf445e",
+   "stock": {
+    "grain": 16,
+    "available_grain": 14,
+    "timber": 3,
+    "provision": {
+     "at": 21600,
+     "deficit": 1,
+     "delivered": 0,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 16,
+   "game": "rise",
+   "action": "feed_household",
+   "title": "Feed your household",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada eat from the household stores. The protected seed grain is untouched.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (60 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 120 minutes of work on his repair, due in 1435 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-a462576ae22b40e3",
+   "stock": {
+    "grain": 15,
+    "available_grain": 13,
+    "timber": 3,
+    "provision": {
+     "at": 21600,
+     "deficit": 1,
+     "delivered": 0,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 17,
+   "game": "rise",
+   "action": "forage",
+   "title": "Forage at the clearing",
+   "status": "completed_successfully",
+   "engine_text": "You spend an hour foraging at the edge of the clearing and bring back 1 portion to your stores. The woods here could yield about 5 more.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (120 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 120 minutes of work on his repair, due in 1375 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-82947b030d9a463f",
+   "stock": {
+    "grain": 16,
+    "available_grain": 14,
+    "timber": 3,
+    "provision": {
+     "at": 21600,
+     "deficit": 1,
+     "delivered": 0,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 18,
+   "game": "rise",
+   "action": "walk_commons",
+   "title": "Walk to the commons",
+   "status": "completed_successfully",
+   "engine_text": "You arrive at the commons.\nOren's repair project is active (4200/43200 seconds worked). Journey Ada: fed and rested (120 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 120 minutes of work on his repair, due in 1370 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-3768151d168d4058"
+  },
+  {
+   "n": 19,
+   "game": "rise",
+   "action": "oren_work",
+   "title": "Work on Oren’s repair",
+   "status": "completed_successfully",
+   "engine_text": "You begin work on Oren’s repair. What you owe is settled only as the time is worked.\nOren's repair project is active (4200/43200 seconds worked). Journey Ada's labour project is active (0/3600 seconds worked). Journey Ada: fed and rested (120 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 120 minutes of work on his repair, due in 1370 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-81e39686b93e4508"
+  },
+  {
+   "n": 20,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's labour project is complete (3600/3600 seconds worked). Oren's repair project is active (11400/43200 seconds worked). Journey Ada: fed and rested (180 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 60 minutes of work on his repair, due in 1310 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-172f6eb7d99f4159"
+  },
+  {
+   "n": 21,
+   "game": "rise",
+   "action": "oren_work",
+   "title": "Work on Oren’s repair",
+   "status": "completed_successfully",
+   "engine_text": "You begin work on Oren’s repair. What you owe is settled only as the time is worked.\nJourney Ada's labour project is complete (3600/3600 seconds worked). Oren's repair project is active (11400/43200 seconds worked). Journey Ada's labour project is active (0/3600 seconds worked). Journey Ada: fed and rested (180 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain. You owe Oren 60 minutes of work on his repair, due in 1310 minutes.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-cae56d27cf974e1a"
+  },
+  {
+   "n": 22,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's labour project is complete (3600/3600 seconds worked). Journey Ada's labour project is complete (3600/3600 seconds worked). Oren's repair project is active (18600/43200 seconds worked). Journey Ada: tired (240 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-09a876b792374940"
+  },
+  {
+   "n": 23,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 4 hours without shelter. Fatigue is cleared. Hunger is not changed by resting.\nJourney Ada's labour project is complete (3600/3600 seconds worked). Journey Ada's labour project is complete (3600/3600 seconds worked). Oren's repair project is held (21600/43200 seconds worked). Journey Ada: hungry (0 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-4b865a7c1e6b4446"
+  },
+  {
+   "n": 24,
+   "game": "rise",
+   "action": "walk_clearing",
+   "title": "Walk to the clearing",
+   "status": "completed_successfully",
+   "engine_text": "You arrive at the clearing.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: hungry (0 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-17fee20c2f954ffb",
+   "stock": {
+    "grain": 16,
+    "available_grain": 14,
+    "timber": 3,
+    "provision": {
+     "at": 43200,
+     "deficit": 1,
+     "delivered": 0,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 25,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: hungry (0 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [
+    {
+     "action": "path_upkeep",
+     "engine_text": "This action was not accepted. No response was committed."
+    }
+   ],
+   "request_id": "journey-3b0b9b5b261e4b2a",
+   "stock": {
+    "grain": 16,
+    "available_grain": 14,
+    "timber": 3,
+    "provision": {
+     "at": 43200,
+     "deficit": 1,
+     "delivered": 0,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 26,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: hungry (0 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [
+    {
+     "action": "path_upkeep",
+     "engine_text": "This action was not accepted. No response was committed."
+    }
+   ],
+   "request_id": "journey-17b9002b1a624a20",
+   "stock": {
+    "grain": 16,
+    "available_grain": 14,
+    "timber": 3,
+    "provision": {
+     "at": 43200,
+     "deficit": 1,
+     "delivered": 0,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 27,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "2700 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [
+    {
+     "action": "path_upkeep",
+     "engine_text": "This action was not accepted. No response was committed."
+    }
+   ],
+   "request_id": "journey-a84a7ed060d448e6",
+   "stock": {
+    "grain": 15,
+    "available_grain": 13,
+    "timber": 3,
+    "provision": {
+     "at": 64800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 28,
+   "game": "rise",
+   "action": "path_upkeep",
+   "title": "Work on the footpath",
+   "status": "completed_successfully",
+   "engine_text": "You begin footpath upkeep at the clearing. The owed work is not finished until the time is worked.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is active (0/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest). You owe Steward Elin 60 minutes of footpath upkeep for relief grain.",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-2c722135246d4f1e",
+   "stock": {
+    "grain": 15,
+    "available_grain": 13,
+    "timber": 3,
+    "provision": {
+     "at": 64800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 29,
+   "game": "rise",
+   "action": "wait_hour",
+   "title": "Let one hour pass",
+   "status": "completed_successfully",
+   "engine_text": "3600 elapsed seconds pass. You retain control at this process boundary.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (60 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [
+    {
+     "action": "path_upkeep",
+     "engine_text": "This action was not accepted. No response was committed."
+    }
+   ],
+   "request_id": "journey-09978fe3fdbb4110",
+   "stock": {
+    "grain": 15,
+    "available_grain": 13,
+    "timber": 3,
+    "provision": {
+     "at": 64800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 30,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-99333403c979411e",
+   "stock": {
+    "grain": 15,
+    "available_grain": 13,
+    "timber": 3,
+    "provision": {
+     "at": 64800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 31,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-33adfa12e5b34a97",
+   "stock": {
+    "grain": 15,
+    "available_grain": 13,
+    "timber": 3,
+    "provision": {
+     "at": 64800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 32,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-2c104dce2ac74c17",
+   "stock": {
+    "grain": 14,
+    "available_grain": 12,
+    "timber": 3,
+    "provision": {
+     "at": 86400,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 33,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-33d8027445734278",
+   "stock": {
+    "grain": 14,
+    "available_grain": 12,
+    "timber": 3,
+    "provision": {
+     "at": 86400,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 34,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-8f1567c4580d404c",
+   "stock": {
+    "grain": 14,
+    "available_grain": 12,
+    "timber": 3,
+    "provision": {
+     "at": 86400,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 35,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-1d52273994544c9f",
+   "stock": {
+    "grain": 13,
+    "available_grain": 11,
+    "timber": 3,
+    "provision": {
+     "at": 108000,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 36,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-939e0391165b4f35",
+   "stock": {
+    "grain": 13,
+    "available_grain": 11,
+    "timber": 3,
+    "provision": {
+     "at": 108000,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 37,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-eedf877c7c9b4634",
+   "stock": {
+    "grain": 13,
+    "available_grain": 11,
+    "timber": 3,
+    "provision": {
+     "at": 108000,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 38,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-371c74f1fc784f66",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 3,
+    "provision": {
+     "at": 129600,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 39,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-563ef66db02c4e30",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 3,
+    "provision": {
+     "at": 129600,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 40,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-a76a2e6f2fe84d17",
+   "stock": {
+    "grain": 12,
+    "available_grain": 10,
+    "timber": 3,
+    "provision": {
+     "at": 129600,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 41,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-0b6895abd54043ae",
+   "stock": {
+    "grain": 11,
+    "available_grain": 9,
+    "timber": 3,
+    "provision": {
+     "at": 151200,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 42,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-ad10c48fffba4396",
+   "stock": {
+    "grain": 11,
+    "available_grain": 9,
+    "timber": 3,
+    "provision": {
+     "at": 151200,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 43,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-8eabafbe344b4d6d",
+   "stock": {
+    "grain": 11,
+    "available_grain": 9,
+    "timber": 3,
+    "provision": {
+     "at": 151200,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 44,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-6254eb2befcb4721",
+   "stock": {
+    "grain": 10,
+    "available_grain": 8,
+    "timber": 3,
+    "provision": {
+     "at": 172800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 45,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-efc59e608a3147d0",
+   "stock": {
+    "grain": 10,
+    "available_grain": 8,
+    "timber": 3,
+    "provision": {
+     "at": 172800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 46,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-acd6fc153f0041eb",
+   "stock": {
+    "grain": 10,
+    "available_grain": 8,
+    "timber": 3,
+    "provision": {
+     "at": 172800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 47,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-3c3254883de44103",
+   "stock": {
+    "grain": 9,
+    "available_grain": 7,
+    "timber": 3,
+    "provision": {
+     "at": 194400,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 48,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-a7df1e71f7ce4066",
+   "stock": {
+    "grain": 9,
+    "available_grain": 7,
+    "timber": 3,
+    "provision": {
+     "at": 194400,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 49,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-6c908e6be9ea41f3",
+   "stock": {
+    "grain": 9,
+    "available_grain": 7,
+    "timber": 3,
+    "provision": {
+     "at": 194400,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 50,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-2c44bf19ee8b43c3",
+   "stock": {
+    "grain": 8,
+    "available_grain": 6,
+    "timber": 3,
+    "provision": {
+     "at": 216000,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 51,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-bb629f08aa67489b",
+   "stock": {
+    "grain": 8,
+    "available_grain": 6,
+    "timber": 3,
+    "provision": {
+     "at": 216000,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 52,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-f24799c449c64eab",
+   "stock": {
+    "grain": 8,
+    "available_grain": 6,
+    "timber": 3,
+    "provision": {
+     "at": 216000,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 53,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-ba8017b392c745e1",
+   "stock": {
+    "grain": 7,
+    "available_grain": 5,
+    "timber": 3,
+    "provision": {
+     "at": 237600,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 54,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-fef8f5dcf5ed4096",
+   "stock": {
+    "grain": 7,
+    "available_grain": 5,
+    "timber": 3,
+    "provision": {
+     "at": 237600,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 55,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-232e59049dfb4e08",
+   "stock": {
+    "grain": 7,
+    "available_grain": 5,
+    "timber": 3,
+    "provision": {
+     "at": 237600,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 56,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-4c8e072458134c02",
+   "stock": {
+    "grain": 6,
+    "available_grain": 4,
+    "timber": 3,
+    "provision": {
+     "at": 259200,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 57,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-a13f47909b8c41e5",
+   "stock": {
+    "grain": 6,
+    "available_grain": 4,
+    "timber": 3,
+    "provision": {
+     "at": 259200,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 58,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-c7ca0855a64c4aa7",
+   "stock": {
+    "grain": 6,
+    "available_grain": 4,
+    "timber": 3,
+    "provision": {
+     "at": 259200,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 59,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-b8f61ccfa5d0400d",
+   "stock": {
+    "grain": 5,
+    "available_grain": 3,
+    "timber": 3,
+    "provision": {
+     "at": 280800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 60,
+   "game": "rise",
+   "action": "rest",
+   "title": "Rest",
+   "status": "completed_successfully",
+   "engine_text": "Journey Ada rest for 2 hours in your shelter. Fatigue is cleared.\nJourney Ada's shelter project is complete (3600/3600 seconds worked). Journey Ada's upkeep project is complete (3600/3600 seconds worked). The camp has 1 residents and 2 completed shelter places. Shelter shortage: 0. Journey Ada: fed and rested (0 of 240 work minutes since rest).",
+   "listed": 22,
+   "refused_first": [],
+   "request_id": "journey-68ea75eeabcf4d3e",
+   "stock": {
+    "grain": 5,
+    "available_grain": 3,
+    "timber": 3,
+    "provision": {
+     "at": 280800,
+     "deficit": 0,
+     "delivered": 1,
+     "demand": 1,
+     "household": "founder-home"
+    }
+   }
+  },
+  {
+   "n": 61,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. Elapsed time for this action: 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-e7603ff55a4e4b2a"
+  },
+  {
+   "n": 62,
+   "game": "1415",
+   "action": "quay-passage",
+   "title": "Take the covered passage",
+   "status": "completed_successfully",
+   "engine_text": "You reach the covered passage.\nThe covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay. The action advanced its supported elapsed axis by 45 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-e567c0f3b3584ef0"
+  },
+  {
+   "n": 63,
+   "game": "1415",
+   "action": "look-passage",
+   "title": "Look along the passage",
+   "status": "completed_successfully",
+   "engine_text": "You have looked along the covered passage.\nYou look along the passage. The way toward the receiving desk is visible, as is the way back to the quay. This tells you nothing about the expedition's stores or readiness. The action advanced its supported elapsed axis by 20 seconds.",
+   "listed": 3,
+   "refused_first": [],
+   "request_id": "journey-8d1068f70ee6472a"
+  },
+  {
+   "n": 64,
+   "game": "1415",
+   "action": "passage-desk",
+   "title": "Continue to the receiving desk",
+   "status": "completed_successfully",
+   "engine_text": "You reach the receiving desk.\nYou stand at the receiving desk. A tray is set aside for the sealed dispatch entrusted to you. The covered passage leads back to the quay. The committed elapsed span is 45 seconds.",
+   "listed": 3,
+   "refused_first": [],
+   "request_id": "journey-0cf0655c73784205"
+  },
+  {
+   "n": 65,
+   "game": "1415",
+   "action": "look-desk",
+   "title": "Inspect the receiving desk",
+   "status": "completed_successfully",
+   "engine_text": "You have inspected the receiving desk.\nYou inspect the receiving desk and identify the designated tray. Placing the dispatch there is permitted by your delivery instructions; it promises no pay or appointment. This action recorded 20 elapsed seconds.",
+   "listed": 3,
+   "refused_first": [],
+   "request_id": "journey-8a41c8cf967f4d35"
+  },
+  {
+   "n": 66,
+   "game": "1415",
+   "action": "deliver-dispatch",
+   "title": "Deliver the sealed dispatch",
+   "status": "completed_successfully",
+   "engine_text": "You place the sealed dispatch in the receiving clerk's tray. Your delivery is complete; no payment or appointment has been promised. Elapsed time for this action: 10 seconds.",
+   "listed": 3,
+   "refused_first": [],
+   "request_id": "journey-e30f5b56af5e45e1"
+  },
+  {
+   "n": 67,
+   "game": "1415",
+   "action": "desk-passage",
+   "title": "Return through the passage",
+   "status": "completed_successfully",
+   "engine_text": "You return to the covered passage.\nThe covered passage connects the quay to the receiving desk. You can continue to the desk or return to the quay. 45 seconds elapsed during this action.",
+   "listed": 3,
+   "refused_first": [],
+   "request_id": "journey-8bb5559931094a9f"
+  },
+  {
+   "n": 68,
+   "game": "1415",
+   "action": "passage-quay",
+   "title": "Return to the quay",
+   "status": "completed_successfully",
+   "engine_text": "You return to the embarkation quay.\nYou are on a quay beside preparations for departure. A covered passage leads toward a receiving desk; a gate offers a possible shorter way. This result records an elapsed span of 45 seconds.",
+   "listed": 3,
+   "refused_first": [],
+   "request_id": "journey-42ee1b529ee44e07"
+  },
+  {
+   "n": 69,
+   "game": "1415",
+   "action": "quay-shortcut",
+   "title": "Try the gate shortcut",
+   "status": "completed_unsuccessfully",
+   "engine_text": "The gate is closed against passage. You remain on the quay after spending 30 seconds trying the route.\nThe gate is closed against passage. You remain on the quay after spending 30 seconds trying the route. The action’s elapsed span totals 30 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-f00be47c7b8742c5"
+  },
+  {
+   "n": 70,
+   "game": "1415",
+   "action": "request-dispatch-help",
+   "title": "Ask the worker to carry the dispatch",
+   "status": "completed_successfully",
+   "engine_text": "The worker declines to take custody of the dispatch. 15 seconds elapsed during this action.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-920e59662ca8491f"
+  },
+  {
+   "n": 71,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. The action advanced its supported elapsed axis by 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-e08b6944c9b04374"
+  },
+  {
+   "n": 72,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. Elapsed time for this action: 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-cf5c6a9c2f854d20"
+  },
+  {
+   "n": 73,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. Recorded elapsed time for this action is 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-b341dec6316143cc"
+  },
+  {
+   "n": 74,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. This result records an elapsed span of 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-c856db1b98144fa0"
+  },
+  {
+   "n": 75,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. The action’s elapsed span totals 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-fafa868bf454426b"
+  },
+  {
+   "n": 76,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. The action advanced its supported elapsed axis by 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-618e51afd63f4215"
+  },
+  {
+   "n": 77,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. The action advanced its supported elapsed axis by 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-4a9424cf019c42c9"
+  },
+  {
+   "n": 78,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. The action’s elapsed span totals 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-3607ddc344c94b6c"
+  },
+  {
+   "n": 79,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. This action recorded 20 elapsed seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-2c475d6de6634acd"
+  },
+  {
+   "n": 80,
+   "game": "1415",
+   "action": "look-quay",
+   "title": "Look around the quay",
+   "status": "completed_successfully",
+   "engine_text": "You have looked around the quay.\nYou check your immediate surroundings. You can see the entrance to the covered passage and the quay gate. No search of stores or distant vessels has taken place. Recorded elapsed time for this action is 20 seconds.",
+   "listed": 4,
+   "refused_first": [],
+   "request_id": "journey-bb0b61ae6d264810"
+  }
+ ]
+}

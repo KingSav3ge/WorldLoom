@@ -21,7 +21,8 @@ This round: change the product name people see to **WorldLoom**, move the web ap
 | F-34 | Engine refreshed to WorldLoom 3.5.9.9 (main 6d946c0) through the existing vendor/refresh path, with refresh scripts pointing at `KingSav3ge/WorldLoom` | player | 1 |
 | F-35 | Play side panel "Last provision" shows the engine's newest provision (engine fix; the app removes any workaround and shows it) | player | 1 |
 | F-36 | Elin's and Oren's lines in Rise receipts are spoken in their own cast voices, using the engine's new per-line `lines` speaker field (narration lines stay in the narrator voice) | player | 1 |
-| F-37 | The household sheet (`fulcrum-household-1`) is passed through by the app's API so later screens can use it. No new household screen this round. | player | 1 |
+| F-37 | The household sheet (`fulcrum-household-1`) is passed through by the app's API | player | 1 |
+| F-38 | Household screen (built by Claude on the Emergent branch) merged in, kept intact and shown from the engine's household sheet; sections the engine marks available:false say so | player | 1 |
 
 ## Phases
 - Phase 1: rename, engine 3.5.9.9 and its three fixes → F-30..F-37. [requirement](phase1/requirement.md) · [journeys](phase1/journeys.md)

@@ -98,7 +98,7 @@ const Members = ({ members }) => (!members?.length ? <Empty testid="household-me
 // Health and Stats & skills: the engine's own note when the campaign has no such rules, else each member's record as given.
 const MemberRecords = ({ title, testid, section, members, keys }) => (
   <Section title={title} testid={testid}>
-    {section?.note && <Empty testid={`${testid}-note`}>{section.note}</Empty>}
+    {section && (section.note || !section.available) && <Empty testid={`${testid}-note`}>{section.note || "Not available yet in this campaign."}</Empty>}
     {section?.available && (members || []).map((m) => keys.map((key) => m[key] && typeof m[key] === "object" && (
       <dl key={`${m.id}-${key}`} data-testid={`${testid}-${m.id}-${key}`}>
         <p className="font-heading text-parchment mb-1">{m.name} · {key}</p>
@@ -145,7 +145,7 @@ const Ledger = ({ sheet }) => {
 
 const Animals = ({ sheet }) => (
   <Section title="Animals" testid="household-animals">
-    {sheet.sections?.animals?.note && <Empty testid="household-animals-note">{sheet.sections.animals.note}</Empty>}
+    {sheet.sections?.animals && (sheet.sections.animals.note || !sheet.sections.animals.available) && <Empty testid="household-animals-note">{sheet.sections.animals.note || "Not available yet in this campaign."}</Empty>}
     {sheet.sections?.animals?.available && (!(sheet.animals || []).length ? <Empty testid="household-animals-empty">The household keeps no animals.</Empty>
       : sheet.animals.map((a, i) => <dl key={a.id ?? i} data-testid={`household-animal-${i}`}>{Object.entries(a).map(([k, v]) => <Field key={k} k={words(k)} v={shown(v)} />)}</dl>))}
   </Section>

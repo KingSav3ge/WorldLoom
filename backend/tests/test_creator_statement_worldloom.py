@@ -1,6 +1,7 @@
 # JRN-95 / REQ-100..101: a creator downloads a monthly statement as CSV and PDF; files are named
 # worldloom-creator-statement-<month>.<ext> and the heading says "WorldLoom creator statement".
 # Uses a synthetic TEST_ creator and sale (no Stripe call); cleaned up softly afterwards.
+import base64
 import os
 import re
 import uuid
@@ -20,7 +21,10 @@ MONTH = "2026-11"
 
 def _pdf_text(data: bytes) -> str:
     out = []
-    for raw in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", data, re.S):
+    for raw in re.findall(rb"stream\r?\n(.*?)endstream", data, re.S):
+        raw = raw.strip()
+        if raw.endswith(b"~>"):  # reportlab: /ASCII85Decode then /FlateDecode
+            raw = base64.a85decode(raw.removeprefix(b"<~").removesuffix(b"~>"))
         try:
             out.append(zlib.decompress(raw).decode("latin-1"))
         except zlib.error:

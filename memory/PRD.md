@@ -161,3 +161,9 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - The app computes nothing: values are shown as given; seconds are only formatted as hours and minutes; underscores become spaces. No backend change.
 - Checked in a browser (1280 px and 360 px, no overflow, no console errors) with a real 3-day Rise game from the vendored 3.5.9.9 host and a stand-in for the account API. Not run: the backend test suite (needs the Emergent preview). No automated test was added for the tab.
 
+## 2026-12-13 (sync with origin/Emergent, Household tab check, statement fix)
+- Fetched origin/Emergent (0f23cb1) and origin/main (still 6d946c0) read-only with the GitHub connector token (not stored). Local Emergent fast-forwarded: origin already had a5ed540 + b156fca, plus Claude's 8125830 "Household tab on Play" (merged as PR #27). No conflicts. Engine stays 3.5.9.9 (refresh status current).
+- Household tab (Claude's): kept intact and already wired to `data.household` from `GET /api/ww/campaigns/{cid}`. One small addition: if a section is unavailable and the engine sends no note, it says "Not available yet in this campaign." (the engine's note is shown when present). Browser check on a 3-day Rise game: health, stats & skills, animals show the engine's notes; ledger and people filled; no WorldWard; no console warnings.
+- Statement 500 root cause: the fresh pod's venv lacked reportlab (also python-jose, ecdsa, rsa) though they are in requirements.txt; installed them. `tests/test_creator_statement_worldloom.py` passes for CSV and PDF (PDF text decoded from ASCII85+Flate streams). The '<span> in <option>' warning is gone (options now render a single string).
+- Tests: tests + e1_tests 158 passed / 2 failed only from running two forced-refresh tests at once (both pass alone); sustained play 7/7, 80 steps, no findings.
+
