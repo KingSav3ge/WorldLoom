@@ -1,0 +1,40 @@
+{
+  "summary": "First run for the WorldLoom Expo mobile app. Backend: 14/14 pytest checks pass against the real engine and LLM (auth, library, start options/preview/create, listed-action prepare/execute/status, own-words declaration + withdraw, chronicle, heartbeat, AI suggest, AI narrate, archive/restore/trash/delete, rise preview/create). Mobile UI at 390x844: sign-in (wrong-password error and success), register, Library (build label, campaign rail, start cards, 37 century entries, reference worlds), start setup (guided 4 steps with Next/Back, detailed + recorded-person sheet, mode change, quick -> review sheet -> confirm -> Play), Play (chip fills composer, review dialog with Edit/Withdraw/Confirm, new feed result, own words -> unresolved intent banner -> Withdraw), AI Suggest (reason shown, chip selected), AI Narrate (narration labelled as not engine fact), Chronicle (area chips, search, empty state), Campaigns lifecycle including the delete-forever sheet, archived Play note and locked dock, Account details and sign-out, and Rise quick flow -> Play (settlement skin). Everything works except 2 functional issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/ww/campaigns/{cid}/chronicle?area=places", "issue": "Returns 400 'Unknown Chronicle area'. Engine 3.5.9.9 only accepts personal, biographies, relationships, institutions, timeline, archive (WorldWard/history_views.py AREAS). Pre-existing: the web app's Chronicle.jsx has the same Places chip."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "chronicle/[cid].tsx AREAS", "issue": "The Places chip always fails. React Query's default 3 retries leave a spinner for about 8 s, then show the 'Unknown Chronicle area' error block. Replace 'places' with a supported area (relationships, institutions or archive) or remove it. Consider retry:false for 4xx responses.", "testID": "chronicle-area-places", "priority": "HIGH"},
+      {"component": "src/components/campaigns.tsx CampaignRow", "issue": "campaign-open-<id> is disabled when status != 'active'. The Library rail also lists only active campaigns, so an archived campaign cannot be opened from the UI. The archived read-only Play view (play-archived-note, play-locked-dock), which works, is reachable only by deep link. The spec says archived campaigns open Play.", "testID": "campaign-open-<id>", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Play", "issues": ["Listed-action chips, the Suggest chip and the 'Narrate (AI)' button are 36px tall, under the 44px minimum touch target.", "Rise campaign scene title shows the raw lowercase id 'commons' (view.scene.title), not a display name."]},
+      {"screen": "Chronicle", "issues": ["Area chips are 36px tall, under 44px.", "Timeline, Personal and People show identical entries for these campaigns. This matches the engine's datasets, so it is not a mobile bug, but the tabs can look broken to users."]},
+      {"screen": "Sign-in", "issues": ["On web, a tap on 'Create account' in the first second after load was ignored (a hydration race); a later tap worked. Very minor."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_mobile_ww_api.py", "/app/test_reports/pytest/mobile_ww.xml"],
+  "action_items": [
+    "Fix the Chronicle Places area: replace 'places' with a supported engine area (relationships, institutions or archive) or remove the chip. The web Chronicle.jsx has the same bug.",
+    "Allow opening archived campaigns from the Campaigns tab (Play already renders the locked read-only view), or drop that expectation from the spec.",
+    "Optional: raise chip and Narrate touch targets to 44px; use a readable scene title for the Rise 'commons' scene."
+  ],
+  "critical_code_review_comments": [
+    "Composer.pick: deselecting a chip keeps its authored text in the composer, so a later review records it as 'Record as unresolved intent'. This may be intended, but the switch is silent.",
+    "Chronicle uses the default React Query retry (3) for every error, including 4xx. Add retry: (n, e) => !(e.status >= 400 && e.status < 500) && n < 2.",
+    "The supervisor 'frontend' program is FATAL because /app/frontend does not exist in this workspace. The mobile app is unaffected."
+  ],
+  "updated_files": ["/app/backend/tests/test_mobile_ww_api.py (new)"],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "~93% (all requested flows pass except Chronicle Places and opening archived campaigns from the list)"},
+  "seed_data_creation": "Created TEST_ campaigns (UI quick start 449f70..., UI rise 56c5e5..., plus pytest ones); all were deleted by id. Registered TEST users test_*@worldloom.dev and test_mob_*@worldloom.dev; there is no delete-user endpoint, so they remain. The tester's 'Will test' campaign was not modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with -p no:xdist -o addopts=\"\" because the backend pytest.ini enables xdist, which breaks the shared module state. After login, page.goto('/play/<cid>') works. Wait about 1.5 s for the sign-in screen to hydrate before tapping, and about 1.5 s for sheets to finish their slide-in before clicking buttons inside them.",
+  "rca_of_issue": "Places: mobile and web AREAS include 'places', but WorldWard history_views.AREAS has no 'places', so build_chronicle raises ValueError('Unknown Chronicle area') and the backend returns 400. Archived open: CampaignRow sets the Pressable to disabled={c.status !== 'active'}."
+}
