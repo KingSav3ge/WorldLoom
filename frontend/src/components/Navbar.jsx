@@ -5,7 +5,7 @@ import { Sparkle } from "lucide-react";
 const links = [
   { label: "Manifesto", href: "#manifesto", testid: "nav-manifesto-link" },
   { label: "WorldLoom", href: "#worldloom", testid: "nav-worldloom-link" },
-  { label: "Fulcrum Engine", href: "#fulcrum", testid: "nav-fulcrum-link" },
+  { label: "Engine", href: "#fulcrum", testid: "nav-fulcrum-link" },
   { label: "Waitlist", href: "#waitlist", testid: "nav-waitlist-link" },
 ];
 
@@ -27,9 +27,12 @@ export const Navbar = () => {
         scrolled ? "bg-[#080a10]/85 border-amber-400/15" : "bg-transparent border-transparent"
       }`}
     >
-      <a href="#top" data-testid="nav-logo" className="font-display font-800 tracking-[0.18em] text-base md:text-lg text-slate-100 font-bold">
-        T<span className="text-gold">!</span>DEMARCH
-        <span className="hidden sm:inline text-[10px] font-mono text-slate-500 tracking-[0.3em] ml-3 align-middle">STUDIOS</span>
+      <a href="#top" data-testid="nav-logo" className="flex items-center gap-3">
+        <img src="/tidemarch-logo.webp" alt="T!DEMARCH Studios logo" className="h-9 w-9 rounded-full border border-gold/30 object-cover" />
+        <span className="font-display tracking-[0.18em] text-base md:text-lg text-slate-100 font-bold">
+          T<span className="text-gold">!</span>DEMARCH
+          <span className="hidden sm:inline text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-3 align-middle">STUDIOS</span>
+        </span>
       </a>
 
       <nav className="hidden lg:flex items-center gap-8">
@@ -56,7 +59,7 @@ export const Navbar = () => {
           className="btn-sheen inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/10 px-5 py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-[#06070B] transition-colors duration-300"
         >
           <Sparkle className="h-3.5 w-3.5" />
-          Access Loom
+          Access the Loom
         </a>
       </div>
     </motion.header>

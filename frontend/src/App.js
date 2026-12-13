@@ -1,15 +1,18 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "@/App.css";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
 import { WorldLoom } from "./components/WorldLoom";
+import { EngineShowcase } from "./components/EngineShowcase";
 import { Manifesto } from "./components/Manifesto";
 import { Waitlist } from "./components/Waitlist";
 import { Footer } from "./components/Footer";
+import Admin from "./components/Admin";
 
-function App() {
+function Landing() {
   useEffect(() => {
     const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1.05 });
     let raf;
@@ -44,11 +47,23 @@ function App() {
         <Hero />
         <Marquee />
         <WorldLoom />
+        <EngineShowcase />
         <Manifesto />
         <Waitlist />
       </main>
       <Footer />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/admin" element={<Admin />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

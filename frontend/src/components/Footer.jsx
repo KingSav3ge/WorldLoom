@@ -13,9 +13,12 @@ export const Footer = () => (
 
     <div className="relative -mt-6 md:-mt-12 flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
       <div>
-        <p className="font-display font-bold tracking-[0.18em] text-slate-200">
-          T<span className="text-gold">!</span>DEMARCH <span className="text-[10px] font-mono text-slate-500 tracking-[0.3em] ml-2">STUDIOS</span>
-        </p>
+        <div className="flex items-center gap-3">
+          <img src="/tidemarch-logo.webp" alt="T!DEMARCH Studios logo" className="h-10 w-10 rounded-full border border-gold/30 object-cover" />
+          <p className="font-display font-bold tracking-[0.18em] text-slate-200">
+            T<span className="text-gold">!</span>DEMARCH <span className="text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-2">STUDIOS</span>
+          </p>
+        </div>
         <p className="mt-3 max-w-sm text-xs leading-relaxed text-slate-500">
           A software & game studio weaving living worlds. Home of WorldLoom and the Fulcrum Engine.
         </p>

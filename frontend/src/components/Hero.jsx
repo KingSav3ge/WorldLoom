@@ -78,6 +78,7 @@ export const Hero = () => {
           Our first project, <span className="text-slate-200">WorldLoom</span>, is an interactive
           role-playing game narrated by a generative A.I. game master — the living go-between
           for the player and the <span className="text-gold">Fulcrum Engine</span> that runs the world.
+          A real engine under the story. Built for every kind of player.
         </motion.p>
 
         <motion.div

@@ -74,6 +74,7 @@ export const FulcrumCard = () => {
         </h3>
         <p className="mt-2 text-sm text-slate-400 leading-relaxed">
           A deterministic world-simulation core that keeps thousands of branching narratives coherent — while the A.I. game master improvises on top of it.
+          {" "}<a href="#fulcrum" data-testid="fulcrum-showcase-link" className="text-prism-cyan hover:text-gold transition-colors duration-300">See everything it tracks →</a>
         </p>
         <div className="mt-8 flex flex-col gap-6">
           {METRICS.map((m) => (

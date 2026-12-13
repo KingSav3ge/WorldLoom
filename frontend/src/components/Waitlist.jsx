@@ -103,6 +103,11 @@ export const Waitlist = () => {
                 <p className="mt-4 text-[11px] font-mono tracking-[0.2em] text-slate-600">
                   {result.count} weavers in the loom
                 </p>
+                <p data-testid="waitlist-email-status" className="mt-2 text-[11px] font-mono tracking-[0.15em] text-slate-500">
+                  {result.email_sent
+                    ? "— Your Weaver Pass is flying to your inbox —"
+                    : "— Confirmation email will follow once the mail loom is lit —"}
+                </p>
               </motion.div>
             ) : (
               <motion.form

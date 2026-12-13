@@ -33,7 +33,7 @@ export const WorldLoom = () => (
         className="mt-6 text-sm md:text-base leading-relaxed text-slate-400"
       >
         WorldLoom pairs a generative A.I. game master with the deterministic Fulcrum Engine —
-        so every story is improvised, and every consequence is real.
+        so every story is improvised, and every consequence is real. Designed to welcome all players.
       </motion.p>
     </div>
 
