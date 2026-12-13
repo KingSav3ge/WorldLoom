@@ -1,0 +1,215 @@
+import asyncio
+import logging
+import os
+import re
+import secrets
+import uuid
+from contextlib import suppress
+from datetime import datetime, timezone
+from html import escape
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, field_validator
+from pymongo import ASCENDING, DESCENDING, IndexModel
+from starlette.middleware.cors import CORSMiddleware
+
+from emailer import EMAIL_FROM_NAME, send_email
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+SITE_URL = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
+admin_sessions: set[str] = set()
+
+INDEXES: dict[str, list[IndexModel]] = {
+    "waitlist": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("email", ASCENDING)], name="email", unique=True),
+        IndexModel([("created_at", DESCENDING)], name="created_at_desc"),
+    ],
+}
+
+
+async def ensure_indexes() -> None:
+    for collection, models in INDEXES.items():
+        for model in models:
+            try:
+                await db[collection].create_indexes([model])
+            except Exception as exc:
+                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
+
+
+app = FastAPI()
+api_router = APIRouter(prefix="/api")
+bearer = HTTPBearer()
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+ROLES = {"archivist", "catalyst", "weft-walker"}
+ROLE_NAMES = {"archivist": "Archivist", "catalyst": "Catalyst", "weft-walker": "Weft-Walker"}
+
+
+class WaitlistCreate(BaseModel):
+    email: str
+    role: str = "weft-walker"
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not EMAIL_RE.match(v):
+            raise ValueError("invalid email")
+        return v
+
+    @field_validator("role")
+    @classmethod
+    def valid_role(cls, v: str) -> str:
+        v = v.strip().lower()
+        return v if v in ROLES else "weft-walker"
+
+
+class WaitlistEntry(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    role: str
+    passcode: str = Field(default_factory=lambda: f"WVR-{uuid.uuid4().hex[:6].upper()}")
+    email_sent: bool = False
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class AdminLogin(BaseModel):
+    password: str
+
+
+def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
+    if cred.credentials not in admin_sessions:
+        raise HTTPException(401, "Unauthorized")
+    return cred.credentials
+
+
+def welcome_email_html(email: str, role: str, passcode: str) -> str:
+    e_email, e_role, e_pass, e_brand = escape(email), escape(ROLE_NAMES.get(role, role)), escape(passcode), escape(EMAIL_FROM_NAME)
+    waitlist_link = f"{SITE_URL}/#waitlist" if SITE_URL else None
+    cta = (f'<tr><td align="center" style="padding:8px 0 28px">'
+           f'<a href="{waitlist_link}" style="display:inline-block;background:#F5C451;color:#06070B;'
+           f'font-family:Arial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;'
+           f'text-decoration:none;padding:14px 32px;border-radius:999px">Return to the Loom</a></td></tr>') if waitlist_link else ""
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#06070B;padding:32px 16px">'
+        '<tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#0A0D14;border:1px solid #2a2416;border-radius:16px">'
+        '<tr><td align="center" style="padding:40px 40px 8px">'
+        f'<div style="font-family:Georgia,serif;font-size:13px;letter-spacing:5px;color:#F5C451">T!DEMARCH STUDIOS</div>'
+        f'<div style="font-family:Georgia,serif;font-size:28px;color:#F8FAFC;padding-top:18px">Your thread is woven in</div>'
+        '</td></tr>'
+        '<tr><td style="padding:16px 40px;font-family:Arial,sans-serif;font-size:14px;line-height:22px;color:#CBD5E1">'
+        f'Weaver <strong style="color:#F8FAFC">{e_email}</strong>, the Loom has taken your thread. '
+        f'You walk the path of the <strong style="color:#F5C451">{e_role}</strong> — when WorldLoom opens its gates, '
+        'your name will already be written in the weave.'
+        '</td></tr>'
+        '<tr><td align="center" style="padding:8px 0 8px">'
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid #F5C451;border-radius:12px;background:#06070B">'
+        f'<tr><td style="padding:18px 36px;font-family:Courier,monospace;font-size:16px;letter-spacing:4px;color:#F5C451">WEAVER PASS // {e_pass}</td></tr>'
+        '</table></td></tr>'
+        '<tr><td align="center" style="padding:10px 40px 4px;font-family:Arial,sans-serif;font-size:12px;color:#64748B">'
+        'Keep this passcode close. It marks your place in the weave.</td></tr>'
+        f'{cta}'
+        '<tr><td style="padding:0 40px 32px;font-family:Arial,sans-serif;font-size:11px;line-height:18px;color:#475569">'
+        f'Sent by {e_brand} — a software &amp; game studio weaving living worlds. '
+        'We never ask for your password or card details by email.</td></tr>'
+        '</table></td></tr></table>'
+    )
+
+
+@api_router.get("/")
+async def root():
+    return {"message": "T!DEMARCH Studios API"}
+
+
+@api_router.post("/waitlist", status_code=201)
+async def join_waitlist(input: WaitlistCreate):
+    existing = await db.waitlist.find_one({"email": input.email}, {"_id": 0})
+    if existing:
+        return {"entry": existing, "already_registered": True, "email_sent": existing.get("email_sent", False),
+                "count": await db.waitlist.count_documents({})}
+    entry = WaitlistEntry(email=input.email, role=input.role)
+    await db.waitlist.insert_one(entry.model_dump())
+    email_sent = False
+    try:
+        await send_email(to=[entry.email], subject=f"Your Weaver Pass — {entry.passcode}",
+                         html=welcome_email_html(entry.email, entry.role, entry.passcode),
+                         idempotency_key=f"waitlist-welcome-{entry.id}")
+        email_sent = True
+        await db.waitlist.update_one({"id": entry.id}, {"$set": {"email_sent": True}})
+    except HTTPException as exc:
+        logging.getLogger(__name__).warning("welcome email not sent for %s: %s", entry.email, exc.detail)
+    out = entry.model_dump()
+    out["email_sent"] = email_sent
+    return {"entry": out, "already_registered": False, "email_sent": email_sent,
+            "count": await db.waitlist.count_documents({})}
+
+
+@api_router.get("/waitlist/count")
+async def waitlist_count():
+    return {"count": await db.waitlist.count_documents({})}
+
+
+@api_router.post("/admin/login")
+async def admin_login(input: AdminLogin):
+    if not ADMIN_PASSWORD or not secrets.compare_digest(input.password, ADMIN_PASSWORD):
+        raise HTTPException(401, "Invalid password")
+    token = secrets.token_urlsafe(32)
+    admin_sessions.add(token)
+    return {"token": token}
+
+
+@api_router.get("/admin/signups")
+async def admin_signups(token: str = Depends(require_admin)):
+    docs = await db.waitlist.find({}, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    return {"signups": docs, "count": len(docs)}
+
+
+@api_router.get("/admin/export")
+async def admin_export(token: str = Depends(require_admin)):
+    docs = await db.waitlist.find({}, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    lines = ["email,role,passcode,email_sent,created_at"]
+    for d in docs:
+        lines.append(f"{d.get('email','')},{d.get('role','')},{d.get('passcode','')},{d.get('email_sent', False)},{d.get('created_at','')}")
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse("\n".join(lines), media_type="text/csv",
+                             headers={"Content-Disposition": "attachment; filename=worldloom-waitlist.csv"})
+
+
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+
+@app.on_event("startup")
+async def start_index_build():
+    app.state.index_task = asyncio.create_task(ensure_indexes())
+
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    app.state.index_task.cancel()
+    with suppress(asyncio.CancelledError):
+        await app.state.index_task
+    client.close()
