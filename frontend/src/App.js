@@ -1,53 +1,53 @@
 import { useEffect } from "react";
+import Lenis from "lenis";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { Navbar } from "./components/Navbar";
+import { Hero } from "./components/Hero";
+import { Marquee } from "./components/Marquee";
+import { WorldLoom } from "./components/WorldLoom";
+import { Manifesto } from "./components/Manifesto";
+import { Waitlist } from "./components/Waitlist";
+import { Footer } from "./components/Footer";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
+function App() {
   useEffect(() => {
-    helloWorldApi();
+    const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1.05 });
+    let raf;
+    const loop = (time) => {
+      lenis.raf(time);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    const onAnchor = (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const el = document.querySelector(a.getAttribute("href"));
+      if (el) {
+        e.preventDefault();
+        lenis.scrollTo(el, { offset: -70, duration: 1.4 });
+      }
+    };
+    document.addEventListener("click", onAnchor);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("click", onAnchor);
+      lenis.destroy();
+    };
   }, []);
 
   return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="grain min-h-screen bg-[#06070B] text-slate-100">
+      <Navbar />
+      <main>
+        <Hero />
+        <Marquee />
+        <WorldLoom />
+        <Manifesto />
+        <Waitlist />
+      </main>
+      <Footer />
     </div>
   );
 }
