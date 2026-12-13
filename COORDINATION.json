@@ -54,27 +54,28 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "81339995d4301ea2f1ce7bd143640eeb7fdb6418",
+      "commit": "e776ea1d4c87d5bfe2be32e94af0859362c4351e",
       "deliverable": "component_update",
-      "approval_basis": "Contents chosen by the user (Ian) on a decision card in this project's release thread on 2026-12-13 (\"All but the installer\") for the 3.5.9.10 join of the Emergent branch (web app, phone app, studio site) and the engine people data",
-      "scope": "people view fulcrum-people-1 for the first Rise and dated starts (who the character knows, from their own received records); first Rise receipt lines label deeds apart from words, wording unchanged; edition 3.5.9.10",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-13: contents chosen on a decision card (\"All but the installer\"), then \"When the engine clock is done. Push it and merge all to main\", with the edition confirmed as 3.5.9.10 (\"I did mean the full 3.5.9.10\")",
+      "scope": "people view fulcrum-people-1 for the first Rise and dated starts; 24-hour clock fulcrum-clock-1 with the opt-in profile clock-1 (time of day with seconds, timed conversations at 2 seconds a word, first Rise opens at 06:00; the user's choices of 2026-12-13); first Rise receipt lines label deeds apart from words, wording unchanged; edition 3.5.9.10",
       "checks": [
         {
-          "name": "Engine suite 1219 run OK (1 skip) in Fulcrum-Engine; release verification; village 1-year, 3-year and famine runs unchanged from 3.5.9.9 (7 / 19 / 216 deaths, 80 households, seed 7; run on the people-view branch, no simulation code changed since)",
+          "name": "Engine suite 1230 run OK (1 skip) in Fulcrum-Engine and OK (4 skips) in the joined set; release verification; village 1-year, 3-year and famine runs unchanged from 3.5.9.9 (7 / 19 / 216 deaths, 80 households, seed 7; run on the clock branch before the clock choices went in, which do not touch village life)",
           "status": "passed"
         }
       ],
       "known_limits": [
         "The 25-year duchy run does not meet the user's chosen release bar B; unchanged from 3.5.9.8 and not rerun here (long runs go on the user's computer). The duchy stabilising work in progress is not part of this release.",
         "People view: relationship is empty (available: false) until the user chooses a relationship rule; conversation records carry no game-clock time; the living-duchy Rise (rise_world) has no people view yet.",
-        "Which first-Rise receipt sentences count as deeds is the developer's labelling, kept for the user's review."
+        "Which first-Rise receipt sentences count as deeds is the developer's labelling, kept for the user's review.",
+        "Clock: existing first-Rise saves have no time of day (the opening hour was never recorded); the dated starts have no clock; living-duchy time still moves an hour at a time. Only the speaker's own words are timed (the developer's reading, kept for the user's review)."
       ]
     },
     "catalog": {
       "status": "approved",
       "commit": "b85531097186246b1caf7de0cc10d9e85b5ca468",
       "deliverable": "component_update",
-      "approval_basis": "Contents chosen by the user (Ian) on a decision card in this project's release thread on 2026-12-13 (\"All but the installer\") for the 3.5.9.10 join of the Emergent branch (web app, phone app, studio site) and the engine people data",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-13: contents chosen on a decision card (\"All but the installer\"), then \"When the engine clock is done. Push it and merge all to main\", with the edition confirmed as 3.5.9.10 (\"I did mean the full 3.5.9.10\")",
       "scope": "edition 3.5.9.10 only; catalogue data unchanged",
       "checks": [
         {
@@ -85,13 +86,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "d68560952392a967009a07aa2e639f34d6d28223",
+      "commit": "0b4c04b4ba11151d435dd8b0950d909b84f2a229",
       "deliverable": "component_update",
-      "approval_basis": "Contents chosen by the user (Ian) on a decision card in this project's release thread on 2026-12-13 (\"All but the installer\") for the 3.5.9.10 join of the Emergent branch (web app, phone app, studio site) and the engine people data",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-13: contents chosen on a decision card (\"All but the installer\"), then \"When the engine clock is done. Push it and merge all to main\", with the edition confirmed as 3.5.9.10 (\"I did mean the full 3.5.9.10\")",
       "scope": "host view passes the engine's people data through as view.people (5-line bridge in gameplay_views.py); component pins; edition 3.5.9.10",
       "checks": [
         {
-          "name": "App suite 291 run OK (7 skips) against Engine 8133999 and Catalog b855310",
+          "name": "App suite 291 run OK (7 skips) against Engine e776ea1 and Catalog b855310",
           "status": "passed"
         }
       ]
