@@ -63,3 +63,7 @@
 - id: JRN-105
   steps: Simulate a failed engine refresh (e.g. bad upstream).
   expected: The app keeps running the last working engine and the Library shows the failure notice.
+
+- id: JRN-106
+  steps: Open a Rise game that has played at least one day, switch Play to the Household tab.
+  expected: People with their needs and the ledger (debts, goods in/out) are filled; Health, Stats & skills and Animals each show the engine's note or "Not available yet in this campaign." instead of being blank; no "WorldWard"; switching back to Story keeps the feed.
