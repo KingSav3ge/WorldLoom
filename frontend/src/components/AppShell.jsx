@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/AuthContext";
 import { SiteFooter } from "@/components/LegalLinks";
+import { EngineUpdateBanner } from "@/components/EngineUpdate";
 
 export const LAST_PLAY_KEY = "irgs_last_playthrough";
 
@@ -94,6 +95,7 @@ export const AppShell = () => {
           </div>
         </div>
       </header>
+      <EngineUpdateBanner isAdmin={user?.role === "admin"} />
       <main className="relative z-10"><Outlet /></main>
       <SiteFooter />
     </div>

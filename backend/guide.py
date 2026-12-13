@@ -5,9 +5,10 @@ right now, or nothing; the guide never invents an action. Shown only in the play
 opened after "Replay guide"); the state lives on the account (users.guide).
 """
 import re
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 
 import auth
 from db import db, now_iso
@@ -118,3 +119,32 @@ async def replay(user: dict = Depends(auth.get_current_user)):
     """Show the guide again in the next Rise game opened (or the current one), from its first unticked step."""
     await _set(user["user_id"], status="active", campaign_id=None, replay=True)
     return await guide_state(user)
+
+
+# ---------------------------------------------------------------- Household tour (F-42), state on users.household_tour
+class TourSeenIn(BaseModel):
+    how: Literal["skipped", "finished"]
+
+
+async def _tour(user_id: str) -> dict:
+    t = (await db.users.find_one({"user_id": user_id}, {"_id": 0, "household_tour": 1}) or {}).get("household_tour") or {}
+    seen = t.get("status") == "seen"
+    return {"show": not seen, "status": "seen" if seen else "not_seen", "how": t.get("how"), "seen_at": t.get("seen_at")}
+
+
+@router.get("/household-tour")
+async def household_tour(user: dict = Depends(auth.get_current_user)):
+    return await _tour(user["user_id"])
+
+
+@router.post("/household-tour/seen")
+async def household_tour_seen(body: TourSeenIn, user: dict = Depends(auth.get_current_user)):
+    """Skip or finishing step 3: never start again on any campaign or device."""
+    await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"household_tour": {"status": "seen", "how": body.how, "seen_at": now_iso()}}})
+    return await _tour(user["user_id"])
+
+
+@router.post("/household-tour/replay")
+async def household_tour_replay(user: dict = Depends(auth.get_current_user)):
+    await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"household_tour": {"status": "replay", "replay_at": now_iso()}}})
+    return await _tour(user["user_id"])

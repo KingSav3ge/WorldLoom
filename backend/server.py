@@ -23,6 +23,7 @@ import narration
 import emails
 import guide
 import people
+import engine_updates
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -412,6 +413,8 @@ app.include_router(narration.router)
 app.include_router(emails.router)
 app.include_router(guide.router)
 app.include_router(people.router)
+app.include_router(engine_updates.router)
+app.include_router(engine_updates.cron)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:
     # the app is served same-origin; cross-origin access exists only for an explicit allowlist

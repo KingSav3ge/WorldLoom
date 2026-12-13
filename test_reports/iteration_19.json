@@ -1,0 +1,54 @@
+{
+  "summary": "Phase 7 tested end to end: People tab (JRN-120..125), Household tour (JRN-126..129) at 360x740 and 1280x800, admin engine update notice (JRN-130..134), including one forced-failure update and one real update. Every journey in the brief passed. The only findings are minor UX points and two environment caveats. All engine-update hooks are OFF at the end. Engine 3.5.9.9 is ready and campaign 65d6c21abfe57af1e0243714dad0a7ae opens.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/admin/narration Engine updates panel", "issues": [
+        "engine-update-last-result keeps showing the previous update result (e.g. 'Now running WorldLoom 3.5.9.9') next to a newer 'Update available · main is 3.5.9.10' check status. It is not clear that this is an old result; add its finished time or hide it once a newer check says an update is available.",
+        "The fake-edition input has placeholder '3.5.9.10', which looks almost the same as a real value. When the hook is off the field still seems to show 3.5.9.10, so an admin cannot easily tell whether the hook is on. Use a neutral placeholder (e.g. 'e.g. 3.5.9.10') or a dimmer colour."
+      ]},
+      {"screen": "Household tour, 360px, player with a long ledger (player.test Rise)", "issues": ["The Ledger step uses placement 'over' with no pointer: the card covers part of the highlighted ledger. It stays inside the viewport, so this is acceptable, just noted."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/iter19_phase7_api_check.py",
+    "/app/backend/tests/iter19_tour_fixture.py",
+    "/app/backend/tests/iter19_single_flight_check.py",
+    "/app/backend/tests/iter19_hook.py",
+    "/app/backend/tests/test_phase7_people.py"
+  ],
+  "verified": [
+    "JRN-120/121: the people-note text is exact. Cards: Steward Elin (Introduced themselves · At the start, 2 lines, Not recorded yet) and Oren (same first met, 4 lines). Oren's detail lists, oldest first: 'I am Oren.', 'Oren offers you 2 grain portions now for 2 hours of work on his repair, due within a day of accepting.', 'Oren gives you 2 grain portions…', 'Oren thanks you: the work you owed him is done.'. Each text was found word for word in the Story feed. people-back-button goes back to the list.",
+    "JRN-122: a fresh player made a new Rise game through the /rise UI (Quick mode). People shows only Elin and Oren, introductions at the start, 1 line each. On a new game the engine names her 'Elin' rather than 'Steward Elin'; this comes from the engine data.",
+    "JRN-123: the 1415 game ae8ccb… shows only 'Fictional quay contact' (FICTIONAL-QUAY-CONTACT).",
+    "JRN-124: another fresh player gets 404 on GET /people; with no login it is 401.",
+    "JRN-125: with a mocked 500, people-error shows 'People couldn't be loaded. Try again.' and Retry. Retry with the route restored loads the list, and the Story tab still works.",
+    "JRN-126/129: on the fresh account the tour shows Needs → Ledger → Provisions → Done (3 clicks). On a new game Provisions is placement=centred with no pointer. On player.test, which has a provision, it is below with a pointer. The card stays inside the viewport and scrollWidth equals the viewport width at both 360 and 1280.",
+    "JRN-127: after Skip, no tour on the same game, on a second game, or in a new browser context after a fresh login. GET /household-tour returns show:false, how 'skipped'.",
+    "JRN-128: Settings Replay tour shows the toast 'The tour will start the next time you open the Household tab.', and the next Household open starts at 'Needs'.",
+    "JRN-130: Running shows WorldLoom 3.5.9.9. Check now records the time and gives 'Up to date · main is WorldLoom 3.5.9.9'. No banner.",
+    "JRN-131: with the fake 3.5.9.10, the banner reads 'WorldLoom 3.5.9.10 is available (running 3.5.9.9)' with 'Update now'. It shows at the top on /admin/narration, /library, /campaigns and /settings. player.test sees no banner or panel on any page, and its UI makes no engine-update requests. As a player, GET and POST /admin/engine-update return 403.",
+    "JRN-133: with force-fail on, the button shows 'Updating…' and is disabled, so a second click is blocked. 3 concurrent POSTs give 1 started:true and 2 started:false with 'An update is already running'. Result: 'Update failed; still running WorldLoom 3.5.9.9. Reason: forced failure (admin test hook); the running engine stays'. /ww/status ready, player campaigns still open.",
+    "JRN-132: with force-fail off, Update now → 'Updating…' → 'Now running WorldLoom 3.5.9.9' in about 15 s. The fake edition is cleared, the banner text and button hide, the result line stays until Dismiss, and the status reads Up to date.",
+    "JRN-134: the expired hook gives 'Check failed · connection_expired: the GitHub connection has expired (admin test hook)'. No banner, app still ready. After resetting the hooks (empty, off, off), Check now gives Up to date.",
+    "Visual: the Oxblood & Bone look is kept. No app console errors on Play, People, Household, Settings or admin; the only ones are the expected 401 before login and the mocked 500.",
+    "tests/test_phase7_people.py: 4/4 passed."
+  ],
+  "action_items": [
+    "Optional: label or hide the stale engine-update-last-result when a newer check reports an update is available.",
+    "Optional: change the fake-edition input placeholder so an empty hook does not look set."
+  ],
+  "critical_code_review_comments": [
+    "A forced-failure update finishes in under 1 s. A UI double-click spaced about 1-2 s apart can therefore start two updates one after the other, and both report started:true. Single flight itself is correct (tested with concurrent POSTs). For JRN-133, test the started:false path with concurrent requests, or make the forced failure take a few seconds.",
+    "Environment: uvicorn hot reload also watches /app/backend/tests. Writing a test file there restarts the backend, and the engine host takes about 2 min to come back. Consider --reload-exclude tests.",
+    "Environment: repeated full page loads (page.goto) on the Vite dev preview get HTTP 429 and an Emergent 'Part of the app failed to load' screen. Use in-app navigation in UI tests."
+  ],
+  "updated_files": ["/app/backend/tests/iter19_phase7_api_check.py", "/app/backend/tests/iter19_tour_fixture.py", "/app/backend/tests/iter19_single_flight_check.py", "/app/backend/tests/iter19_hook.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Fresh TEST_ players were created and not deleted, because there is no account delete endpoint: test_it19ui_1d2b376d@example.com (Rise 348a54c85d182ab5e6a5a14e61a19c43), test_it19b_2df401a8@example.com (Rise 9d1ddf2e209e42c7e3df315bf2c64b9f and 7580abc90bedf824d24ae45af4f03259), one test_it19_* from the API check, plus the players test_phase7_people.py makes. player.test's household tour was not_seen when testing began; I finished it, so it is now seen/finished, matching the brief's stated state. Two engine updates ran (1 forced failure, 1 real success to 3.5.9.9). Hooks are left OFF.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use in-app navigation (history.pushState + popstate) after login to avoid preview 429s. Admin password: read ADMIN_PASSWORD from /dev/shm/emergent/app.env inside the script, never print it. iter19_hook.py on|off sets or clears the fake 3.5.9.10 edition through the API and runs a check. Do not write files under /app/backend while backend tests run: it triggers a backend reload of about 2 min."
+}

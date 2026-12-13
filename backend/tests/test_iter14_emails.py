@@ -180,6 +180,7 @@ class TestRefundReceipts:
 def test_crons_yml():
     d = yaml.safe_load((ROOT.parent / ".emergent" / "crons.yml").read_text())
     names = {c["name"]: c for c in d["crons"]}
-    assert set(names) == {"gift-reminders", "plan-ending"}
+    assert set(names) == {"gift-reminders", "plan-ending", "engine-check"}
+    assert names["engine-check"]["endpoint"] == "{{BASE_URL}}/api/cron/engine-check"
     assert names["plan-ending"]["endpoint"] == "{{BASE_URL}}/api/cron/plan-ending"
     assert all(c["method"] == "POST" and c["enabled"] and len(c["cron"].split()) == 5 for c in d["crons"])

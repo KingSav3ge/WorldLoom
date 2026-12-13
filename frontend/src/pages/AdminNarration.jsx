@@ -8,6 +8,7 @@ import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { SustainedPlayPanel } from "@/components/SustainedPlayPanel";
 import { VoiceCastPanel } from "@/components/VoiceCastPanel";
+import { EngineUpdatePanel } from "@/components/EngineUpdate";
 
 const Field = ({ label, k, v, set, step = "1" }) => (
   <label className="block space-y-1.5"><span className="tactical-label">{label}</span>
@@ -97,6 +98,7 @@ export default function AdminNarration() {
       {u && <Usage u={u} />}
       <Eval run={run} start={start} />
       <VoiceCastPanel />
+      <EngineUpdatePanel />
       <SustainedPlayPanel />
     </div>
   );

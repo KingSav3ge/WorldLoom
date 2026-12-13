@@ -12,12 +12,23 @@ STATUS="$DATA/refresh_status.json"
 mkdir -p "$DATA"
 status() { printf '{"state": "%s", "detail": "%s", "checked_at": "%s"}\n' "$1" "$2" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATUS"; }
 
+REPO_URL="https://github.com/KingSav3ge/WorldLoom.git"
+# WORLDWARD_GIT_AUTH is set by the backend for this run only (a token from the owner's GitHub connection). It is
+# given to git as a -c option on the command line, so it never reaches .git/config or any file, and is unset after.
+GIT_AUTH="${WORLDWARD_GIT_AUTH:-}"
+unset WORLDWARD_GIT_AUTH
+git_net() { if [ -n "$GIT_AUTH" ]; then git -c "http.extraHeader=$GIT_AUTH" "$@"; else git "$@"; fi; }
 if [ ! -d "$CHECKOUT/.git" ]; then
   mkdir -p "$(dirname "$CHECKOUT")"
-  git clone -q https://github.com/KingSav3ge/WorldLoom.git "$CHECKOUT" || { status failed "could not download main"; exit 0; }
+  git_net clone -q "$REPO_URL" "$CHECKOUT" || { GIT_AUTH=""; status failed "could not download main"; exit 0; }
 fi
 cd "$CHECKOUT" || exit 0
-git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd || { status failed "could not fetch the newest main"; exit 0; }
+if [ -n "$GIT_AUTH" ]; then FETCH_FROM="$REPO_URL"; else FETCH_FROM=origin; fi
+git_net fetch -q "$FETCH_FROM" +refs/heads/main:refs/remotes/origin/main
+FETCHED=$?
+GIT_AUTH=""
+[ "$FETCHED" = 0 ] && git reset -q --hard origin/main && git clean -qfd || { status failed "could not fetch the newest main"; exit 0; }
+if [ "${WORLDWARD_REFRESH_FAIL:-}" = "1" ]; then status failed "forced failure (admin test hook); the running engine stays"; exit 0; fi
 HEAD_COMMIT="$(git rev-parse HEAD)"
 # Keep the official release notes of each edition this app has run (Library "What's new" and archive).
 keep_notes() {

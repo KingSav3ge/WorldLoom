@@ -1,6 +1,6 @@
 crons:
   - name: gift-reminders
-    description: "Emails gift buyers weekly (up to 3 times) while their WorldWard gift is unclaimed"
+    description: "Emails gift buyers weekly (up to 3 times) while their WorldLoom gift is unclaimed"
     cron: "0 15 * * *"
     endpoint: "{{BASE_URL}}/api/cron/gift-reminders"
     method: POST
@@ -10,6 +10,13 @@ crons:
     description: "Emails Narrator Plan players whose plan won't renew, three days before it ends"
     cron: "30 15 * * *"
     endpoint: "{{BASE_URL}}/api/cron/plan-ending"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true
+  - name: engine-check
+    description: "Reads main's VERSION.json on KingSav3ge/WorldLoom (read-only) once a day; admins see a banner when a newer WorldLoom edition exists"
+    cron: "0 6 * * *"
+    endpoint: "{{BASE_URL}}/api/cron/engine-check"
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     enabled: true

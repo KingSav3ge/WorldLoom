@@ -212,17 +212,29 @@ async def switch_engine(tree: Path, label: str) -> bool:
 
 async def refresh_engine(force: bool = False):
     """Stage the newest WorldLoom main (verified and trial-started by refresh_worldward.sh), then switch to it
-    with no downtime. Runs once per backend start and on an admin request (force re-stages the same main)."""
+    with no downtime. Runs once per backend start and on an admin request (force re-stages the same main).
+    main is fetched read-only through the owner's GitHub connection; the token lives only in this call."""
     import shutil
+    import github_conn
     async with _refresh_lock:
         await ensure_host()
+        hooks = await db.engine_update.find_one({"key": "hooks"}, {"_id": 0}) or {}
+        try:
+            git_auth = await github_conn.git_auth_header(expired_hook=bool(hooks.get("fake_expired")))
+        except github_conn.GitHubUnavailable as e:
+            _write_status("failed", f"GitHub connection: {e.reason}; the running engine stays")
+            logger.error(f"engine refresh skipped: GitHub connection: {e.reason}")
+            return
         env = {**os.environ, "WORLDWARD_PORT": str(_state["port"]), "WORLDWARD_PYTHON": await asyncio.to_thread(_python),
-               **({"WORLDWARD_REFRESH_FORCE": "1"} if force else {})}
+               "WORLDWARD_GIT_AUTH": git_auth, **({"WORLDWARD_REFRESH_FORCE": "1"} if force else {}),
+               **({"WORLDWARD_REFRESH_FAIL": "1"} if hooks.get("force_fail") else {})}
         try:
             await asyncio.to_thread(subprocess.run, ["sh", str(SCRIPTS / "refresh_worldward.sh")], timeout=900, env=env)
         except Exception as e:
-            logger.error(f"engine refresh failed: {e}")
+            logger.error(f"engine refresh failed: {type(e).__name__}")
             _write_status("failed", f"the refresh did not finish ({type(e).__name__}); the running engine stays")
+        finally:
+            env.clear()
         st = refresh_status()
         if st.get("state") == "staged" and STAGED.is_dir():
             if await switch_engine(STAGED, f"main {st.get('detail')}"):
