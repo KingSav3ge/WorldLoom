@@ -44,6 +44,7 @@ def receipt_lines(receipt):
 
     A receipt without labelled speakers (all of them before this change, and plain narration
     since) is one narration line.
+    A line's kind is reported (the character's words), deed (something they did) or narration.
     """
     if receipt.get('lines'):
         return copy.deepcopy(receipt['lines'])
@@ -73,6 +74,32 @@ def _account_name(s, account):
     return (names[0] + '’s household') if names else account
 
 
+def settlement_debts(s, h):
+    """What household `h` owes in the first Rise, as its people know it: relief owed to the steward
+    as footpath upkeep, and work owed to Oren. Oldest first. (Also the people view's debts.)"""
+    units = s['settlement_model'].get('units', {})
+    debts = []
+    for key, o in s.get('relief_obligations', {}).items():
+        if o['debtor'] != h: continue
+        creditor = s['organizations'][o['creditor']]['actor']
+        debts.append({'id': key, 'to': creditor, 'to_name': s['actors'][creditor]['name'], 'kind': o['kind'],
+                      'for': {'material': 'grain', 'quantity': o['grain'], 'unit': units.get('grain')},
+                      'owed_seconds': o['owed_seconds'], 'done_seconds': min(o['discharged_seconds'], o['owed_seconds']),
+                      'left_seconds': max(0, o['owed_seconds'] - o['discharged_seconds']),
+                      'status': o['status'], 'since_seconds': o['created_at'], 'due_seconds': None})
+    for key, d in s.get('oren_deals', {}).items():
+        # An offer the founder has not yet heard is not theirs to know; a declined one left no debt.
+        if d['debtor'] != h or d['status'] == 'declined' or (d['status'] == 'offered' and not d['told']): continue
+        debts.append({'id': key, 'to': 'oren', 'to_name': s['actors']['oren']['name'], 'kind': 'labour',
+                      'for': {'material': 'grain', 'quantity': d['grain'], 'unit': units.get('grain')},
+                      'owed_seconds': d['labour_seconds'], 'done_seconds': min(d['worked_seconds'], d['labour_seconds']),
+                      'left_seconds': max(0, d['labour_seconds'] - d['worked_seconds']),
+                      'status': d['status'], 'since_seconds': d.get('accepted_at', d['offered_at']),
+                      'due_seconds': d.get('due_at')})
+    debts.sort(key=lambda d: (d['since_seconds'], d['id']))
+    return debts
+
+
 def settlement_household(s, actor, limit=ENTRY_LIMIT):
     """The founder's household in the first Rise, in the `fulcrum-household-1` field set."""
     from settlement_runtime import household_of, location, _needs_on, _tired
@@ -97,25 +124,7 @@ def settlement_household(s, actor, limit=ENTRY_LIMIT):
         members.append({'id': member, 'name': s['actors'][member]['name'], 'player': member == actor,
                         'here': here, 'age': None, 'job': None, 'needs': needs,
                         'health': None, 'stats': None, 'skills': None})
-    debts = []
-    for key, o in s.get('relief_obligations', {}).items():
-        if o['debtor'] != h: continue
-        creditor = s['organizations'][o['creditor']]['actor']
-        debts.append({'id': key, 'to': creditor, 'to_name': s['actors'][creditor]['name'], 'kind': o['kind'],
-                      'for': {'material': 'grain', 'quantity': o['grain'], 'unit': units.get('grain')},
-                      'owed_seconds': o['owed_seconds'], 'done_seconds': min(o['discharged_seconds'], o['owed_seconds']),
-                      'left_seconds': max(0, o['owed_seconds'] - o['discharged_seconds']),
-                      'status': o['status'], 'since_seconds': o['created_at'], 'due_seconds': None})
-    for key, d in s.get('oren_deals', {}).items():
-        # An offer the founder has not yet heard is not theirs to know; a declined one left no debt.
-        if d['debtor'] != h or d['status'] == 'declined' or (d['status'] == 'offered' and not d['told']): continue
-        debts.append({'id': key, 'to': 'oren', 'to_name': s['actors']['oren']['name'], 'kind': 'labour',
-                      'for': {'material': 'grain', 'quantity': d['grain'], 'unit': units.get('grain')},
-                      'owed_seconds': d['labour_seconds'], 'done_seconds': min(d['worked_seconds'], d['labour_seconds']),
-                      'left_seconds': max(0, d['labour_seconds'] - d['worked_seconds']),
-                      'status': d['status'], 'since_seconds': d.get('accepted_at', d['offered_at']),
-                      'due_seconds': d.get('due_at')})
-    debts.sort(key=lambda d: (d['since_seconds'], d['id']))
+    debts = settlement_debts(s, h)
     entries = []
     for key, t in s.get('relief_transfers', {}).items():
         if h not in (t['from'], t['to']): continue

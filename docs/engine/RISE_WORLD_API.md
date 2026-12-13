@@ -198,8 +198,11 @@ after a save), each with `id`, `text`, `recorded_at`, `elapsed_seconds` and `lin
 
 - The lines joined by one space are exactly `text`. The wording of every receipt is unchanged.
 - `speaker` is the character's id (`elin`, `oren`), the same id the engine gives as `originator` on the
-  introductions; `null` is the narrator. `kind` is `reported` (the engine's report of what that character says
-  or decides, in the third person; not a quotation) or `narration`.
+  introductions; `null` is the narrator. `kind` is `reported` (the engine's report of what that character says,
+  offers, agrees to, refuses or decides aloud, in the third person; not a quotation), `deed` (from 13 December
+  2026: something that character does, not says: goods handed over or taken, a right suspended or restored,
+  setting out) or `narration`. Read only `reported` lines in the character's voice; a `deed` is the narrator's
+  to tell.
 - New receipts with a speaker store `lines` on the receipt itself, so they also reach the app through the
   existing `view.settlement.receipts`. Receipts made before this change have no labels and read as one
   narration line.
@@ -208,3 +211,82 @@ after a save), each with `id`, `text`, `recorded_at`, `elapsed_seconds` and `lin
 Labelled today: Elin's grant offer and its terms, her relief decisions (lending and each refusal), her
 inspection and her restoring of the right; Oren's offer, his giving of the grain and its terms, his thanks, his
 memory of unpaid work, and his answers to the invitation.
+
+Deeds from 13 December 2026 (their sentences were labelled `reported` before, or not at all): Elin lending the
+grain, taking a timber bundle at the ford, suspending and restoring the dwelling right; Oren handing over the
+grain and setting out for the camp; a household member starting the shelter when asked. The terms and
+conditions spoken alongside a deed stay `reported`. Which sentence is a deed and which is speech is the
+engine developer's labelling, not a game rule: it changes no outcome and no wording. Receipts recorded before
+13 December keep the labels they were saved with.
+
+## People view (`fulcrum-people-1`, 13 December 2026)
+
+Module: `FulcrumEngine/runtime/people_view.py`. Built for the app's People tab (needs E1.2 and C7.3), at
+Emergent's request of 12 December 2026.
+
+`people_view.people(state, actor, limit=30)` returns everyone that character knows, for every campaign kept in
+the one Core state: the first Rise (Steward Elin, Oren, the clearing) and the dated starts such as 1415. The
+local host should publish it as `view.people` (top level of the campaign view; `view.settlement.people` stays
+the plain list of names present). It reads the game and changes nothing, and it holds only what that character
+has themselves seen, been told or agreed: no one they have not met, nothing from another person's records or
+from the campaign's template, and not where someone is once they are out of sight.
+
+| Field | Meaning |
+|---|---|
+| `schema` | `fulcrum-people-1` |
+| `campaign` | `rise-settlement` (the first Rise) or `core` (dated starts) |
+| `actor`, `elapsed_seconds` | whose view this is; the game's clock, or null where the campaign has none |
+| `sections` | `known`, `obligations`, `relationship`: each `{available, note}`. Not available means the engine keeps no such record here, with the reason in `note` |
+| `people[]` | one entry per person known, in the order first met |
+
+Each person:
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | the person, by the name the character knows |
+| `role` | `steward`, `household` (a member of the character's own household), or null: the engine records no other roles in these campaigns |
+| `in_household` | whether they belong to the character's household |
+| `here` | first Rise: whether they are where the character is now (true or false, never where they went). Null in campaigns that do not publish who is present |
+| `first_met_seconds`, `first_met_at_start` | the game clock when first met; `first_met_at_start` true for people known from the opening. Seconds are null when the first meeting was a conversation (see times, below) |
+| `first_met_sequence` | the engine's order number of that first record: always present, good for sorting |
+| `first_met_how` | `introduced` (they introduced themselves at the start), `told` (they spoke to you), `seen` (you saw them do something), `reported` (someone or some record told you of them), `spoke_to` (you spoke to them first), `household`, or `known` (named to you at the start of a dated campaign) |
+| `relationship` | always null: the engine has no relationship rules yet (`sections.relationship.available` is false). It will be filled when the user adopts a rule |
+| `known[]`, `known_total` | what the character knows of them, oldest first; the newest `limit` entries (`limit=None` for all) and the full count |
+| `said_to[]` | the character's own recorded words to them: `{id, at_seconds, at_sequence, text}`. Kept apart because they are not knowledge of that person |
+| `obligations[]` | deals and debts between the two (below) |
+
+Each `known` entry is `{id, at_seconds, at_sequence, at_start, text, source, kind, from, from_name, times,
+last_at_seconds, last_at_sequence}`. `text` is the engine's own wording. Words and deeds are kept apart:
+
+| `source` | `kind` | What it is |
+|---|---|---|
+| `told` | `words` | what the person said to the character: an introduction, spoken words, or the engine's report of what they said, offered or decided |
+| `seen` | `deed` | something the character saw them do (a receipt line of kind `deed`) |
+| `reported` | `record` | something a third party or a record said about them; `from` names the teller when there is one |
+
+The same thing heard again (Oren's standing offer, restated each time the founder looks around) is one entry
+with `times` and the last time it was repeated.
+
+Each `obligations` entry has `id`, `to`, `to_name`, `kind`, `direction`, `status`, `open` (still live),
+`since_seconds` and `due_seconds`, plus the fields of its kind:
+
+| `kind` | From | `direction` | Extra fields |
+|---|---|---|---|
+| `footpath_upkeep`, `labour` | the same records, ids and fields as `fulcrum-household-1` `ledger.debts` | `you_owe`; `they_offered` while Oren's offer is heard but unanswered | `for`, `owed_seconds`, `done_seconds`, `left_seconds` |
+| `grant` | the founding grant from the steward | `granted_to_you` | `site`, `rights`, `suspended_rights`; status `offered` or `accepted` |
+| `move_to_camp` | a neighbour's agreement to move to the camp | `they_agreed` | status `agreed`, `transit` or `arrived` |
+| `offer` | an offer made in conversation (the communication contract) | `you_offered` or `they_offered` | `terms`, `since_sequence`; status as the contract gives it |
+
+An offer of Oren's that the founder has not yet heard is not listed, as in the household sheet.
+
+**Times.** Receipts carry the game clock, so everything from the first Rise's receipts has `at_seconds`.
+Conversation takes no game time under the present rules and its records carry only the engine's order number,
+so spoken words after the start have `at_seconds` null and `at_sequence` set. Records from the opening have
+`at_start` true and `at_seconds` 0.
+
+**Older saves.** A save without a kind of record gives the view with what it has, and a section it cannot
+fill is marked not available. Receipts from before 11 December have no speaker labels, so they add nothing to
+`known`.
+
+**Not covered.** Rise on the living duchy (`rise_world`) keeps no record of whom the founder has met, only
+who is present now (`rise_world.people`). A people view there needs that record to be built first.

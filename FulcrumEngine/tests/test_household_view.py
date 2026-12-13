@@ -57,7 +57,7 @@ class SettlementViewTests(_NeedsHelpers, unittest.TestCase):
         for receipt in H.settlement_receipts(w.s, 'founder'):
             self.assertEqual(' '.join(l['text'] for l in receipt['lines']), receipt['text'])
             for line in receipt['lines']:
-                self.assertEqual(line['kind'], 'reported' if line['speaker'] else 'narration')
+                self.assertIn(line['kind'], ('reported', 'deed') if line['speaker'] else ('narration',))
                 speakers.add(line['speaker'])
                 if line['speaker'] is None:
                     self.assertFalse(line['text'].startswith(('Elin ', 'Steward Elin ', 'Oren offers', 'Oren gives', 'Oren thanks')))
