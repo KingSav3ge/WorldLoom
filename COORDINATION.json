@@ -54,7 +54,7 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "72173245742f760e1396d702fd6352556edfcd80",
+      "commit": "919929a8456c7ab2a7d23e37e011077197217c7f",
       "deliverable": "component_update",
       "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
       "scope": "batch 1: standing rise-standing-1, clock times on talk agreements, app contract page and test, places/scene titles/tab rule fulcrum-places-1, settlements side by side, travel for movers region-settle-7 (opt-in); batch 2: first-half-hour check, reasons fulcrum-reasons-1, clock-2 for dated starts (opt-in), prewritten replies rise-replies-2 (opt-in); duchy stabilising rules land-3, region-settle-8/9/10, start-1, poor-1, custom-1, custom-2 and the staged duchy test (all opt-in, none a Rise default); edition 4.0",
@@ -74,10 +74,10 @@
     },
     "catalog": {
       "status": "approved",
-      "commit": "4454f42fccb44a731644a98a83486e9e1ebaafef",
+      "commit": "6aa16db66e48ca1c1719a9baa3242bb66acf2bdf",
       "deliverable": "component_update",
       "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
-      "scope": "edition 4.0 only; catalogue data unchanged",
+      "scope": "edition 4.0 (metadata 4.0.0) only; catalogue data unchanged",
       "checks": [
         {
           "name": "Catalog verification",
@@ -87,13 +87,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "2b0c58511e2005288f596aa39deef3dd314ea5bd",
+      "commit": "125cea9a5b9cf63e2fc9296ef7422f10e521aaca",
       "deliverable": "component_update",
       "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
       "scope": "local app screens show the WorldLoom name; typed-command screen /living-rise; host passes on places, readable scene titles, the tab rule and reasons; component pins; edition 4.0",
       "checks": [
         {
-          "name": "App suite 306 run OK (7 skips) against Engine 7217324 and Catalog 4454f42",
+          "name": "App suite 306 run OK (7 skips) against Engine 919929a and Catalog 6aa16db",
           "status": "passed"
         }
       ]
