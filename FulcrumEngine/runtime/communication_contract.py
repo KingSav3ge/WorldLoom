@@ -16,7 +16,8 @@ from runtime_contracts import WorldScope
 SCHEMA_VERSION = 'irgs-communication-capabilities-1'
 RESULT_FIELDS = ('actor', 'recipient', 'request_id', 'status', 'utterance', 'truth_status',
     'evidence_id', 'source_ref', 'at', 'elapsed_status', 'offer_id', 'terms', 'terms_digest', 'supersedes',
-    'elapsed_seconds', 'duration_seconds')  # the last two only in a game started with a clock profile
+    'elapsed_seconds', 'duration_seconds',  # these two only in a game started with a clock profile
+    'reply')  # only in a game started with a reply profile, when the person spoken to has prewritten lines
 
 
 class CommunicationUnavailable(Exception):
@@ -167,6 +168,11 @@ def _public(world, actor, raw, branch_id, restore_id):
     if 'elapsed_seconds' in result:
         import clock
         result['clock'] = clock.settlement_stamp(world.s, result['elapsed_seconds'])
+    if 'reply' in result:
+        result['reply'] = {'speaker': result['reply']['speaker'], 'text': result['reply']['text'],
+                           'speaker_name': world.s['actors'][result['reply']['speaker']]['name'],
+                           'receipt_id': 'reply:' + raw['request_id'], 'profile': result['reply']['profile'],
+                           **({'parts': copy.deepcopy(result['reply']['parts'])} if 'parts' in result['reply'] else {})}
     result['receipt'] = committed_receipt(world, actor, 'communication:' + raw['request_id'],
                                         branch_id=branch_id, restore_id=restore_id)
     result['presentation'] = result['receipt']['presentation']

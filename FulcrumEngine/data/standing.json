@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-standing-1",
+ "status": "Profile rise-standing-1 adopted by the user on 13 December 2026 (option '1. Standing number, as in the duchy'). The scale and the +10 for a gift are the living duchy's. The other changes, the word bands and the word 'neutral' are Claude's numbers as shown on the user's card, kept for the user to review.",
+ "source_ref": "docs/engine/LIVING_WORLD_DESIGN.md",
+ "note": "How the people of the first Rise stand with the founder: one number for each pair, from -100 to 100, starting at 0 and changed only by recorded events. It is shown to the player and decides nothing: Elin's and Oren's choices still follow their own rules.",
+ "profiles": {
+  "rise-standing-1": {
+   "source_ref": "adopted-user-rule:rise-standing-1:2026-12-13",
+   "min": -100,
+   "max": 100,
+   "start": 0,
+   "changes": {
+    "lent_grain": 10,
+    "debt_done_on_time": 10,
+    "debt_done_late": 5,
+    "deal_lapsed": -20,
+    "upkeep_overdue": -10
+   },
+   "bands": [
+    {"label": "close", "from": 60},
+    {"label": "friendly", "from": 20},
+    {"label": "neutral", "from": -20},
+    {"label": "cold", "from": -100}
+   ]
+  }
+ }
+}

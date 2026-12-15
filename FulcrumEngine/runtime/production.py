@@ -177,12 +177,13 @@ def procure(w, buyer, material, quantity, *, into=None, why='bought'):
             if materials.data()['materials'][material].get('item'):
                 take = purse // max(1, P._price(w, material, 1))
             else:
-                take = money.quantity_for(material, purse, w['currency'])
+                take = P._quantity_for(w, material, purse)
             cost = P._price(w, material, take)
         if take <= 0 or cost > purse:
             continue
         P._move(w, seller, into, material, take, why)
         P._pay(w, buyer, seller, cost, why)
+        P.market_tax(w, seller, cost)
         got += take
     return got
 

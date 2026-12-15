@@ -99,14 +99,14 @@ class Store:
         return record
 
     def listing(self):
-        return [{k: r[k] for k in ('id', 'name', 'revision')} for r in
+        return [{k: r[k] for k in ('id', 'name', 'revision', 'kind') if k in r} for r in
                 (json.loads(p.read_text(encoding='utf-8')) for p in sorted(self.folder.glob('*.json')))]
 
     def trash_path(self, key):
         return self.folder / 'trash' / self.path(key).name
 
     def trash_listing(self):
-        return [{k: r[k] for k in ('id', 'name', 'revision')} for r in
+        return [{k: r[k] for k in ('id', 'name', 'revision', 'kind') if k in r} for r in
                 (json.loads(p.read_text(encoding='utf-8')) for p in sorted((self.folder / 'trash').glob('*.json')))]
 
     def delete(self, key, revision):
@@ -384,7 +384,7 @@ def start_idle_watch(server, seconds, poll=2.0):
         while True:
             time.sleep(poll)
             if time.monotonic() - server.last_activity > seconds:
-                print('No WorldWard page for a while; stopping the host.', flush=True)
+                print('No WorldLoom page for a while; stopping the host.', flush=True)
                 server.shutdown()
                 return
     thread = threading.Thread(target=watch, daemon=True)
@@ -426,6 +426,8 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
     communications = CommunicationService(store)
     from intent_bridge import IntentService
     intents = IntentService(store)
+    from living_rise import LivingRiseService
+    living = LivingRiseService(store)
     token = secrets.token_urlsafe(32)
     from build_identity import running_build
     build = running_build()
@@ -503,9 +505,17 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         result = references.read('record', query.get('collection', [''])[0],
                             int(query.get('row', ['0'])[0]))
                     return self.reply(200, result)
+                if path.startswith('/api/living-rise/game/'):
+                    # Rise on the living duchy: the engine's views of what the founder knows
+                    self.session()
+                    since = query.get('since_day', [None])[0]
+                    return self.reply(200, living.view(path.rsplit('/', 1)[1],
+                                                       None if since is None else int(since)))
                 with store.lock:
                     if path.startswith('/api/playthrough/'):
                         self.session()
+                        if store.read(path.rsplit('/',1)[1]).get('kind') == 'living-rise':
+                            raise ValueError('This is a living Rise game. Open it from Rise on the living duchy.')
                         if mode=='creator':self.creator(mode)
                         projection = playthrough(store.read(path.rsplit('/',1)[1]),
                             query.get('actor_id',[None])[0],mode=mode)
@@ -613,7 +623,8 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         from history_views import build_chronicle
                         return self.reply(200,build_chronicle(projection['chronicle'],query.get('q',[None])[0],
                             scope={'campaign_id':record['id'],'actor_id':projection['actor_id'],'mode':mode},
-                            area=query.get('area',['timeline'])[0],limit=int(query.get('limit',['30'])[0]),
+                            area=query.get('area',['timeline'])[0],entity_id=query.get('entity_id',[None])[0],
+                            limit=int(query.get('limit',['30'])[0]),
                             cursor=query.get('cursor',[None])[0]))
                     if path == '/api/catalog':
                         if mode == 'creator':
@@ -641,6 +652,9 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         self.creator(mode)
                         return self.reply(200, presentation_binding(store.read(path.rsplit('/', 1)[1])['state']))
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css'), '/voyage.svg': ('voyage.svg', 'image/svg+xml'), '/rise.js': ('rise.js', 'text/javascript'), '/catalogue.js': ('catalogue.js', 'text/javascript'), '/solo.js': ('solo.js', 'text/javascript'), '/processes.js': ('processes.js', 'text/javascript'), '/responses.data.js': ('responses.data.js', 'text/javascript'), '/responses.js': ('responses.js', 'text/javascript'), '/routine.js': ('routine.js', 'text/javascript'), '/themes.js': ('themes.js', 'text/javascript'), '/themes.css': ('themes.css', 'text/css')}
+                files.update({'/living-rise': ('living-rise.html', 'text/html'),
+                    '/living-rise.js': ('living-rise.js', 'text/javascript'),
+                    '/living-rise.css': ('living-rise.css', 'text/css')})
                 files.update({'/creator.js': ('creator.js', 'text/javascript'), '/communications.js': ('communications.js', 'text/javascript'), '/intents.js': ('intents.js', 'text/javascript'), '/preview.js': ('preview.js', 'text/javascript'),
                     '/preview.css': ('preview.css', 'text/css'), '/fonts.css': ('fonts.css', 'text/css'),
                     '/historical-landscape.jpg': ('historical-landscape.jpg', 'image/jpeg')})
@@ -685,6 +699,11 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                     if path == '/api/ai/accept' and result.get('status') == 'unavailable':
                         return self.reply(422, {**result, 'error': result['message']})
                     return self.reply(200, result)
+                if path in ('/api/living-rise/create', '/api/living-rise/command'):
+                    # Long waits run outside the shared store lock; the service keeps its own lock and
+                    # writes its records through the store.
+                    operation = living.create if path.endswith('/create') else living.command
+                    return self.reply(200, operation(data))
                 with store.lock:
                     if path in ('/api/event','/api/frontier','/api/events','/api/mandate','/api/resolve','/api/fork'):
                         self.creator(mode)
@@ -789,7 +808,7 @@ if __name__ == '__main__':
     parser.add_argument('--operator-config', type=Path, default=os.environ.get('IRGS_OPERATOR_CONFIG'))
     parser.add_argument('--check-operator-config', action='store_true')
     parser.add_argument('--exit-when-idle', type=int, metavar='SECONDS',
-                        help='stop when no WorldWard page has made a request for this long (30-86400)')
+                        help='stop when no WorldLoom page has made a request for this long (30-86400)')
     args = parser.parse_args()
     if args.check_operator_config:
         try:

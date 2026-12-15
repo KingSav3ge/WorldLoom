@@ -34,6 +34,49 @@
         "seconds_per_word": 2
       },
       "conversation_note": "ADOPTED by the user on 13 December 2026. First \"By length: 1 min per 30 words\"; then, the same afternoon, \"Count talk by the second\": 2 seconds per word (the same pace), with no rounding and no minimum, so 5 words take 10 seconds and 45 words take 1 minute 30. Claude's reading, for review: the words counted are the speaker's own (the engine holds no reply text). The world carries on meanwhile (meals, work, inspections)."
+    },
+    "clock-2": {
+      "id": "clock-2",
+      "applies_to": "dated-start",
+      "source_ref": "adopted-user-rule:clock-2:2026-12-14",
+      "summary": "A dated start such as 1415 keeps a 24-hour clock. The game's elapsed seconds are counted from the start hour below. Speech takes 2 seconds a word, as in the first Rise. Other actions take time by their size (minor, standard, major). Travel and work keep their real authored length.",
+      "start_second_of_day": 21600,
+      "start_note": "ADOPTED by the user on 14 December 2026, 8:27 PM Halifax (card): \"06:00, dawn (same as Rise)\", chosen over 09:00 and 12:00. Every dated start opens at 06:00 unless its campaign names an hour. The sources for the 1415 opening record no hour.",
+      "day_parts": [
+        {
+          "name": "morning",
+          "from_hour": 6
+        },
+        {
+          "name": "afternoon",
+          "from_hour": 12
+        },
+        {
+          "name": "evening",
+          "from_hour": 18
+        },
+        {
+          "name": "night",
+          "from_hour": 22
+        }
+      ],
+      "conversation": {
+        "seconds_per_word": 2
+      },
+      "conversation_note": "ADOPTED by the user on 13 December 2026: in dated starts \"conversation/speech will use rise rules\", so 2 seconds a word, no rounding and no minimum. As in clock-1, the words counted are the speaker's own.",
+      "action_sizes": {
+        "minor": 2,
+        "standard": 4,
+        "major": 6
+      },
+      "action_sizes_note": "ADOPTED by the user on 14 December 2026, 10:26 AM Halifax (card): three sizes, minor 2 seconds, standard 4 seconds, major 6 seconds; travel and work keep their real length. His direction of 13 December: \"actions will be... kinda like dnd/pathfinder. Major actions take more seconds, minor ones take less seconds\".",
+      "action_kinds": {
+        "observe": "standard",
+        "deliver": "minor",
+        "contact_decision": "speech",
+        "move": "real"
+      },
+      "action_kinds_note": "ADOPTED by the user on 14 December 2026, 10:09 PM Halifax (\"it's fine\", to the list Claude proposed that day): looking around a place is standard; handing over a carried item is minor; asking someone to do something is speech, timed by the words of the request; walking and trying a route are travel and keep their authored length ('real'). A size name gives the seconds in action_sizes; 'speech' gives the words of the action's own text at the conversation pace; 'real' leaves the authored length. No action a player can take today is major. Carrying out an equipment order would be major, but no dated start reaches it and it is not timed."
     }
   },
   "day_parts": [

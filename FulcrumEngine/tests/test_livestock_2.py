@@ -178,6 +178,48 @@ class Carrier6Test(unittest.TestCase):
         self.assertEqual(sum(c['stats']['visits'] for c in rw['trade']['carriers'].values()), 0)
         T.validate(rw)
 
+    def test_no_outside_trader_comes_in_an_idle_carriers_place(self):
+        rw = self._rw()
+        for c in rw['trade']['carriers'].values():
+            c['team'] = {'ox': [], 'horse': []}
+            c['stock'].pop('ox', None)
+            c['stock'].pop('horse', None)
+            c['stock']['money'] = 0  # it cannot buy a beast either
+            c['ledger']['opening'] = dict(c['stock'])
+        for rs in rw['places'].values():
+            w = rs['world']
+            for h in list(w['herds']):
+                if 'ox' in w['herds'][h]:
+                    if w['stocks'][h].get('ox', 0):
+                        people._consume(w, h, 'ox', w['stocks'][h]['ox'])
+                    del w['herds'][h]['ox']
+        for _ in range(14):
+            T.advance(rw, 1)
+        for rs in rw['places'].values():
+            flows = rs['world'].get('trade_flows', {})
+            self.assertEqual((flows.get('to_village', 0), flows.get('from_village', 0)), (0, 0))
+            self.assertEqual(rs['world']['stocks']['trader'].get('money', 0), 0)
+        T.validate(rw)
+
+    def test_coin_enters_only_through_the_carrier(self):
+        rw = self._rw()
+        def coin():
+            return (sum(q.get('money', 0) for rs in rw['places'].values() for q in rs['world']['stocks'].values())
+                    + sum(c['stock'].get('money', 0) for c in rw['trade']['carriers'].values()))
+        def abroad():
+            return sum(c['ledger']['imported'].get('money', 0) - c['ledger']['exported'].get('money', 0)
+                       for c in rw['trade']['carriers'].values())
+        def other():  # wages brought home from the market town are the one other source
+            return sum(1 for rs in rw['places'].values() for r in rs['world']['decisions']
+                       if r.get('kind') == 'returned_from_work')
+        c0, a0 = coin(), abroad()
+        for _ in range(35):
+            T.advance(rw, 1)
+        self.assertGreater(sum(c['stats']['visits'] for c in rw['trade']['carriers'].values()), 0)
+        if not other():
+            self.assertEqual(coin() - c0, abroad() - a0)
+        T.validate(rw)
+
     def test_a_short_carrier_buys_a_grown_ox_at_a_settlement(self):
         rw = self._rw()
         spec = T.data()['profiles']['carrier-6']

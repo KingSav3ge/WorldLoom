@@ -121,6 +121,8 @@ def build(cast=None):
     cooking.build(w)
     feasts.build(w)
     land.lay_out(w, cast)  # land-1 (user, 10 December 2026): realistic holdings; nothing without rules.land
+    import start
+    start.lay_out(w)  # start-1 (user, 13 December 2026): a year in hand; nothing without rules.start
     for stock in w['stocks'].values():
         for material, q in stock.items():
             w['ledger']['opening'][material] = w['ledger']['opening'].get(material, 0) + q
@@ -167,6 +169,12 @@ def _move(w, source, target, material, quantity, why):
     w['stocks'][target][material] = w['stocks'][target].get(material, 0) + quantity
     if material == 'money' and 'trader' in (source, target):
         _trade_flow(w, 'to_village' if source == 'trader' else 'from_village', quantity)
+    if material == 'money' and target == 'treasury' and (w.get('relief_work') or {}).get('within_income'):
+        month = str(w['seconds'] // (30 * DAY))  # region-settle-9: relief work is kept within last month's income
+        inc = w.setdefault('treasury_income', {})
+        inc[month] = inc.get(month, 0) + quantity
+        for old in [k for k in inc if int(k) < int(month) - 2]:
+            del inc[old]
     w['transfers'].append({'at': w['seconds'], 'from': source, 'to': target, 'material': material,
                            'quantity': quantity, 'why': why})
 
@@ -222,8 +230,14 @@ def daily_need(w, household):
 
 
 def food_kcal(w, account):
-    return sum(materials.kcal(m, q) for m, q in w['stocks'][account].items()
-               if q and 'food' in materials.data()['materials'][m])
+    mats = materials.data()['materials']  # speed only: materials.kcal for each food held, written out
+    total = 0
+    for m, q in w['stocks'][account].items():
+        if q:
+            food = mats[m].get('food')
+            if food is not None:
+                total += q * food['kcal_per_kg'] // 1000
+    return total
 
 
 def food_days_x10(w, household):
@@ -500,12 +514,46 @@ def _farm(w, person, seconds, household=None, plot_only=False, only=None):
 
 def _price(w, material, quantity):
     import money
-    return money.price(material, quantity, w['currency'])
+    coins = money.price(material, quantity, w['currency'])
+    permille = (w.get('price_permille') or {}).get(material)  # custom-2 (user, 15 December 2026): dearer ale
+    return max(coins * permille // 1000, 1 if coins else 0) if permille else coins
+
+
+def _quantity_for(w, material, coins):
+    """The most of a material that a sum buys in this settlement."""
+    import money
+    permille = (w.get('price_permille') or {}).get(material)
+    return money.quantity_for(material, coins * 1000 // permille if permille else coins, w['currency'])
 
 
 def _pay(w, payer, payee, coins, why):
     if coins > 0:
         _move(w, payer, payee, 'money', coins, why)
+
+
+def market_tax(w, seller, coins):
+    """region-settle-8 (the user, 13 December 2026): in a town or city a household that lives by a craft pays a
+    share of what it takes for its goods into the treasury. Returns the tax paid."""
+    pct = w.get('market_tax_percent')
+    if not pct or coins <= 0 or seller not in w['households']:
+        return 0
+    crafts = jobs()['jobs']
+    if not any(w['people'][q]['alive'] and crafts[w['people'][q]['job']]['work'] == 'craft'
+               for q in w['households'][seller]['members']):
+        return 0
+    tax = min(coins * pct // 100, w['stocks'][seller].get('money', 0))
+    if tax > 0:
+        _pay(w, seller, 'treasury', tax, 'market tax')
+        town_income(w, tax)
+    return tax
+
+
+def town_income(w, coins):
+    """Running total of this year's town due and market tax, for the yearly count of officers (land-3)."""
+    if 'town' in w:
+        year = str(w['seconds'] // (365 * DAY))
+        inc = w['town'].setdefault('income', {})
+        inc[year] = inc.get(year, 0) + coins
 
 
 def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bought food'):
@@ -525,12 +573,13 @@ def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bough
         cost = _price(w, material, grams) * pct // 100
         if cost > afford:
             import money
-            grams = min(grams, money.quantity_for(material, afford * 100 // pct, w['currency']))
+            grams = min(grams, _quantity_for(w, material, afford * 100 // pct))
             cost = _price(w, material, grams) * pct // 100
         if grams <= 0 or cost > afford:
             continue
         _move(w, seller, household, material, grams, why)
         _pay(w, household, seller, cost, why)
+        market_tax(w, seller, cost)
         bought += materials.kcal(material, grams)
     return bought
 
@@ -622,6 +671,7 @@ def _trader(w):
                 continue
             _move(w, household, 'trader', material, surplus, 'sold to the trader')
             _pay(w, 'trader', household, pay, 'sold to the trader')
+            market_tax(w, household, pay)
             _wood_sold(w, material, surplus)
             wants[material] -= surplus
             earned += pay
@@ -874,6 +924,7 @@ def _market(w):
                 _pay(w, stall, 'treasury', toll, 'market toll')
                 _pay(w, stall, 'treasury' if row[0] == 'commons-store' or row[0] in plots.market_accounts(w) else row[0],
                      takings - toll, 'sold at market')
+                market_tax(w, row[0], takings - toll)
         if got:
             _record(w, living(w, b)[0], 'bought food at market',
                     'market rule: ' + ('short of food' if short else 'wants more than one kind of food'), kind='bought')
@@ -967,8 +1018,28 @@ def _leave_for_work(w, household):
     return True
 
 
+def _arrive_from_the_road(w):
+    """travel-1 (user rule, 13 December 2026): people who moved here come off the road when their journey's
+    hours have passed. Until then they are away: they do no work, eat no meals and grow no hungrier. The food
+    they ate on the road counts toward the day they arrive."""
+    road = w['travelling']
+    for person in [q for q in road if w['seconds'] >= w['away'].get(q, 0)]:
+        t = road.pop(person)
+        w['away'].pop(person, None)
+        p = w['people'][person]
+        if p['alive']:
+            p['location'] = w['households'][p['household']]['home']
+            p['today_kcal'] += t['kcal']
+            _record(w, person, f'arrived after {t["hours"]} hour{"s" if t["hours"] != 1 else ""} on the road',
+                    f'travel-1 (user, 13 December 2026): the journey from {t["from"]} is over', kind='arrived')
+    if not road:
+        del w['travelling']
+
+
 def _return_from_work(w):
     for person, back in list(w['away'].items()):
+        if person in w.get('travelling', ()):
+            continue  # on the road to a new home, not away at work
         if w['seconds'] >= back:
             del w['away'][person]
             p = w['people'][person]
@@ -1176,11 +1247,17 @@ def _day_end(w):
 def _hour(w):
     hour = (w['seconds'] // HOUR) % 24
     routine = jobs()['routine']
+    if w.get('travelling'):
+        _arrive_from_the_road(w)
     if hour == 2:
         _night_theft(w)
     if hour == 5:
         plots.day(w)
         land.day(w)
+        import poor
+        poor.day(w)  # poor-1 (user, 13 December 2026): beggars, soup kitchens, poor houses; nothing without rules.poor
+        import custom
+        custom.day(w)  # custom-1 (user, 15 December 2026): clothes wear out, town families buy bread and ale
         animals.day(w)
         demography.day(w)
         abilities.day(w)
@@ -1201,7 +1278,10 @@ def _hour(w):
     if hour == 11:
         cooking.treats(w)
     feasts.hour(w, hour)
-    if (w['conditions']['trader'] and hour == spec['arrives_hour']
+    if w.get('carriers_only'):  # carrier-6: the carrier keeps its own days; no other trader comes in its place
+        if w['conditions']['trader'] and hour == spec['arrives_hour'] and 'carrier_in' in w:
+            _trader(w)
+    elif (w['conditions']['trader'] and hour == spec['arrives_hour']
             and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)
     if hour == community.spec()['hours'][1]:
@@ -1210,14 +1290,15 @@ def _hour(w):
         if h['auto'] and hour in routine['meals']:
             _meal(w, household)
     summary = w.get('detail') == 'daily_summary'
+    asleep = _in_hours(hour, routine['sleep'])
     for person, p in w['people'].items():
         if p['alive'] and not p['player'] and person not in w['away'] and w['households'][p['household']]['auto']:
-            if _in_hours(hour, routine['sleep']):
+            if asleep:
                 p['location'] = w['households'][p['household']]['home']
             elif not summary:
                 _work(w, person, hour, routine)
             else:
-                for anchor, hours in _summary_blocks(p, routine):
+                for anchor, hours in _blocks_of(p, routine):
                     if anchor == hour:
                         _work_block(w, person, hour, routine, hours)
     w['seconds'] += HOUR
@@ -1247,6 +1328,21 @@ def _span(hours):
         globals()['HOUR'] = old
         for m, h in saved:
             m.HOUR = h
+
+
+_BLOCKS = {}
+
+
+def _blocks_of(p, routine):
+    """_summary_blocks, worked out once for each job (speed only: it depends on the job and the routine alone)."""
+    if _BLOCKS.get('routine') is not routine:
+        _BLOCKS.clear()
+        _BLOCKS.update(routine=routine, by_job={})
+    by_job = _BLOCKS['by_job']
+    blocks = by_job.get(p['job'])
+    if blocks is None:
+        blocks = by_job[p['job']] = _summary_blocks(p, routine)
+    return blocks
 
 
 def _summary_blocks(p, routine):

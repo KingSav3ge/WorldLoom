@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "id": "fulcrum-reasons-1",
+  "status": "Wording here explains results the engine has already decided; it sets no rule and no number. Each line is filled from the facts recorded with the result (settlement_runtime.because) or from the living world's own records. The wording is Claude's, of 14 December 2026, for the user to review.",
+  "chance": {
+    "note": "What a player is told about chance when they ask why. ADOPTED by the user on 14 December 2026 (decision card, option 1, \"Words only\"): 'words', the same as his rule F1 for warnings (2 December 2026). The other forms stay built and are not in force. The exact odds and draw always stay in the engine's own record. Each line speaks of the thing that happened: how likely that was. words: the risk bands of data/freetext.json (Claude's numbers) applied to it, said with band_words. quarters: its chance to the nearest quarter. numbers: its chance in 100, the draw and the mark the draw had to fall under for the attempt to work. none: no line, and the entry does not say whether chance was involved.",
+    "shown": "words",
+    "shown_options": [
+      "words",
+      "quarters",
+      "numbers",
+      "none"
+    ],
+    "status": "ADOPTED by the user, 14 December 2026: words only. The wording of the sentences and the likelihood words are still Claude's, for review.",
+    "band_words": {
+      "unlikely": "slim",
+      "doubtful": "poor",
+      "even": "about even",
+      "likely": "good",
+      "very likely": "very good"
+    },
+    "words": "The chances of that were {band}.",
+    "quarters": {
+      "some": "That had about a {n} in 4 chance.",
+      "sure": "That was all but certain.",
+      "nil": "That had next to no chance, and happened all the same."
+    },
+    "numbers": "That had a {percent} in 100 chance. The engine's draw was {draw}; under {mark}, the attempt works.",
+    "no_chance": "No chance was involved: the same situation always gives this result."
+  },
+  "none_recorded": "No reason was recorded for this result. It was decided before reasons were kept, or the engine keeps none for this kind of result.",
+  "settlement": {
+    "note": "The first Rise. decided: 'you' (your own choice, which the engine checked was possible), 'rule' (the campaign's rules settled it) or 'character' (a named character decided, by their own rule). A line with 'when' or 'unless' is shown only if that recorded fact is true or false.",
+    "setup": {
+      "decided": "you",
+      "lines": [
+        "This is the start you chose when you set the game up: the place, your company and your supplies."
+      ]
+    },
+    "looked": {
+      "decided": "rule",
+      "lines": [
+        "Looking decides nothing and takes no time.",
+        "It lists what you can see where you stand and what your own household knows. Other people's stores and plans are not shown."
+      ]
+    },
+    "grant.offered": {
+      "decided": "character",
+      "lines": [
+        "You asked Steward Elin in person at the commons.",
+        "The clearing is hers to grant as steward, and no founding grant had been made yet.",
+        "What she offers is fixed in this campaign: camp and temporary-dwelling rights only."
+      ]
+    },
+    "grant.accepted": {
+      "decided": "you",
+      "lines": [
+        "Elin's offer was open and made to you, and you accepted it in person at the commons.",
+        "Accepting moves no goods: it gives you the rights and the duty to keep the footpath."
+      ]
+    },
+    "walked.with_household": {
+      "decided": "you",
+      "lines": [
+        "Nobody in your household was in the middle of work or travel.",
+        "You have no camp yet, so your household and its stores went with you.",
+        "The walk takes {minutes} minutes. Anything due in that time happened on the way."
+      ]
+    },
+    "walked.alone": {
+      "decided": "you",
+      "lines": [
+        "You were not in the middle of work or travel.",
+        "Your household is settled at the camp, so you went alone and the stores stayed.",
+        "The walk takes {minutes} minutes. Anything due in that time happened on the way."
+      ]
+    },
+    "walk.finished": {
+      "decided": "rule",
+      "lines": [
+        "You finished the walk you had set out on."
+      ]
+    },
+    "camp.founded": {
+      "decided": "you",
+      "lines": [
+        "You were at the clearing, your accepted grant gives the camp right, and no camp existed yet.",
+        "Founding names the place. It creates no building and no supplies."
+      ]
+    },
+    "shelter.started": {
+      "decided": "you",
+      "lines": [
+        "You were at your camp, fed, rested and free to work.",
+        "Your temporary-dwelling right was in force.",
+        "Your stores held the {timber} timber bundles and the axe the shelter needs, not set aside for anything else.",
+        "The shelter takes {hours} hour(s) of work. The timber is used up only when it is finished."
+      ]
+    },
+    "shelter.delegated": {
+      "decided": "character",
+      "lines": [
+        "{worker_name} came with you as your sibling and agreed to do this work.",
+        "{worker_name} was at the camp, fed, rested and free to work.",
+        "Your temporary-dwelling right was in force, and your stores held the {timber} timber bundles and the axe.",
+        "The shelter takes {hours} hour(s) of work. The timber is used up only when it is finished."
+      ]
+    },
+    "shelter.resumed": {
+      "decided": "you",
+      "lines": [
+        "{worker_name} was at the camp, fed, rested and free to work.",
+        "Your temporary-dwelling right was in force, and the timber and the axe were still in your stores.",
+        "Work already done was kept."
+      ]
+    },
+    "shelter.paused": {
+      "decided": "you",
+      "lines": [
+        "You gave the instruction at the camp, where the work is.",
+        "The {done_minutes} minutes already worked are kept. The worker, the timber and the axe are free again."
+      ]
+    },
+    "invite.heard": {
+      "decided": "rule",
+      "lines": [
+        "You were at the commons when the founder spoke to you."
+      ]
+    },
+    "invite.agreed": {
+      "decided": "character",
+      "lines": [
+        "Oren decided this himself, from his own household's situation.",
+        "His shelter repair at the commons was finished, as you could see.",
+        "He did not tell you the rest of his reasons, and they are his to keep."
+      ]
+    },
+    "invite.declined": {
+      "decided": "character",
+      "lines": [
+        "Oren decided this himself, from his own household's situation.",
+        "He did not tell you his reasons, and they are his to keep.",
+        "You can ask again later: he decides afresh from how things stand then."
+      ]
+    },
+    "invite.declined_owed": {
+      "decided": "character",
+      "lines": [
+        "Oren decided this himself, and told you why.",
+        "The work you promised him was not done within the time agreed, and he holds that against you until it is done."
+      ]
+    },
+    "departure.arranged": {
+      "decided": "character",
+      "lines": [
+        "Oren had agreed to move, was at the commons with you and was free to leave.",
+        "Your camp right was in force.",
+        "The journey takes {minutes} minutes. His household joins your camp only when it arrives."
+      ]
+    },
+    "fed": {
+      "decided": "rule",
+      "lines": [
+        "{eaters} hungry member(s) of your household were here with the stores, and each eats {each} portion(s).",
+        "The {seed} portion(s) kept as seed are never eaten.",
+        {
+          "when": "unfed",
+          "text": "There was not enough free grain for everyone: {unfed} went without."
+        },
+        "Free grain left afterwards: {free_left} portion(s)."
+      ]
+    },
+    "rested.sheltered": {
+      "decided": "rule",
+      "lines": [
+        "Rest clears tiredness. With a finished shelter it takes {sheltered_hours} hours; without one, {unsheltered_hours}.",
+        "Your household has a finished shelter here.",
+        "Rest does not feed anyone."
+      ]
+    },
+    "rested.unsheltered": {
+      "decided": "rule",
+      "lines": [
+        "Rest clears tiredness. With a finished shelter it takes {sheltered_hours} hours; without one, {unsheltered_hours}.",
+        "Your household has no finished shelter here.",
+        "Rest does not feed anyone."
+      ]
+    },
+    "relief.declined.no_shortfall": {
+      "decided": "character",
+      "lines": [
+        "Steward Elin decided this from her own records.",
+        "Her rule: the commons store lends grain only after a provision time at which your household went short.",
+        "Your household was not short at its latest provision time."
+      ]
+    },
+    "relief.declined.already_given": {
+      "decided": "character",
+      "lines": [
+        "Steward Elin decided this from her own records.",
+        "Her rule: one loan for each time your household goes short. She had already lent for the latest one."
+      ]
+    },
+    "relief.declined.upkeep_owed": {
+      "decided": "character",
+      "lines": [
+        "Steward Elin decided this from her own records.",
+        "Her rule: no new loan while upkeep from an earlier one is still owed.",
+        "You still owed {left_minutes} minutes of footpath upkeep."
+      ]
+    },
+    "relief.declined.store_empty": {
+      "decided": "character",
+      "lines": [
+        "Steward Elin decided this from her own records and store.",
+        "Your household qualified, but the commons relief store held no grain to lend."
+      ]
+    },
+    "relief.given": {
+      "decided": "character",
+      "lines": [
+        "Steward Elin decided this from her own records and store.",
+        "Your household was {short} portion(s) short at its latest provision time, had no loan for it yet and owed no upkeep.",
+        "She lends {per_member} portion(s) for each of your {members} household member(s), as far as the store allows: {grain} portion(s).",
+        {
+          "when": "store_limited",
+          "text": "The store did not hold the full amount."
+        },
+        "Every 2 portions lent are owed back as {upkeep_minutes_per_two} minutes of footpath upkeep: {owed_hours} hour(s)."
+      ]
+    },
+    "upkeep.started": {
+      "decided": "you",
+      "lines": [
+        "You owed Steward Elin upkeep, you were at the clearing, and you were fed, rested and free to work.",
+        "This stretch is {minutes} minutes. Before it, {left_minutes} minutes were still owed.",
+        "Upkeep counts only when a stretch is worked through."
+      ]
+    },
+    "ford.lost": {
+      "decided": "rule",
+      "lines": [
+        {
+          "when": "hungry",
+          "text": "You set out hungry."
+        },
+        {
+          "when": "tired",
+          "text": "You set out tired."
+        },
+        "The rule of the ford: someone who sets out hungry or tired loses the bundle to the current and arrives soaked.",
+        "A soaked person cannot start work for {soaked_minutes} minutes.",
+        "No chance was involved: fed and rested, the crossing always succeeds."
+      ]
+    },
+    "ford.crossed": {
+      "decided": "rule",
+      "lines": [
+        "You set out fed and rested.",
+        "The rule of the ford: someone who sets out fed and rested keeps the bundle. No chance was involved.",
+        "Steward Elin counts one bundle as {credit_minutes} minutes of upkeep."
+      ]
+    },
+    "foraged": {
+      "decided": "rule",
+      "lines": [
+        "The woods by the clearing still held food, and you were neither tired nor soaked.",
+        "{hours} hour(s) of foraging brings back {grain} portion(s). Hunger does not stop you foraging; it tires you like other work.",
+        "What grows there is limited and does not come back in this campaign."
+      ]
+    },
+    "deal.declined": {
+      "decided": "you",
+      "lines": [
+        "Oren had made you the offer and you turned it down in person.",
+        "Declining costs nothing. Oren decides for himself whether to offer again."
+      ]
+    },
+    "deal.accepted": {
+      "decided": "you",
+      "lines": [
+        "Oren had made you the offer and still had the grain to spare.",
+        "The terms were his: {grain} portion(s) now for {hours} hour(s) of work on his repair, due within {due_hours} hours."
+      ]
+    },
+    "deal.work_started": {
+      "decided": "you",
+      "lines": [
+        "You owed Oren work, you were at the commons where his repair is, and you were fed, rested and free to work.",
+        "This stretch is {minutes} minutes. Before it, {left_minutes} minutes were still owed."
+      ]
+    },
+    "deal.settled": {
+      "decided": "character",
+      "lines": [
+        "You worked the full {hours} hour(s) you owed Oren, in time.",
+        "Your work also moved his repair forward."
+      ]
+    },
+    "deal.settled_late": {
+      "decided": "character",
+      "lines": [
+        "You worked the full {hours} hour(s) you owed Oren, after the time agreed.",
+        "With the work done, he lets the lapse go."
+      ]
+    },
+    "deal.lapsed": {
+      "decided": "character",
+      "lines": [
+        "You took Oren's grain on the promise of work within {due_hours} hours.",
+        "When the time ran out, {left_minutes} minutes of that work were still not done.",
+        "Oren decided what follows himself: no more deals and no move to your camp until it is done."
+      ]
+    },
+    "steward.suspended": {
+      "decided": "character",
+      "lines": [
+        "Steward Elin checks her relief records at set times.",
+        "Her rule: upkeep still owed more than {grace_hours} hours after a loan costs the temporary-dwelling right until it is done.",
+        "Yours had been owed for {owed_for_hours} hours, with {left_minutes} minutes still to work."
+      ]
+    },
+    "steward.restored": {
+      "decided": "character",
+      "lines": [
+        "The upkeep you owed Steward Elin is fully done.",
+        "She had said she would restore the right when it was."
+      ]
+    },
+    "waited.full": {
+      "decided": "rule",
+      "lines": [
+        "You let an hour pass. Work under way, travel and provision times carried on."
+      ]
+    },
+    "waited.stopped_early": {
+      "decided": "rule",
+      "lines": [
+        "You asked for an hour, and time stopped after {minutes} minute(s) because something came due: work finishing, someone arriving, a provision time, or a worker growing tired.",
+        "Time always stops at such a moment so that you can decide what to do next."
+      ]
+    }
+  },
+  "refusals": {
+    "note": "An attempt the engine refused changes nothing and keeps no record. These are the causes the character could know, by the engine's own check that failed. A cause not listed here is not told (it may concern someone else's stores or plans).",
+    "you must be at the commons with Elin": "You need to be at the commons, with Steward Elin there.",
+    "you must be at the commons with Oren": "You need to be at the commons, with Oren there.",
+    "you must be at the commons": "You need to be at the commons.",
+    "you must be at the clearing": "You need to be at the clearing.",
+    "you are already there": "You are already there.",
+    "a founding grant has already been offered or given": "Steward Elin has already made her offer of a founding grant.",
+    "Elin has made you no offer": "Steward Elin has made you no offer yet.",
+    "there is no open offer to accept": "There is no open offer to accept.",
+    "an accepted founding grant is required": "You need an accepted founding grant for this.",
+    "current scoped permission required": "Your grant does not give the right this needs.",
+    "the steward has suspended this right": "Steward Elin has suspended the right this needs until your owed upkeep is done.",
+    "your camp is already established": "Your camp is already established.",
+    "you have no camp to invite anyone to": "You have no camp to invite anyone to yet.",
+    "there is no shelter work to resume": "There is no shelter work to resume.",
+    "there is no shelter work to pause": "There is no shelter work to pause.",
+    "the shelter work is not under way": "The shelter work is not under way.",
+    "new identity cannot duplicate this physical project": "Shelter work has already been started here.",
+    "Rowan is not with you in this game": "Rowan is not with you in this game.",
+    "the worker must be at the clearing": "Whoever does the work needs to be at the clearing.",
+    "your household stores must be at the clearing": "Your household stores need to be at the clearing.",
+    "not enough free timber for the shelter": "Your stores do not hold enough free timber for the shelter.",
+    "a free axe is required": "Your stores hold no free axe.",
+    "someone needed for this is busy with work": "Someone needed for this is busy with other work.",
+    "someone needed for this is on the road": "Someone needed for this is on the road.",
+    "unfinished process reserves this actor": "Someone needed for this is in the middle of something else.",
+    "a hungry person cannot start work until fed": "A hungry person cannot start work until fed.",
+    "a soaked person cannot start work yet": "A soaked person cannot start work yet.",
+    "a tired person cannot start work until rested": "A tired person cannot start work until rested.",
+    "Oren has already agreed to move": "Oren has already agreed to move.",
+    "Oren has not agreed to move": "Oren has not agreed to move.",
+    "Oren has already set out": "Oren has already set out.",
+    "Oren is not here": "Oren is not here.",
+    "the reviewed needs profile is required": "This game was started without the hunger and rest rules.",
+    "the reviewed rise-needs-2 profile is required": "This game was started without the rules this action belongs to.",
+    "the reviewed rise-needs-3 profile is required": "This game was started without the rules this action belongs to.",
+    "your household stores must be here": "Your household stores are not here.",
+    "a hungry member and free grain are required": "Nobody here is hungry, or your stores hold no free grain.",
+    "the footpath upkeep is at the clearing": "The footpath upkeep is done at the clearing.",
+    "no footpath upkeep is owed": "You owe no footpath upkeep.",
+    "all owed upkeep is already scheduled": "All the upkeep you owe is already being worked.",
+    "you and your stores must be at the clearing": "You and your household stores need to be at the clearing.",
+    "a free timber bundle is required": "Your stores hold no free timber bundle.",
+    "forage at the clearing, with your stores there": "Foraging is done at the clearing, with your household stores there.",
+    "the woods here are foraged out": "The woods here are foraged out.",
+    "a tired person cannot forage until rested": "A tired person cannot forage until rested.",
+    "a soaked person cannot forage yet": "A soaked person cannot forage yet.",
+    "Oren has made you no offer": "Oren has made you no offer.",
+    "answer Oren at the commons": "Oren's offer is answered at the commons, with Oren there.",
+    "you owe Oren no work": "You owe Oren no work.",
+    "Oren’s repair is at the commons": "Oren's repair is at the commons.",
+    "all owed work is already scheduled": "All the work you owe is already being done.",
+    "local instruction required": "You need to be where the work is.",
+    "untold": "The engine refused this attempt and changed nothing. It keeps no reason for it that your character could know."
+  },
+  "conversation": {
+    "note": "Conversations in the first Rise, by the recorded status of the exchange. Words are an attempt: saying something settles nothing by itself.",
+    "testimony_received": {
+      "decided": "rule",
+      "lines": [
+        "You and {other} were in the same place, so your words were heard.",
+        "Words alone settle nothing: what {other} does about them is theirs to decide."
+      ]
+    },
+    "offered": {
+      "decided": "you",
+      "lines": [
+        "You and {other} were in the same place, and the goods offered are your household's to give.",
+        "An offer moves nothing: no goods are set aside until it is accepted."
+      ]
+    },
+    "fulfilled": {
+      "decided": "character",
+      "lines": [
+        "The offer was still open and its terms unchanged, and it was accepted in person.",
+        "The giver's stores still held the goods free, so they changed hands at once."
+      ]
+    },
+    "declined": {
+      "decided": "character",
+      "lines": [
+        "The offer was open and was turned down in person. Nothing changed hands."
+      ]
+    },
+    "withdrawn": {
+      "decided": "character",
+      "lines": [
+        "The offer was still open and its maker took it back. Nothing changed hands."
+      ]
+    },
+    "superseded": {
+      "decided": "character",
+      "lines": [
+        "A new offer was made in answer, which replaces this one."
+      ]
+    }
+  },
+  "world": {
+    "note": "Rise on the living duchy. Attempt statuses and the facts recorded with an attempt (runtime/freetext.py, runtime/everyday.py), in words. {who} is the person the fact is about, {by} whoever did it. A fact with odds and a draw is an uncertain one: the chance line is added as the user chose. A fact with a 'flag' has two wordings, by how that recorded flag fell.",
+    "status": {
+      "done": "The attempt went through.",
+      "failed": "The attempt was made and did not succeed.",
+      "missed": "The blow was thrown and did not land.",
+      "stopped": "Someone stepped in and stopped you before you could finish.",
+      "pre-empted": "The other person struck first and you could not carry it through.",
+      "evaded": "The other person got away before you could act.",
+      "caught": "You ran, and were caught.",
+      "could_not": "Your character was in no state to act.",
+      "not_reached": "An earlier part of what you tried was stopped, so this part was never begun.",
+      "not_this_turn": "Only so much can be done in one go; this part was left out.",
+      "rejected": "The engine could not play this as you described it.",
+      "unclear": "It was not clear what you meant.",
+      "interrupted": "You stopped part-way because news reached you.",
+      "unsimulated": "The engine recorded the attempt but has no rules for its effect, so nothing was invented."
+    },
+    "facts": {
+      "saw": "You looked around at who was there.",
+      "gathered": "An everyday task: what you brought back follows from the hours you worked and what the land there holds.",
+      "built": "An everyday task: the building moved on by the hours you worked.",
+      "farmed": "An everyday task: the field work moved on by the hours you worked.",
+      "fetched_water": "An everyday task: water is drawn as the household needs it.",
+      "rested": "You rested for the hours you chose.",
+      "meal": "Your household ate from its own stores, by its own way of sharing food.",
+      "ate": "You ate from the food you carried.",
+      "bought": "You and the carrier agreed at the carrier's price, and you had the coin.",
+      "sold": "You and the carrier agreed at the carrier's price, and the carrier had the coin.",
+      "noticed": "{who} noticed you coming.",
+      "unnoticed": "{who} did not notice you coming.",
+      "shouted": "{who} saw it and shouted, by their own choice.",
+      "too_far_to_stop": "{who} wanted to step in but was too far away to reach you in time.",
+      "stepped_in": {
+        "true": "{who} chose to step in, and caught your arm.",
+        "false": "{who} chose to step in, but could not stop you.",
+        "flag": "stopped"
+      },
+      "struck_first": "{who} saw it coming and chose to strike first.",
+      "fled": {
+        "true": "{who} chose to run, and got away.",
+        "false": "{who} chose to run, but did not get away.",
+        "flag": "escaped"
+      },
+      "wounded": "{who} was hit by {by}: a {severity} wound to the {where}.",
+      "killed": "{who} was killed by the blow.",
+      "missed": "{who} swung at {at} and missed.",
+      "fought_on": "The two of you fought on until one gave way.",
+      "squared_up": "{who} stood their ground and squared up to you, by their own choice.",
+      "hit_back": "{who} chose to hit back.",
+      "backed_away": "{who} chose to back away.",
+      "knocked_down": "{who} was knocked down.",
+      "held": "{who} was caught and held.",
+      "resisted": "{who} held their ground against you.",
+      "backed_down": "{who} backed down.",
+      "refused": "{who} refused.",
+      "agreed": "{who} agreed.",
+      "believed": "{who} believed you.",
+      "saw_through": "{who} saw through it.",
+      "chased": {
+        "true": "{who} ran after you and caught you.",
+        "false": "{who} ran after you, and you outran them.",
+        "flag": "caught"
+      },
+      "got_away": "You got away."
+    },
+    "command": {
+      "replayed": "This is the same result as before: a request is played once and never rerolled.",
+      "rolled_back": "The engine could not play this command and put everything back as it was. Nothing changed.",
+      "not_committed": "Nothing was done: the engine needs a clearer or confirmed instruction first.",
+      "wait": "Time passed in the whole duchy while you waited.",
+      "wait_interrupted": "You stopped waiting early because something happened that you would want to know about.",
+      "go": "You travelled by road; the journey took the time the distance needs.",
+      "go_refused": "You did not travel.",
+      "routine_on": "Your character follows the household's usual routine while time passes.",
+      "routine_off": "Your character holds still while time passes.",
+      "ask_help": "A settlement's council decides on help by its own rules and stores.",
+      "ask_help_refused": "You could not ask."
+    },
+    "decision": "This was {name}'s own choice, by the rules people in the world live by."
+  }
+}

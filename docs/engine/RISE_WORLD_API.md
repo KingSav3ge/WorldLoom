@@ -6,6 +6,10 @@ Design and status: `docs/engine/LIVING_WORLD_DESIGN.md`, section "The Rise of...
 The engine decides every outcome. The app sends commands and shows the views; it never changes the game
 dictionary itself.
 
+What the engine promises about these data sets (names and types that will not change, what "not available"
+looks like, and how a change is made) is in [APP_CONTRACT.md](APP_CONTRACT.md), kept honest by
+`FulcrumEngine/tests/test_app_contract.py` (14 December 2026).
+
 ## Profiles
 
 | Profile | What it is |
@@ -247,10 +251,10 @@ Each person:
 | `role` | `steward`, `household` (a member of the character's own household), or null: the engine records no other roles in these campaigns |
 | `in_household` | whether they belong to the character's household |
 | `here` | first Rise: whether they are where the character is now (true or false, never where they went). Null in campaigns that do not publish who is present |
-| `first_met_seconds`, `first_met_at_start` | the game clock when first met; `first_met_at_start` true for people known from the opening. Seconds are null when the first meeting was a conversation (see times, below) |
+| `first_met_seconds`, `first_met_at_start` | the game clock when first met; `first_met_at_start` true for people known from the opening. Seconds are null only in the dated starts, which keep no seconds (see times, below) |
 | `first_met_sequence` | the engine's order number of that first record: always present, good for sorting |
 | `first_met_how` | `introduced` (they introduced themselves at the start), `told` (they spoke to you), `seen` (you saw them do something), `reported` (someone or some record told you of them), `spoke_to` (you spoke to them first), `household`, or `known` (named to you at the start of a dated campaign) |
-| `relationship` | always null: the engine has no relationship rules yet (`sections.relationship.available` is false). It will be filled when the user adopts a rule |
+| `relationship` | the person's standing with the character (below) in the first Rise with its needs rules; null, with `sections.relationship.available` false, where no relationship rule applies (the dated starts, and a first Rise without needs rules) |
 | `known[]`, `known_total` | what the character knows of them, oldest first; the newest `limit` entries (`limit=None` for all) and the full count |
 | `said_to[]` | the character's own recorded words to them: `{id, at_seconds, at_sequence, text}`. Kept apart because they are not knowledge of that person |
 | `obligations[]` | deals and debts between the two (below) |
@@ -278,6 +282,30 @@ Each `obligations` entry has `id`, `to`, `to_name`, `kind`, `direction`, `status
 | `offer` | an offer made in conversation (the communication contract) | `you_offered` or `they_offered` | `terms`, `since_sequence`; status as the contract gives it |
 
 An offer of Oren's that the founder has not yet heard is not listed, as in the household sheet.
+
+Since 14 December 2026 the two agreements made by talking in the first Rise carry the time they were spoken,
+read from the founder's own receipt for that talk: the `grant` has `since_seconds` from when Elin offered it
+and, once accepted, from when it was accepted (0 for a grant held from the opening); `move_to_camp` has
+`since_seconds` from when the neighbour agreed. `since_clock` follows as for every other time. Nothing new is
+stored, so games already in progress gain these times too; a save that kept no such receipt leaves them null.
+
+**Relationship: standing (`rise-standing-1`, adopted by the user on 13 December 2026).** Module
+`runtime/standing.py`, numbers in `data/standing.json`. `relationship` is
+`{profile, standing, label, min, max, events[]}`: one number for the pair, from -100 to 100, starting at 0, as
+in the living duchy. `label` is `cold` (under -20), `neutral`, `friendly` (from 20) or `close` (from 60).
+Each event is `{id, at_seconds, at_clock, event, change, standing_after}`:
+
+| `event` | When | Change |
+|---|---|---|
+| `lent_grain` | they lend the household grain: Elin's relief, Oren's deal once accepted | +10 |
+| `debt_done_on_time` | the work owed is finished without being found overdue or lapsing | +10 |
+| `debt_done_late` | the work owed is finished after that | +5 |
+| `deal_lapsed` | the day passes without the work promised to Oren | -20 |
+| `upkeep_overdue` | Elin's inspection finds the footpath upkeep overdue | -10 |
+
+The number is worked out from records the game already keeps, so nothing is added to a save and games begun
+before the rule read the same. It is shown to the player and decides nothing: Elin's and Oren's choices still
+follow their own rules.
 
 **Times.** Every dated entry has `at_seconds` (the game's own seconds) and, since 13 December 2026, a time of
 day beside it: `at_clock`, `last_at_clock`, `first_met_clock`, `since_clock` and `due_clock`, each a clock stamp
@@ -350,6 +378,172 @@ app should show the player that talking takes time (the result's `duration_secon
 takes 2 seconds a word (30 words a minute), counted by the second; the day has the four parts above. The record of the choices and
 the options put is in LIVING_WORLD_DESIGN.md, "The 24-hour clock".
 
-**Not covered.** The dated starts (1415 and the others) keep no seconds counter, so they have no clock.
-Conversations in the living duchy (free text) were already stamped with the settlement's seconds;
+**Dated starts (1415 and the others): `clock-2`, 14 December 2026.** A dated start has the clock when it is
+created with `"clock_profile": "clock-2"` in the character choice, beside `opening_id` (it needs an opening,
+because only an opening counts time). The rules are copied into the save as `day_clock`; a game created
+without the choice is unchanged and every clock field in it is null or absent, as before.
+
+| Where | Field |
+|---|---|
+| `clock.of_game(state)` | the clock reading now (`profile: "clock-2"`); null without the clock |
+| a scene action's result, `outcome` | `clock` (the time it ended) and `began_clock` (the time it began; absent for a look run as a timed process). Absent without the clock |
+| a conversation's result | `elapsed_status: "clocked"`, `elapsed_seconds`, `duration_seconds`, `clock`, as in the first Rise |
+| `people_view.people` | `clock` (now), and `at_seconds`, `at_clock`, `first_met_clock` on entries |
+| each opening in the start options (`playable_openings[]`) | `clock_profiles["clock-2"]`: `opens_at`, `seconds_per_word`, and `action_seconds` for every action, so the app can show the right lengths before the game is created. `durations` and the review wording describe the game without the clock |
+
+Speech takes 2 seconds a word. Other actions take time by size: minor 2, standard 4, major 6 seconds; travel
+keeps its authored length (the user, 13 and 14 December 2026). The 06:00 opening hour is the user's choice of 14 December 2026. Which action has which size was
+adopted by him the same day: see LIVING_WORLD_DESIGN.md, "The clock in dated
+starts". `clock-1` is for the first Rise only and `clock-2` for dated starts only; each refuses the other.
+
+**Not covered.** Conversations in the living duchy (free text) were already stamped with the settlement's seconds;
 `clock.world_stamp(seconds)` gives their time of day. Time there still moves a whole hour at a time.
+
+## Places view and readable scenes (`fulcrum-places-1`, 14 December 2026)
+
+Module: `FulcrumEngine/runtime/place_view.py`, place names in `FulcrumEngine/data/places.json`. Built for the
+phone app's three asks of 13 December 2026 (`plan/MOBILE_ENGINE_REQUESTS.md` on the Emergent branch): a Places
+list, readable scene titles, and tabs that do not all show the same entries.
+
+`place_view.places(state, actor)` lists every place that character has a record of, for the first Rise and the
+dated starts such as 1415. It reads the game and changes nothing. A place is listed only when the character
+holds a record of it; a place that exists in the campaign's rules but that they have no record of is never
+listed, and a place's description is only ever the character's own latest record of it.
+
+| Field | Meaning |
+|---|---|
+| `schema` | `fulcrum-places-1` |
+| `campaign` | `rise-settlement` (the first Rise) or `core` (dated starts) |
+| `actor` | whose view this is |
+| `available`, `note` | false, with the reason, in a campaign that keeps no record of places (a start with no opening scene) |
+| `here` | the id of the place the character is in, when it is one of the listed places, else null |
+| `places[]` | one entry per place, in the order first recorded |
+| `places[].id`, `.title` | the short name (`commons`, `quay`) and the readable one (`The commons`, `Embarkation quay`) |
+| `places[].here` | true for the place the character is in now |
+| `places[].first_recorded_at`, `.last_recorded_at` | the order numbers of their first and latest record of it |
+| `places[].description` | `{value, source, key, at}`: their latest record *about* the place, or null |
+| `places[].record_count`, `.records[]` | their records tied to this place: `{source, key, relation, recorded_at}` |
+
+`source` and `key` name the engine record: `settlement_receipt` (a first-Rise receipt), `evidence` (something
+received) or `scene_action` (the result of one of their own actions in a dated start). `relation` is `about`
+(what they saw or were told of the place itself: arriving, looking round, the opening placement) or `at`
+(something else recorded while they were there).
+
+**Where the tie comes from.** In the first Rise every new receipt is stamped with `site`, the place the
+character was in when it was recorded, and `about_site: true` on an arrival or a look round
+(`settlement_runtime.notice`). The stamp is display only and the receipt's wording is unchanged. In a dated
+start the tie is read from records the game already keeps: the engine's confirmation of the opening placement,
+and each of the character's own actions (where it started; where it ended if it was a move that succeeded).
+Nothing is read out of the wording of a record.
+
+**Readable names.** A dated start carries its own authored place titles. The first Rise has only short names, so
+`data/places.json` gives them readable ones. That wording is Claude's (14 December 2026) and the user's to change.
+
+`place_view.scene(state, actor)` returns `{location, title, description}` in one shape for every campaign:
+`location` is the short name, `title` the readable one, and `description` is always `{value, evidence_id, at}`.
+It is the character's confirmed record where the campaign keeps one (dated starts), otherwise their latest
+record about the place they are in (the first Rise), otherwise the sentence "No character-observed scene record
+is available." with `evidence_id` null.
+
+**What the local host publishes** (host changes delivered as a patch, 14 December 2026):
+
+- `view.scene.title` is the readable title, `view.scene.location` stays the short name, and
+  `view.scene.description` is always `{value, evidence_id, at}`.
+- `view.places` is the places view above.
+- `GET /api/chronicle/<campaign>?area=places` returns one entry per place, in the common Chronicle entry shape:
+  `id` `place:<short name>`, `kind` `place`, `title`, `text` (the description), `here`, `record_count`, and
+  `source_refs` (the ids of the Chronicle entries tied to it). Place entries are not in the timeline.
+- Chronicle entries tied to a place carry `place_ids` and `place_relation`, and
+  `?area=timeline&entity_id=place:<short name>` lists the entries for one place.
+- The tabs are scoped to the character whose Chronicle it is (rule `chronicle-tabs-1`, chosen by the user on
+  13 December 2026; record in LIVING_WORLD_DESIGN.md). `timeline`: everything they hold, in order. `personal`:
+  the facts about the character and what they did or agreed, leaving out records that only describe a place.
+  `biographies` (People): records that name another person, including what that person said. An exchange with
+  someone is in both Personal and People. The records of an important person (standing of 70 or more, the
+  user's number, in `data/chronicle.json`) also show in Personal.
+- `view.important_people` lists the ids of those important people (`chronicle_view.important_people`); it is
+  empty in a game with no relationship rule.
+
+**Older saves.** First-Rise receipts written before the stamp name no place, so an older game lists places only
+from what is recorded after it is updated, and until then its scene description is the "no record" sentence.
+Dated starts need nothing new: their places are read from records they already keep.
+
+**Not covered.** Rise on the living duchy (`rise_world`) has its own map view (`map_view`) and is not served here.
+
+## Prewritten replies (first Rise, `rise-replies-1`)
+
+The user's rule, 15 December 2026: the prewritten responses speak for Oren and Elin. Opt-in: send
+`"reply_profile": "rise-replies-1"` in the setup choices when a first Rise is created (beside
+`clock_profile`). A game started without it can never gain replies later, and behaves as before.
+
+With the profile, the result of a `speak` to Steward Elin or Oren also carries:
+
+    "reply": {"speaker": "elin", "speaker_name": "Steward Elin", "text": "Elin hears you out and gives a small nod.",
+              "receipt_id": "reply:<request id>", "profile": "rise-replies-1"}
+
+The same line is in the founder's receipts under `receipt_id`, as one line with `speaker` and
+`kind: "deed"`, with its clock stamp, so the Timeline shows it without further work. There is no `reply`
+field when the person spoken to has no prewritten lines. A reply decides nothing and moves nothing.
+
+**`rise-replies-2` (the user's choice, 15 December 2026: "A + B + C").** Send `"reply_profile":
+"rise-replies-2"` instead. The `reply` object is the same, `text` holds the whole reply, and it also carries
+
+    "parts": [{"kind": "heard", "text": "..."},
+              {"kind": "topic", "topic": "grant", "text": "Elin says ..."},
+              {"kind": "pointer", "pointer": "ask_grant", "text": "You could ask her about founding permission."}]
+
+The first part is always there; the topic and pointer parts only when a topic was spotted in the player's
+words and when the person has something they can do for the player now. In the receipt the three are lines
+of kind `deed`, `reported` (the person's words) and `narration`. Topics: `grant`, `food`, `footpath`,
+`work`, `moving`, `repair`. Pointers: `ask_grant`, `accept_grant`, `owed_upkeep`, `ask_relief` (Elin);
+`hear_offer`, `owed_work`, `ask_move` (Oren).
+
+## Why did that happen? (`fulcrum-reasons-1`, 14 December 2026)
+
+Module `runtime/reasons.py`, wording in `data/reasons.json`. The promises and the field list are in
+`APP_CONTRACT.md` under "Reasons".
+
+```python
+import reasons
+reasons.settlement_reasons(state, 'founder')            # first Rise: every receipt and conversation
+reasons.settlement_reason(state, 'founder', result_id)  # one of them
+reasons.world_reasons(game)                             # living duchy: every command and attempt
+try:
+    settlement_runtime.execute(world, request_id, 'founder', action, source_ref)
+except InvalidEvent as refused:
+    refused.why                                         # one entry: why it was refused, if the character could know
+```
+
+How it works:
+
+- **First Rise.** When the engine decides a result it stores, on the receipt, a `why`: a code, who decided,
+  and the values it went by (`settlement_runtime.because`). The view turns that into sentences. The values
+  are those of the moment of the decision, so the reason stays true however the game moves on.
+- **Refusals.** A refused attempt saves nothing. The engine check that failed names its cause, and the causes
+  a character could know are listed in `data/reasons.json` (`refusals`). A cause not on the list is not told.
+- **Conversations.** Explained from the recorded status of the exchange: words are heard, and settle nothing
+  by themselves.
+- **Living duchy.** Built from the receipts the game already gave the player: each command, and each attempt
+  with the facts the engine recorded for it. An uncertain fact gets the chance line in the form the designer
+  chose.
+
+An example entry (first Rise, asking Elin for relief):
+
+```json
+{"result_id": "action-40", "kind": "receipt",
+ "result_text": "Elin lends 2 grain portions from the commons store, and you carry them to your household stores. You owe 1 hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.",
+ "recorded": true,
+ "decided_by": {"kind": "character", "id": "elin", "name": "Steward Elin"},
+ "because": ["Steward Elin decided this from her own records and store.",
+             "Your household was 1 portion(s) short at its latest provision time, had no loan for it yet and owed no upkeep.",
+             "She lends 2 portion(s) for each of your 1 household member(s), as far as the store allows: 2 portion(s).",
+             "Every 2 portions lent are owed back as 60 minutes of footpath upkeep: 1 hour(s)."],
+ "chance": {"involved": false, "shown": "words", "text": "No chance was involved: the same situation always gives this result.",
+            "band": null, "chance_percent": null, "draw": null, "mark": null},
+ "rule": {"campaign": "rise-foundation-1", "needs_profile": "rise-needs-3"}, "note": null}
+```
+
+Not covered yet: dated starts (1415 and others), and things that happen in the living duchy without the
+player's command (a death, a birth, the carrier's news in `what_happened`). Those keep their records in the
+settlement's own decision log, which holds more than one character could know, so publishing them needs a
+rule on what a character may learn of other people's reasons.

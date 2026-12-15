@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "3.5.9.10",
+  "version": "4.0.0",
   "channel": "development",
   "previous_version": "3.3.3"
 }

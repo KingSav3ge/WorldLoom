@@ -54,29 +54,30 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "e776ea1d4c87d5bfe2be32e94af0859362c4351e",
+      "commit": "919929a8456c7ab2a7d23e37e011077197217c7f",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-13: contents chosen on a decision card (\"All but the installer\"), then \"When the engine clock is done. Push it and merge all to main\", with the edition confirmed as 3.5.9.10 (\"I did mean the full 3.5.9.10\")",
-      "scope": "people view fulcrum-people-1 for the first Rise and dated starts; 24-hour clock fulcrum-clock-1 with the opt-in profile clock-1 (time of day with seconds, timed conversations at 2 seconds a word, first Rise opens at 06:00; the user's choices of 2026-12-13); first Rise receipt lines label deeds apart from words, wording unchanged; edition 3.5.9.10",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
+      "scope": "batch 1: standing rise-standing-1, clock times on talk agreements, app contract page and test, places/scene titles/tab rule fulcrum-places-1, settlements side by side, travel for movers region-settle-7 (opt-in); batch 2: first-half-hour check, reasons fulcrum-reasons-1, clock-2 for dated starts (opt-in), prewritten replies rise-replies-2 (opt-in); duchy stabilising rules land-3, region-settle-8/9/10, start-1, poor-1, custom-1, custom-2 and the staged duchy test (all opt-in, none a Rise default); edition 4.0",
       "checks": [
         {
-          "name": "Engine suite 1230 run OK (1 skip) in Fulcrum-Engine and OK (4 skips) in the joined set; release verification; village 1-year, 3-year and famine runs unchanged from 3.5.9.9 (7 / 19 / 216 deaths, 80 households, seed 7; run on the clock branch before the clock choices went in, which do not touch village life)",
+          "name": "Engine suite 1388 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract and side-by-side tests; village 1-year, 3-year and famine runs unchanged from 3.5.9.10 (7 / 19 / 216 deaths, 80 households, seed 7)",
           "status": "passed"
         }
       ],
       "known_limits": [
-        "The 25-year duchy run does not meet the user's chosen release bar B; unchanged from 3.5.9.8 and not rerun here (long runs go on the user's computer). The duchy stabilising work in progress is not part of this release.",
-        "People view: relationship is empty (available: false) until the user chooses a relationship rule; conversation records carry no game-clock time; the living-duchy Rise (rise_world) has no people view yet.",
-        "Which first-Rise receipt sentences count as deeds is the developer's labelling, kept for the user's review.",
-        "Clock: existing first-Rise saves have no time of day (the opening hour was never recorded); the dated starts have no clock; living-duchy time still moves an hour at a time. Only the speaker's own words are timed (the developer's reading, kept for the user's review)."
+        "The duchy does not meet the 25-year health bar B: in stage 1 of the staged test (years 1 to 5, run before custom-2) the poor were short on 15.9% of days in year 5 (City 40.6%), 4 hunger deaths, coin steady. The user said on 2026-12-13 that the bar is a health check and does not block releases. Stage 1 is being rerun with custom-2.",
+        "The first-half-hour check fails with 21 faults (general-only refusals, bare seconds and engine wording, founder hungry at the commons while the camp holds grain, relief grain arriving at once, no stores section, empty age and job). These are the batch 3 fix list.",
+        "A duchy year takes about 214 to 270 seconds on four cores; the under-one-minute target is not reached. Side-by-side running is not yet tried on Windows.",
+        "Travel for movers does not cover founding parties. Households in dated starts (retinues) are recorded, not built.",
+        "The developer's own wording and numbers, kept for the user's review: place names, reply lines and topic words, and the amounts in land-3, poor-1 and custom-1."
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "b85531097186246b1caf7de0cc10d9e85b5ca468",
+      "commit": "6aa16db66e48ca1c1719a9baa3242bb66acf2bdf",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-13: contents chosen on a decision card (\"All but the installer\"), then \"When the engine clock is done. Push it and merge all to main\", with the edition confirmed as 3.5.9.10 (\"I did mean the full 3.5.9.10\")",
-      "scope": "edition 3.5.9.10 only; catalogue data unchanged",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
+      "scope": "edition 4.0 (metadata 4.0.0) only; catalogue data unchanged",
       "checks": [
         {
           "name": "Catalog verification",
@@ -86,13 +87,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "0b4c04b4ba11151d435dd8b0950d909b84f2a229",
+      "commit": "125cea9a5b9cf63e2fc9296ef7422f10e521aaca",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-13: contents chosen on a decision card (\"All but the installer\"), then \"When the engine clock is done. Push it and merge all to main\", with the edition confirmed as 3.5.9.10 (\"I did mean the full 3.5.9.10\")",
-      "scope": "host view passes the engine's people data through as view.people (5-line bridge in gameplay_views.py); component pins; edition 3.5.9.10",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
+      "scope": "local app screens show the WorldLoom name; typed-command screen /living-rise; host passes on places, readable scene titles, the tab rule and reasons; component pins; edition 4.0",
       "checks": [
         {
-          "name": "App suite 291 run OK (7 skips) against Engine e776ea1 and Catalog b855310",
+          "name": "App suite 306 run OK (7 skips) against Engine 919929a and Catalog 6aa16db",
           "status": "passed"
         }
       ]

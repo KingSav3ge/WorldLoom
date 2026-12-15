@@ -168,7 +168,11 @@ def accept_proposal(world, ledger, *, request_id, proposal_digest, actor_id,
         with ledger.connection() as db:
             db.execute('UPDATE attempts SET dependencies=? WHERE id=?',
                        (canon(dependencies), request_id))
-        raise CapabilityUnavailable('action_unavailable') from None
+        # The refusal is unchanged. Why it was refused, as far as the character could know
+        # (fulcrum-reasons-1, reasons.refusal), travels with it for a host to show; None when not kept.
+        unavailable = CapabilityUnavailable('action_unavailable')
+        unavailable.why = getattr(error, 'why', None)
+        raise unavailable from None
     public = _public_result(candidate, event_id, request, token)
     # Cancellation and competing acceptors serialize across processes sharing
     # this ledger. The host CAS additionally fences unrelated world writers.

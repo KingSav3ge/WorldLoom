@@ -1,0 +1,20 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-start-1",
+ "status": "ADOPTED 13 December 2026, 9:00 PM Halifax: the user chose \"A year in hand\" on the card \"Choose how much a generated settlement starts with\", after writing at 8:39 PM: \"Settlements established by the game at world generation should start with X amount of currency and X amount of resources/tools/clothes/animals\". Opt-in with rules.start; a world without it starts as before (empty treasury, poor households with a few farthings). Every amount below is Claude's, chosen by the user from three options, for review.",
+ "profiles": {
+  "start-1": {
+   "label": "a year in hand: a settlement the game generates starts with its treasury, its trades and its poor provided for (ADOPTED 13 December 2026)",
+   "treasury_months": 12,
+   "treasury_note": "The treasury starts with 12 months of its running costs: the yearly upkeep of every community building (its upkeep materials at the published prices, and its upkeep labour at the labourer's day wage) and a year's pay for every guard and official.",
+   "craft_days": 30,
+   "craft_fill_days": 10,
+   "craft_note": "A household that lives by a craft starts with 30 days of materials and the coin to buy 30 days more. A trade is taken to work through one full shelf of its goods (the process's stock target) every 10 days, so 30 days is three shelves' worth of inputs; a trade with no shelf target (the smith) holds three times its usual starting stock. The 10 days is Claude's measure, for review. A material that would spoil within the 30 days (fresh meat, milk) is not put on the shelf: the household holds its price in coin instead.",
+   "poor_coin_farthings": 60,
+   "poor_note": "A poor household starts with at least 60 farthings (15 pence).",
+   "cloth_g_per_person": 2000,
+   "cloth_note": "Each person starts with 2 kg of cloth, held by the household: a set of clothes' worth. The engine has no clothing or wear yet, so this cloth is a store of value the household can sell; nothing uses it up.",
+   "unchanged_note": "Tools start by job and animals by wealth class, as before."
+  }
+ }
+}

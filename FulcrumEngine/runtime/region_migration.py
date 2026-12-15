@@ -198,6 +198,50 @@ def _carry(rw, ws, wd, src, dst, goods, why):
             rw['migration']['carried'][m] = rw['migration']['carried'].get(m, 0) + q
 
 
+# ---------------------------------------------------------------- on the road (travel-1)
+
+def _travel_hours(rw, sid, to, who):
+    """travel-1 (user rule, 13 December 2026): the hours a move takes, by distance and by who is walking
+    ('household' or 'alone': a family is slower than one person). None without the rule."""
+    t = (spec(rw) or {}).get('travel')
+    if not t:
+        return None
+    return max(t['min_hours'], -(-_km(rw, sid, to) // t['km_per_hour'][who]))
+
+
+def _road_food(ws, account, goods, needs, hours):
+    """The travellers' food for the journey: each person's daily need for the hours, taken from the food they
+    carry (shortest-lived first) and eaten. With less, they go with what they have. Returns the kcal each ate."""
+    want = [materials.daily_need(n) * hours // 24 for n in needs]
+    left = sum(want)
+    for m in materials.foods(goods):
+        if left <= 0:
+            break
+        g = min(goods[m], materials.grams_for_kcal(m, left))
+        if g:
+            P._consume(ws, account, m, g)
+            goods[m] -= g
+            left -= materials.kcal(m, g)
+    eaten = sum(want) - max(0, left)
+    return [eaten * x // sum(want) if sum(want) else 0 for x in want]
+
+
+def _set_out(rw, wd, sid, to, pids, hours, kcal, short, who):
+    """The movers stand in the new settlement's books at once, but are on the road: they cannot act, eat or grow
+    hungrier until the journey's hours have passed (people.py keeps them 'away' and lets them in on the hour)."""
+    until = wd['seconds'] + hours * 3600
+    road = wd.setdefault('travelling', {})
+    for pid, k in zip(pids, kcal):
+        wd['away'][pid] = until
+        wd['people'][pid]['location'] = 'on the road'
+        road[pid] = {'from': sid, 'hours': hours, 'kcal': k}
+    P._record(wd, pids[0], f'on the road from {sid} for {hours} hour{"s" if hours != 1 else ""}',
+              f'travel-1 (user, 13 December 2026): {_km(rw, sid, to)} km at '
+              f'{spec(rw)["travel"]["km_per_hour"][who]} km an hour ({"a household" if who == "household" else "one person alone"}); {len(pids)} travelling; their food for the journey '
+              f'was eaten from what they carried' + (' (they had less than the journey needs)' if short else ''),
+              kind='on_the_road', hours=hours, people=len(pids))
+
+
 def _new_id(wd, pid, sid):
     base = f'{sid}.{pid}'
     new, n = base, 1
@@ -252,8 +296,16 @@ def _move_household(rw, sid, to, hid, why):
     surname = ws['households'][hid]['name'].replace('the ', '').replace(' household', '')
     new = _new_household(wd, surname)
     ids = {pid: _new_id(wd, pid, sid) for pid in members}
+    hours = _travel_hours(rw, sid, to, 'household')
+    if hours is not None:
+        needs = [ws['people'][pid]['need'] for pid in members]
+        road_kcal = _road_food(ws, hid, goods, needs, hours)
+        short = sum(road_kcal) < sum(materials.daily_need(n) * hours // 24 for n in needs)
+        goods = {m: q for m, q in goods.items() if q}
     for pid in members:
         _arrive(wd, ids[pid], ws['people'][pid], new)
+    if hours is not None:
+        _set_out(rw, wd, sid, to, [ids[pid] for pid in members], hours, road_kcal, short, 'household')
     for pid in members:
         for other, rel in ws['kin'][pid].items():
             if other in ids:
@@ -328,7 +380,14 @@ def _move_young(rw, sid, to, pid, s):
         return
     host = max(hosts, key=lambda h: (P.food_days_x10(wd, h), h))
     new = _new_id(wd, pid, sid)
+    hours = _travel_hours(rw, sid, to, 'alone')
+    if hours is not None:
+        road_kcal = _road_food(ws, origin, goods, [p['need']], hours)
+        short = road_kcal[0] < materials.daily_need(p['need']) * hours // 24
+        goods = {m: q for m, q in goods.items() if q}
     _arrive(wd, new, p, host)
+    if hours is not None:
+        _set_out(rw, wd, sid, to, [new], hours, road_kcal, short, 'alone')
     _carry(rw, ws, wd, origin, host, goods, why)
     _leave(ws, pid, to, why)
     P._record(wd, new, f'arrived from {sid} and joined {wd["households"][host]["name"]}', why, kind='moved_in')

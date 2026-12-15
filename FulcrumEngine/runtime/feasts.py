@@ -318,6 +318,7 @@ def _take_orders(w, part, occasion, *, bake_from, refund_at):
         label = materials.data()['materials'][kind]['label']
         why = f'{name}: ordered {materials.display(kind, grams)} of {label} for {occasion}'
         P._pay(w, household, baker, price, f'{name}: paid the baker for an order of {label}')
+        P.market_tax(w, baker, price)
         for seller, m, take in buys:
             _buy(w, baker, seller, m, take, 'for an order')
         order = {'id': book['next'], 'household': household, 'baker': baker, 'kind': kind, 'recipe': key,

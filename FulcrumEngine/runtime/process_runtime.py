@@ -94,8 +94,9 @@ def advance_travel(s, delta, at):
             if task['household'] is not None:
                 s['stock_accounts'][task['household']]['site'] = task['destination']
             task['status'] = 'complete'
+            from settlement_runtime import because
             notice(s, process['actor'], at, 'process-arrival:' + process_id,
-                   'You arrive at the ' + task['destination'] + '.')
+                   'You arrive at the ' + task['destination'] + '.', why=because('walk.finished', to=task['destination']))
 
 
 def _work_action(core, s, at, p, action):
