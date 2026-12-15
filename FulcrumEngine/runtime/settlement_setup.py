@@ -93,7 +93,7 @@ def templates():
 
 
 def preview(choices):
-    optional = {'offer_profile', 'needs_profile', 'clock_profile'}
+    optional = {'offer_profile', 'needs_profile', 'clock_profile', 'reply_profile'}
     if not isinstance(choices, dict) or not FIELDS <= set(choices) <= FIELDS | optional:
         raise ValueError('Review every setup field; unsupported choices cannot be inferred')
     choices = copy.deepcopy(choices)
@@ -101,8 +101,12 @@ def preview(choices):
         raise ValueError('Select a supported optional offer profile')
     if 'needs_profile' in choices and choices['needs_profile'] not in NEEDS_PROFILES:
         raise ValueError('Select a supported optional needs profile')
-    if 'clock_profile' in choices and choices['clock_profile'] not in clock.profiles():
+    if 'clock_profile' in choices and choices['clock_profile'] not in clock.profiles_for(clock.FIRST_RISE):
         raise ValueError('Select a supported optional clock profile')
+    if 'reply_profile' in choices:
+        import replies
+        if choices['reply_profile'] not in replies.profiles():
+            raise ValueError('Select a supported optional reply profile')
     if choices['template_id'] != 'R00':
         raise ValueError('This start family has no qualified executable opening yet')
     for field in ('founder_name', 'household_name', 'settlement_name', 'region_name', 'date_label'):
@@ -146,6 +150,10 @@ def preview(choices):
     if 'clock_profile' in choices:
         # Opt-in: the game keeps a 24-hour clock. The rules are copied into the review and the save.
         review['clock_setup'] = clock.rules(choices['clock_profile'])
+    if 'reply_profile' in choices:
+        # Opt-in: Elin and Oren answer speech with prewritten lines. Copied into the review and the save.
+        import replies
+        review['reply_setup'] = replies.rules(choices['reply_profile'])
     review['review_digest'] = digest(review)
     return review
 
@@ -233,6 +241,8 @@ def initialize(choices, review_digest, campaign_id):
             s['oren_deals'] = {}
     if 'clock_profile' in c:
         s['day_clock'] = copy.deepcopy(review['clock_setup'])
+    if 'reply_profile' in c:
+        s['reply_rules'] = copy.deepcopy(review['reply_setup'])
     s['households']['founder-home']['name'] = c['household_name']
     s['households']['oren-home']['name'] = 'Oren household'
     if 'mira-home' in s['households']: s['households']['mira-home']['name'] = 'Mira household'
@@ -247,9 +257,10 @@ def initialize(choices, review_digest, campaign_id):
         s['grants']['founding'] = {'issuer': 'steward', 'household': 'founder-home', 'site': 'clearing',
             'rights': ['camp', 'temporary_dwelling'], 'status': 'accepted', 'active': True,
             'source_ref': SOURCE, 'accepted_ref': 'reviewed-setup:' + review_digest}
-    from settlement_runtime import notice, inspect_local
+    from settlement_runtime import because, notice, inspect_local
     notice(s, 'founder', 0, 'setup', 'You arrive at the commons. The clearing is a five-minute walk away. '
-           'Steward Elin can discuss a limited founding grant. Oren is repairing a shelter with private goods.')
+           'Steward Elin can discuss a limited founding grant. Oren is repairing a shelter with private goods.',
+           about_site=True, why=because('setup'))
     inspect_local(s, 'founder', 0, 'setup-inspection')
     world = CoreWorld(state=s)
     if c.get('offer_profile') == OFFER_PROFILE:

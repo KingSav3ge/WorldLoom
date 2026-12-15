@@ -134,10 +134,14 @@ def operate(core, s, at, p):
         # The game keeps a 24-hour clock (opt-in): the exchange is stamped with the time it began and
         # takes game time by the length of what was said (rule clock-1: 2 seconds a word), while
         # the world carries on. It took place either way; time passing never undoes it.
-        from settlement_runtime import _advance
         began = s['elapsed_time']['seconds']
         remaining = clock.conversation_seconds(s, p['intention'])
-        while remaining: remaining -= _advance(s, remaining, causal_at=at)
+        if 'settlement_model' in s:
+            from settlement_runtime import _advance
+            while remaining: remaining -= _advance(s, remaining, causal_at=at)
+        else:
+            # A dated start (clock-2): nothing else is scheduled in the scene, so the seconds simply pass.
+            s['elapsed_time']['seconds'] += remaining
         took = s['elapsed_time']['seconds'] - began
     result = {'actor': actor, 'recipient': recipient, 'request_id': p['request_id'], 'status': status,
         'utterance': p['intention'], 'truth_status': 'testimony', 'evidence_id': evidence_id,
@@ -151,6 +155,18 @@ def operate(core, s, at, p):
         result['terms_digest'] = offer['offer']['terms_digest']
     if command == 'counteroffer':
         result['supersedes'] = details['counter_to']
+    if command == 'speak' and 'reply_rules' in s:
+        # Opt-in rule rise-replies-1 (the user, 15 December 2026): the person spoken to shows they heard,
+        # in one of their prewritten lines. Words only: nothing is decided, moved or timed by it.
+        import replies
+        answer = replies.reply(s, at, p['request_id'], recipient, p['intention'])
+        if answer:
+            from settlement_runtime import did, notice, said
+            # The line that shows they heard is their deed, a topic line their words, a pointer narration.
+            form = {'heard': lambda t: did(recipient, t), 'topic': lambda t: said(recipient, t), 'pointer': lambda t: t}
+            parts = answer.get('parts') or [{'kind': 'heard', 'text': answer['text']}]
+            notice(s, actor, at, 'reply:' + p['request_id'], [form[part['kind']](part['text']) for part in parts])
+            result['reply'] = answer
     s.setdefault('communication_results', {})[p['request_id']] = result
 
 

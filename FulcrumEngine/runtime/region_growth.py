@@ -53,8 +53,16 @@ def end_of_day(rw):
     doy = rw['region']['day'] % cal['year_days']
     if prof.get('hamlet_due') and doy in cal['month_start_day']:
         _hamlet_due(rw, prof['hamlet_due'])
+    taxes = prof.get('town_taxes')
+    if taxes:  # region-settle-8 (the user, 13 December 2026): a town or city collects a market tax and a higher due
+        level = {s['id']: s['level'] for s in rw['region']['settlements']}
+        for sid, rs in rw['places'].items():
+            if level.get(sid) in taxes['levels']:
+                rs['world']['market_tax_percent'] = taxes['market_tax_percent']
+            else:
+                rs['world'].pop('market_tax_percent', None)
     if prof.get('household_due') and doy in cal['month_start_day']:
-        _hamlet_due(rw, prof['household_due'])
+        _hamlet_due(rw, prof['household_due'], taxes)
     if prof.get('largest_supports') and doy in cal['month_start_day'] and rw['region']['day']:
         _largest_supports(rw, prof['largest_supports'])
     if (prof.get('sponsorship') or {}).get('enabled') and doy in cal['month_start_day'] and rw['region']['day']:
@@ -68,23 +76,41 @@ def end_of_day(rw):
 
 # ---------------------------------------------------------------- the hamlet due
 
-def _hamlet_due(rw, spec):
+def _hamlet_due(rw, spec, taxes=None):
     import money
     everywhere = spec.get('everywhere')  # region-settle-6 (user, 10 December 2026): taxes, in every settlement
+    level = {s['id']: s['level'] for s in rw['region']['settlements']} if taxes else {}
     for sid in sorted(rw['places']):
         w = rw['places'][sid]['world']
         if not everywhere and any(b['type'] == spec['applies_without'] for b in w['layout']['buildings'].values()):
             continue
-        coins = spec['farthings_per_month'] * dict((d[0], d[2]) for d in money.currency(w['currency'])['denominations'])['farthing']
+        town = bool(taxes) and level.get(sid) in taxes['levels']
+        rate = taxes['due_farthings_per_month'] if town else spec['farthings_per_month']
+        farthing = dict((d[0], d[2]) for d in money.currency(w['currency'])['denominations'])['farthing']
+        coins = rate * farthing
+        # region-settle-10 (the user, 14 December 2026, "Tax by class to pay for it"): the town due is set by class
+        by_class = (taxes.get('due_by_class_farthings_per_month') or {}) if town else {}
         paid = 0
         for hid in sorted(w['households']):
             if not w['households'][hid]['auto'] or not P.living(w, hid):
                 continue
-            pay = min(coins, w['stocks'][hid].get('money', 0))
+            owed = by_class.get(w['households'][hid].get('wealth_class'), rate) * farthing if by_class else coins
+            pay = min(owed, w['stocks'][hid].get('money', 0))
             if pay:
                 P._pay(w, hid, 'treasury', pay, 'the hamlet due for community upkeep')
                 paid += pay
-        if paid and everywhere:
+        if paid and town:
+            P.town_income(w, paid)
+            if by_class:
+                P._record(w, None, 'town due collected', 'region-settle-10 (user, 14 December 2026): in a town or city '
+                          'each household pays a monthly due by its class to the treasury, if it has it ('
+                          + ', '.join(f'{c} {by_class[c]}' for c in by_class) + ' farthings); '
+                          f'{P._display_money(w, paid)} in all', kind='town_due')
+            else:
+                P._record(w, None, 'town due collected', f'region-settle-8 (user, 13 December 2026): in a town or '
+                          f'city each household pays {rate} farthings a month to the treasury, if it has it; '
+                          f'{P._display_money(w, paid)} in all', kind='town_due')
+        elif paid and everywhere:
             P._record(w, None, 'household due collected', f'region-settle-6 (user, 10 December 2026: taxes): each '
                       f'household pays {spec["farthings_per_month"]} farthing a month to the treasury, if it has it; '
                       f'{P._display_money(w, paid)} in all', kind='household_due')

@@ -467,6 +467,10 @@ def advance(rw, days, after_day=None):
             rs = rw['places'][sid]
             w = rs['world']
             hub = carried_by.get(sid)
+            if spec.get('quick_calls') or spec.get('draught'):
+                # carrier-6: the carrier may call on other days than the usual trader's, or stand idle without a
+                # team; either way no outside trader with a purse of its own comes in its place
+                w['carriers_only'] = True
             if w.pop('carrier_called', None):  # rise-world-2: the carrier called at its hour on this place's own clock
                 hub = None
             if hub:

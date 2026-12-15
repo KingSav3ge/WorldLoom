@@ -1,6 +1,6 @@
-# WorldWard operator setup
+# WorldLoom operator setup
 
-WorldWard runs offline by default. The optional assisted proposal path can be
+WorldLoom runs offline by default. The optional assisted proposal path can be
 explicitly configured for the pinned Fulcrum Engine's `openai-responses-local-1`
 adapter and its exact reviewed `gpt-5.4-mini-2026-03-17` model. This is a local
 configuration and protocol check, not proof that an account can access the

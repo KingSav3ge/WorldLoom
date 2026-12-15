@@ -2516,6 +2516,30 @@ the City buys most of its food ("that's how cities tend to be"), and chose Decis
 ("1 / 1 / 2", 10:44 PM). Built as `land-1` (`data/land.json`, `runtime/land.py`, opted into with `rules.land`;
 every number Claude's, for review):
 
+**Realistic land, second answer (11 December 2026, 4:39 PM Halifax).** The user answered Decision 6 again: "1.5, so if properly worked they can survive without issue. Worked diligently and they could have surplus. / 1 / 2". Read as 6a halfway between options 1 and 2, with 6b-1 and 6c-2 unchanged. Built as the new opt-in rule `land-2` (land-1 keeps its meaning): a farming household holds its class's land, but never less than the land whose grain, after seed, feeds its members for a year plus 30% when fully tended. The 30% is Claude's number (it was 6a-2's measure), for review. In a generated village of 120 households, poor farming households hold 1 to 4.1 ha (2.4 ha on average) under land-2, in place of 1 ha each; other classes are unchanged. Unit-tested only; not simulated when written.
+
+**Carrier-6 fault found and fixed (13 December 2026).** The 25-year run of 11 December on the user's computer (region-settle-6, carrier-6, livestock-3, land-1) failed bar B: poor households short on about 20% of days in most years, and coin grew twelvefold. The coin growth was a fault in carrier-6, not a rule: with a market place and stable a carrier calls every 5 days, but each settlement still held its market on the old 7-day round, so the carrier's goods were mostly turned away and the old outside trader (with a new purse and outside food each visit) came instead. Fixed: under carrier-6 a settlement deals with its carrier on whatever day the carrier calls, and no outside trader comes in its place, also when the carrier stands idle for want of a team. Earlier carrier profiles are unchanged. The 11 December run's coin and food figures should not be relied on.
+
+**Town jobs for families the land cannot hold (13 December 2026, 7:54 PM Halifax).** A year-long trace on the fixed rules showed that about 7 in 10 of all days short of food fell on City households without land: the City has about 1,325 ha of ploughland for 705 farmers, so about 230 farming households got no holding and found no work. Asked what they should live on, the user answered: "A, B, and C. Those jobs should have came with their associated buildings, not to mention guards, administrative officials, and more. So people can become tradespeople, be hired to work others land, or move if they are unable to do the first two." Built as the opt-in rule `land-3` (land-1 and land-2 keep their meaning): when a world is laid out, farming households left without land take a town job: a craft (with a new workshop of its kind for every 3 households in the trade), day labour, guard (constable) or official (the new job of clerk of the moot). Guards and officials draw the adopted skilled day wage from the treasury each day, as far as it holds coin. Field labour rises from 12 to 25 working days a hectare a year so that larger holdings need hired hands. Moving was already in the adopted rules (hungry households move to where there is land or work). Claude's numbers, for review: the shares (70% craft, 20% labour, 5% guards, 5% officials: the recommended option on the card of 13 December, not yet chosen), the weights among trades, 3 households to a workshop, the clerk's hours, and the field labour. Known gaps: there is no rule yet for who buys so many craft goods, and the engine has only twelve trades.
+
+**The duchy test runs in stages (13 December 2026, 8:08 PM Halifax).** The user: "the Duchy test will be ran in stages from now on. Ran in a 5 year test, examined and then continued for 10 years, examined and then continued two 5 year increments." And, at 7:59 PM, on what the test is for: it "is used purely for testing reasons, if it keeps failing then things don't work in tandem". So the run stops at years 5, 15, 20 and 25 (`tools/duchy_years.py --staged`, marks in `data/release_bar.json`), prints the years so far with the bar check, and carries on only when started again. The bar is a health check of how the systems work together; it does not hold a release back.
+
+**Town taxes and job shares (13 December 2026, 8:23 and 8:24 PM Halifax).** A 2-year check of land-3 showed town jobs alone did not help the City: 20 guards and officials cost about 88,000 farthings a year and the City treasury was empty by year 2, and the food trades had no coin for their inputs. The user chose, on two cards: "Town due and market tax" (City and town households pay 4 farthings a month, sellers pay 5% on craft and shop sales, and the City hires only as many officers as last year's income covers) and "Crafts and labour evenly" (45% crafts, 45% labourers, 5% guards, 5% officials). Built as the opt-in settlement rule `region-settle-8` (region-settle-6 plus `town_taxes`: the due and the market tax apply where the settlement's level is town or city) and in `land-3` (`officers_by_income`: at each year's start the settlement keeps as many guards and officials as last year's town due and market tax would pay for a year; the rest stand down to day labour, and landless labourers take office when income allows more). The engine has no shopkeepers yet, so the market tax falls on households that live by a craft. The 4 farthings, the 5% and the shares are Claude's numbers, chosen by the user from options. Still open: who buys the craft goods.
+
+**What a generated settlement starts with (13 December 2026, 8:39 and 9:00 PM Halifax).** The user: "Settlements established by the game at world generation should start with X amount of currency and X amount of resources/tools/clothes/animals". Until now the treasury and the commons store started empty, a poor household started with about 11 farthings, and the engine had no clothes at all (only wool, cloth and leather). From three options the user chose "A year in hand". Built as the opt-in rule `start-1` (`rules.start`, numbers in `data/start.json`; a world without it starts as before): the treasury starts with 12 months of its running costs (community buildings' yearly upkeep at published prices and the labourer's wage, and a year's pay for guards and officials); a household that lives by a craft starts with 30 days of materials and the coin to buy 30 days more (three full shelves of its goods; fresh meat and milk, which would spoil, come as coin); a poor household starts with at least 60 farthings; and each person has 2 kg of cloth. Tools still start by job and animals by wealth class. Claude's numbers throughout, chosen by the user from options, for review. Gap: nothing wears clothes out yet, so the cloth is only a store of value.
+
+**Beggars, alms, soup kitchens and poor houses (13 December 2026, 9:50 to 9:51 PM Halifax).** The user: "Poor that don't fall under other categories can become *Beggers* to generate farthlings to buy some food, others may give them food/farthlings and the settlements can operate poor houses / soup kitchens". On the card "Pick who gives to beggars, and how much" the user chose "Givers by generosity"; on "Pick how settlements run poor houses and soup kitchens" the user answered "D but services vary by means" (every place with a church; what it offers depends on what it can afford). Built as the opt-in rule `poor-1` (`rules.poor`, numbers in `data/poor.json`, code in `runtime/poor.py`; a world without it is unchanged). Begging: a household under 5 days of food, none of whose members was hired the day before or is in service, sends its least proud member aged 7 or over to beg, unless all are too proud (pride over 70); each household with over 30 days of food and a member whose generosity is over 60 gives 1 farthing, or a day's bread if it has no coin, once a week, to the beggar its most generous member likes best; the beggar's liking for the giver rises. No chance is used. Soup kitchen and poor house: wherever there is a church or chapel, the treasury buys food at published prices from households with plenty (as it already does for the almshouse) and gives a meal a day to every household under 2 days of food, spending at most 10% of the treasury a month. By means: with 12 farthings or more in the treasury for each household, the meal is half a day's food and the almshouse also takes families short of food and without work for 30 days, kept at 12 days of food until a member is hired; with 4 to 12 farthings the meal is a quarter of a day's food and there is no poor house; with less there are only alms. This sits after the adopted order of care (kin, then steward, then almshouse), which is unchanged for households with no adult able to work. All numbers are Claude's, for review.
+
+**What empties the City treasury (14 December 2026).** A quarter-by-quarter trace of every farthing into and out of the City treasury (rules region-settle-8, carrier-6, livestock-3, land-3, start-1, poor-1) showed the drain is the City's own relief work (adopted 8 December: the leader hires one adult from every household under 5 days of food, as many as the treasury can pay). The treasury started with 94,538 farthings. Year 1: officers' pay about 92,000 out; tolls, dues, taxes and heirless coin about 86,000 in. From the fifth quarter relief work cost 24,587 and then 47,478 farthings a quarter, against about 20,000 a quarter of income, leaving 23,602 by the middle of year 2. Relief sent to smaller settlements was small (8,469 in six quarters). PROPOSED, not chosen (card of 14 December, recommended option): `region-settle-9` = region-settle-8 with `relief_work.within_income`: in a month the treasury spends on relief work no more than it took in the month before. Built opt-in so it can be tried; region-settle-8 is unchanged.
+
+**Tax by class pays for relief (the user, 14 December 2026, 10:26 AM Halifax).** On the card "Choose how the City keeps relief work within what it can pay" the user chose **"Tax by class to pay for it"**: "Town due becomes 1, 4, 12 and 48 farthings a month for poor, modest, comfortable and wealthy households, and the market tax 10%. Relief stays unlimited while coin lasts." The other options were: spend on relief only last month's income (recommended; built as `region-settle-9`, NOT chosen, kept as an unadopted opt-in profile), the council resettles the workless, and leave it. Built as `region-settle-10` = region-settle-8 with `town_taxes.due_by_class_farthings_per_month` and `market_tax_percent` 10; region-settle-8 and earlier profiles are unchanged. Places below a town keep the 1-farthing due. The rates and the 10% are Claude's numbers, offered on the card and chosen by the user. Not a default for new Rise games yet.
+
+**Custom for the crafts (the user, 15 December 2026, 12:25 PM Halifax).** A 28-day trace of the City's coin at the end of year 3 showed that craft households had almost no custom: a weaver's household took in about 20 farthings, a carpenter's 22, a smith's 25, a brewer's 34, a butcher's 37 and a baker's 46, against about 168 for a hired hand's month. Households bought grain and cooked it themselves, and cloth and leather were never used up. On the card "Choose what City households buy from craft families" the user chose **"Both: wear and bought bread"**: "Clothes, shoes and tools wear out and are replaced, and town families without land buy bread and ale instead of making their own." The other options were: things wear out only; town families buy bread and ale only; fewer craft families. Built as the opt-in rule `custom-1` (`rules.custom`, data/custom.json, runtime/custom.py); a world without it is unchanged. *Wear:* each person uses up 2 kg of cloth and 0.5 kg of leather a year, taken daily in whole grams from the household's stock; once a week a household under 30 days' wear buys up to 90 days' worth from households with some to spare, while it holds 5 days of food. A household with none goes threadbare; the days are counted and nothing else follows yet (cold, shame or health would be a further choice). There is no tailor or shoemaker, so households buy cloth and leather and make up their own. Tools already wear with use under tools-1 and that is unchanged. *Bread and ale:* in a town or city (a settlement that collects the market tax) a household with no land buys each morning bread for half its day's food and a litre of ale for each adult from the bakers and brewers, while its coin would pay for 30 such days; a baker or brewer sells down to 3 days of its own food. Every number here is Claude's (2 kg and the pair of shoes were on the card; 0.5 kg of leather, 30/90 days, 5 days, half the day's food, 1 litre, 30 days' coin and 3 days are for review). Not a default for new Rise games yet.
+
+**Miller's toll and dearer ale (the user, 15 December 2026, 2:18 PM Halifax).** Stage 1 of the staged duchy test (years 1 to 5, with custom-1) failed the chosen bar B in year 5: the poor were short on 15.9% of days across the duchy and on 40.6% in the City, while 23 of 28 settlements stayed under 12%. Looking at the City's food trades showed why bought bread had not helped: at the published values a kilogram of grain worth about 1 farthing made flour worth about 1.1, and 12.5 farthings of barley made 40 litres of ale worth 12, so millers and brewers ran out of coin and bakers got no flour. On the card "Choose how millers and brewers make a living in towns" the user chose **"Miller's toll and dearer ale"**: "Households bring grain to the mill and the miller keeps 1 part in 16 as pay; ale sells at 0.6 farthings a litre instead of 0.3." The other options were: change prices only (flour 1.5, ale 0.6); leave prices and keep bakers only. Built as `custom-2` = custom-1 with `milling` and `price_permille` (ale 2000); custom-1 is unchanged. A baker under 60 kg of flour takes grain to the mill each morning (its own above 5 days of food, and grain it buys); the miller keeps 1 part in 16 in grain and grinds the rest at the usual 60 kg to 51 kg; a miller grinds 8 hours a day. For now only bakers bring grain, because other households cook grain whole and have no use for flour: whether they should use the mill too is a further choice. 1 in 16 and 0.6 were on the card; 60 kg, 5 days and 8 hours are Claude's numbers, for review.
+
+**Names of the settlement rule sets (15 December 2026).** When this work was joined with the travel rule for the 4.x release, two branches had both used the name `region-settle-7`. The travel rule keeps `region-settle-7`. The town due and market tax is `region-settle-8` (region-settle-7 with town taxes, so it includes travel on the road), the unadopted relief limit is `region-settle-9`, and tax by class is `region-settle-10`. The checks made before 15 December under the old names ran without the travel rule. The paragraphs above use the new names.
+
 - Holdings by class: households with a farmer hold poor 1 ha, modest 6 ha, comfortable 12 ha, wealthy 24 ha, as far
   as the land fit for the plough within reach allows (the last get what is left). Others keep their garden beds and
   buy their bread. A new household (a wedding, or movers) takes up 1 ha while land is left.
@@ -2621,3 +2645,428 @@ and how long it took. Household, people and receipt data carry the time of day. 
 
 The numbers are in data/clock.json. A game started with `clock-1` keeps the rules in its save; games started
 without it are unchanged. Any later change to these rules is a new profile (`clock-2`), not an edit.
+
+### Standing with the founder in the first Rise (`rise-standing-1`, chosen by the user, 13 December 2026)
+
+Emergent asked the engine for a "relationship" on the app's People tab (12 December 2026). The first Rise had
+no relationship rule, so the choice went to the user on a decision card.
+
+**The user's choice (13 December 2026, about 7:55 PM Saint John).** Options put: (1) a standing number as in
+the duchy, recommended by Claude; (2) a list of favours and wrongs with no number; (3) plain facts only
+(household, kin, you owe them, they granted you land); (4) leave it empty for now. **The user chose option 1:
+"Standing number, as in the duchy".**
+
+The rule, as shown on the card:
+
+- Each person has one standing number with the founder, from -100 to 100, starting at 0. The scale is the
+  living world's per-pair affinity.
+- It changes only with recorded events: they lend the founder's household grain +10 (Elin's relief, Oren's
+  deal once accepted; the same as a gift in the living world); the work owed for it finished on time +10;
+  finished late +5; the day passing without the work promised to Oren -20; Elin's inspection finding the
+  footpath upkeep overdue -10.
+- It is shown in words: cold under -20, friendly from 20, close from 60.
+- It is shown to the player and decides nothing. Elin's and Oren's choices still follow their own rules.
+  Letting standing change what people do would be a further choice.
+
+Claude's numbers and readings, kept for the user's review: every change other than the +10 for grain lent, and
+the three word bands, are Claude's as shown on the card; the word for -20 to 19 is "neutral"; "on time" means
+before Elin's inspection found the upkeep overdue, or before Oren's deal lapsed, and "late" means after; an
+offer that is heard, declined or still unanswered changes nothing.
+
+The numbers are in data/standing.json and the code in runtime/standing.py. The number is worked out from
+records the game already keeps, so nothing is added to a save and earlier games read the same. It applies to
+the first Rise with its needs rules; the dated starts have no relationship rule and say so. It is published in
+the people view (`fulcrum-people-1`, docs/engine/RISE_WORLD_API.md). Any later change to these numbers is a
+new profile (`rise-standing-2`), not an edit.
+
+### Households in dated starts (user's rule, 13 December 2026; NOT built)
+
+Given by the user on 13 December 2026, 8:46 PM Halifax, in reply to the app contract
+(`docs/engine/APP_CONTRACT.md`), which said the dated starts have no household sheet. His words: "Dated
+starts can have the household sheet if the character is part of someone's household retinue, or starts a
+household, or joins one."
+
+The rule as recorded:
+
+- A character in a dated start (1415 and the others) has a household sheet in three cases: they belong to
+  someone's household or retinue, they start a household of their own, or they join one.
+- A character in none of these has no household sheet.
+
+Status: recorded only. The dated starts keep no households, retinues or household stores today (a 1415 game
+holds the character, their own stock and the scene). Nothing was built or changed for this entry.
+
+Added by the user on 13 December 2026, 8:55 PM Halifax: "Retinue household depends on campaign/setting. for
+example in A Scot's Tale, Eoin joins Sir Richard's Retinue though he wouldn't know everything under Sir
+Richard's ownership."
+
+- What a retinue household is and holds is set by each campaign or setting, not by one rule for every game.
+- A member of someone else's retinue sees the household sheet only as far as that character knows it. Joining
+  a retinue does not reveal everything its head owns. This is the engine's standing principle (characters act
+  and see only on what they know) applied to the sheet.
+
+Added by the user on 13 December 2026, 8:56 PM Halifax: "Anyone can theoretically request to join a retinue,
+depending on organization there may be a process of passing along the request"
+
+- Any character may ask to join a retinue. Asking is an attempt, as every player action is: it is never
+  granted by the asking.
+- Depending on the organisation, the request may have to be passed along (for example through someone in the
+  retinue) before it reaches whoever decides. How many hands it passes through is set by the organisation.
+
+Added by the user on 13 December 2026, 8:59 PM Halifax: "Stewards if the Organization has one can balance
+funds/costs/income to determine ability to finance another household member and require evaluation before
+admitting them, it still would in the end require the approval of either a Seneschal or the head of the
+organization. Smaller organizations may be as simple as asking a member and him telling their boss"
+
+- Where the organisation has a steward, the steward can weigh its funds, costs and income to judge whether it
+  can afford another household member, and can require the newcomer to be evaluated before admission.
+- The steward's judgement is not the admission. In the end it needs the approval of a seneschal or of the
+  head of the organisation.
+- A small organisation may be as simple as asking a member, who tells their head.
+
+Added by the user on 13 December 2026, 9:06 PM Halifax (the steward's sum and the evaluation), his words:
+"member cost for first year = provided quality and type of gear + food x 1 year + x amount of Farthlings per
+day based on skill+gear(q)+veterancy (divided by 2 sets wage). Each successive year cost = Food x 1 year +
+wage x 1.5 Veterancy (Year 1 is wage, year 2 is 1.5 the wage, year 3 is 2x the first years wage and so on).
+Evaluation based on declared skill-set and required skill-set."
+
+- **First-year cost of a member** = the gear the organisation provides (by its type and quality) + a year's
+  food + a year's wage.
+- **Daily wage**, in farthings = (skill + gear quality + veterancy) divided by 2.
+- **Each later year** = a year's food + that year's wage. The wage rises with years served: year 1 is the
+  wage, year 2 is 1.5 times it, year 3 is 2 times it, and so on. Gear is a first-year cost only.
+- **Evaluation** compares the skills the newcomer declares with the skills the organisation requires.
+
+The engine developer's reading, for the user to confirm before it is built (no number here is adopted yet):
+
+- CONFIRMED by the user on 13 December 2026, 9:10 PM Halifax ("Steady rise is correct, but add in exponent
+  for deeds / relationship to organization"): the wage rises by half the first-year wage each year (1, 1.5,
+  2, 2.5 ...), not by multiplying every year.
+- Added with that confirmation: a member's deeds and their relationship to the organisation also raise the
+  wage, as a further factor on top of the steady rise. How strong that factor is, what counts as a deed, and
+  whether a poor relationship can lower the wage are not set: to be put to him as options with numbers. The
+  engine already keeps deeds apart from words (people view) and a standing number per person
+  (`rise-standing-1`, shown only today); using either to change pay would be new behaviour.
+- Added by the user on 13 December 2026, 9:40 PM Halifax: "5 increments of .75 increases instead of .5", and,
+  when asked what the numbers apply to, at 9:42 PM: "Heroic/Advantageous Deeds provide a .75 wage increase
+  upon recognition, that is aside from the yearly increase."
+  - The yearly rise stays as confirmed: half the first-year wage each year.
+  - A heroic or advantageous deed, once it is recognised, raises the member's wage by 0.75 of the wage. This
+    is separate from the yearly rise and is added to it.
+  - The rise comes on recognition, not on the deed itself: a deed nobody in the organisation recognises
+    changes no pay (the engine's rule that people act only on what they know).
+  - Asked what the 5 counts, the user answered at 9:42 PM: "levels I guess of deed." So deeds come in 5
+    levels, each level a step of 0.75. He offered this as a first thought ("I guess"), so it is to be
+    confirmed with the options below before building.
+  - CONFIRMED by the user at 9:43 PM, who wrote the five steps out: ".75 / 1.50 / 2.25 / 3.0 / 3.75". A
+    recognised deed raises the wage by its level: level 1 by 0.75 of the wage, level 2 by 1.5, level 3 by
+    2.25, level 4 by 3, level 5 by 3.75.
+  - He also answered "yes" at 9:43 PM to the reading put to him ("a level 1 deed adds 0.75 of the first-year
+    wage and a level 5 deed adds 3.75"), so the steps are counted on the first-year wage, as the yearly rise
+    is. Still to be put to him as options: what places a deed at each of the 5 levels, whether a
+    member's deed rises add up or only the highest counts, who recognises a deed and how, and whether a poor
+    relationship can lower pay.
+- Whether "veterancy" inside the daily wage is the same count of years that also raises the wage each year,
+  or a separate measure of earlier service, is not settled.
+- The scales are not set: what number a skill, a gear quality and veterancy each contribute (the engine's
+  skills run 0 to 100), and whether the halved sum is rounded to whole farthings up or down.
+- A declared skill is the newcomer's claim. Whether the evaluation tests it (the engine deciding by the
+  character's real skill, with replayable chance) or takes it on trust, and how far short of the required
+  set still passes, are to be put to him as options.
+
+Added by the user on 13 December 2026, 9:07 PM Halifax: "time for request to be passed along depends on
+distance + means of transit speed + availability of courier/superior"
+
+- How long a passed-along request takes is not a fixed number. It comes from the distance it must travel, the
+  speed of the way it travels, and whether a courier and the superior are available.
+- This matches the engine as it stands: roads already give travel times, and the request can wait for a
+  carrier or for the person who decides to be present.
+
+Added by the user on 13 December 2026, 9:08 PM Halifax: "organization hierarchy depend on type, size,
+traditions/culture"
+
+- Which offices an organisation has (a steward, a seneschal, others) and who answers to whom is not one fixed
+  ladder. It depends on the organisation's type, its size, and its traditions or culture.
+- So each organisation's ranks are data for its campaign or setting, like the retinue household itself.
+
+Still the user's to choose before it is built, each to be put to him as options with numbers: what a retinue
+member does get to see by default (their own keep and dealings only, or also what they have been shown or
+told), where a campaign leaves it unsaid; how a character starts a household in a dated start and what it
+costs; for joining, the points under the steward's sum above, which funds and income the cost is set against,
+how long an evaluation takes, the travel speeds by means of transit where the engine has none yet, the offices for each type, size and culture of
+organisation (research with sources where it is historical), and what moves the head's or seneschal's answer to yes or no. The sheet itself will be the
+existing `fulcrum-household-1` field set, with the parts the character does not know left out as "not known",
+never shown as empty.
+
+### Characters across playthroughs, and the Chronicle's tabs (user, 13 December 2026)
+
+**ADOPTED by the user on 13 December 2026, 8:00 PM Halifax**, in answer to the phone app's question whether
+Timeline, Personal and People should show the same entries for a new character ("No"). In the user's words:
+"characters personalities are persistent, but not across games. backstories, traits, etc, etc can all change
+between playthroughs. Only historically represented characters are locked to their personalities and their
+entries could be persistent so that across playthrough people can learn more about them in different ways".
+
+Recorded as rules:
+
+1. A character's personality is fixed for the whole of one game.
+2. Invented characters are not fixed between games: their backstories, traits and the rest may differ from one
+   playthrough to the next.
+3. Historically represented characters are locked to their personalities in every game.
+
+**An idea, NOT adopted:** the entries about historical characters could carry over between playthroughs, so that
+players learn more about them in different ways. The user is open to it; it is not a rule and nothing has been
+built. It comes back to the user as a choice (how much carries over, and whether a new game starts with it
+visible).
+
+Nothing in the engine changed for rules 1 to 3: no engine code changes a personality during a game, and a new
+game builds its invented people afresh. They are recorded here so that later work keeps to them.
+
+**The tabs (`chronicle-tabs-1`, ADOPTED by the user on 13 December 2026, 8:40 PM Halifax).** The three tabs
+showed the same entries because every record a new character holds names that character. Three options were
+put to the user: (A) shared moments in both Personal and People; (B) each entry in one tab only; (C) Personal
+holds only facts about the character. **The user chose: "A + C + important (+70) relationships".** Recorded as:
+
+1. Timeline is everything the character holds, in order.
+2. Personal holds the facts about the character (what they hold, were given, owe or were ordered: option C) and
+   what they did or agreed, including with other people (option A). Records that only describe a place are left out.
+3. People holds the records that name someone else, including what that person said. A shared moment, such as
+   an offer made to the character, is in both Personal and People (option A).
+4. A person whose standing with the character is **70 or more** is important, and all of that person's records
+   also show in Personal. The number 70 is the user's. Standing is the number of `rise-standing-1` (-100 to 100).
+5. Places is one entry per place the character has records about.
+
+This decides only which tab shows a record. The mark is in `data/chronicle.json`; `runtime/chronicle_view.py`
+says who is important; the local host (`history_views.py`, `gameplay_views.py`) applies the split. A game with no
+relationship rule has no important people. **Claude's reading, for the user to correct:** "A + C" is taken as
+both together (Personal = facts about you plus what you did and agreed), and "important" as the +70 mark above;
+70 sits above the existing word band "close" (60 and over), and no new word band was added.
+
+**Places and readable scenes (built 14 December 2026).** `runtime/place_view.py` (`fulcrum-places-1`) lists the
+places a character has records about and gives every scene a readable title and one description shape; see
+`RISE_WORLD_API.md`, "Places view and readable scenes". New first-Rise receipts are stamped with the place they
+were recorded at (display only; wording unchanged; older receipts keep their meaning and simply name no place).
+No rule and no number is involved. **Claude's wording, for the user to review:** the readable names in
+`data/places.json` ("The commons", "The clearing", "The footpath from the commons to the clearing").
+
+### Settlements side by side (speed only, 14 December 2026)
+
+Batch 1 of the user's batched plan (13 December 2026) asked for a duchy year to run much faster, with results
+identical to today's. This changes no rule and no number, and adds none.
+
+**What was built.** `runtime/side_by_side.py` lives the settlements' days on several processor cores at once.
+`tools/duchy_years.py --workers N` uses it (`--workers 0` takes every core the computer has; the default, 1,
+runs as before). A run can be stopped and carried on with a different number of cores: the saved file is the
+same either way. The helpers are started the way Windows starts processes, so the same code runs on Windows.
+
+**Why the results are the same.** Within a day, settlements touch each other in three ways only, and each is
+kept exactly as it was:
+
+- *The carrier's cart.* On a visit day a carrier goes round its circuit in order, so a circuit is lived whole,
+  in order, on one core (different circuits go side by side). On other days every settlement is on its own.
+- *Moving and founding.* These still happen in one place, on the whole duchy, after every settlement's day. On
+  a day when nobody anywhere gets as far as choosing somewhere to move to, nothing has to cross between cores.
+  On a day when somebody does, and on the first day of every month (dues, support, founding, levels), every
+  settlement is brought home first and the day ends exactly as it always has.
+- *The land.* Each settlement draws only on the cells within its own reach, and those travel with it.
+
+**What was checked.** The same duchy (23 settlements, 6,819 people, `--proposed`) run for 2 years on the
+released code and on this code with 4 cores: both year files match in every figure, and so does the whole saved
+state (every person, stock, ledger, record and log). 45 days under `region-settle-6`, `carrier-6`, `land-1` and
+`livestock-3` match too. `tests/test_side_by_side.py` repeats the comparison on a small region (two circuits,
+carrier visits, a month start, hungry households moving) on every run of the suite. Not checked: a Windows
+computer (the cloud machines run Linux; the Windows way of starting helpers is the one used everywhere).
+
+**What it gives, honestly.** On a 4-core cloud machine the first year took 480 seconds before and 214 after
+(2.2 times faster); the second year 517 before and 270 after (1.9 times). That is well short of the hoped-for
+minute, for two reasons that more cores do not fix:
+
+- The City holds a third of the duchy's people, and one settlement's day cannot be split. The City alone
+  takes about 0.4 to 0.5 seconds a day, so about 150 to 175 seconds a year however many cores there are.
+- On days when people move between settlements (about 1 day in 3 by the start of the third year) every settlement has to
+  be brought home and sent out again, which costs about 0.4 seconds each time.
+
+Three small trims that change no result are included, worth about 15% together: amounts of goods are turned
+into text once and remembered, a household's food is added up without looking the food table up for every
+item, and each job's working blocks in a far settlement are worked out once instead of for every person every
+hour. The rest of the time is spread thinly over the hourly life of each person; there is no single slow spot
+left to trim.
+
+**What would get a year under a minute** (none of it done; the first two are the user's to choose because they
+change what is simulated): a coarser way of living far settlements than two blocks a day; letting moves between
+settlements happen once a week instead of any day; and, as engine work only, splitting each carrier's round so
+the City's circuit need not share one core on visit days (this waits for the duchy stabilising branch, which
+is changing the same lines).
+
+### People on the road when they move (`travel-1`, the user's rule, 13 December 2026)
+
+**The user's rule (13 December 2026, 9:27 PM Halifax, in his words):** "Distant people don't actively travel,
+they are transplanted to their new settlements with necessary travel supplies deducted and are unable to act
+for the length of time they are supposed to be traveling, their survival stats are frozen with them."
+
+**What was built.** A new opt-in profile, `region-settle-7`: `region-settle-6` with this rule added. Earlier
+profiles and saves are unchanged (movers still arrive and act at once there). Under `region-settle-7`, when a
+household or a young adult moves to another settlement:
+
+- they are set down in the new settlement's books at once, as before;
+- their food for the journey is eaten from what they carry before anything is handed over (counted in the old
+  settlement's ledger as eaten, so every gram is still accounted for);
+- for the hours of the journey they are "on the road": they do no work, eat no meals, cannot be moved again,
+  and their hunger and health stand still. On the hour the journey ends they come off the road, and the food
+  they ate on the way counts toward that day.
+
+**The user's choices (13 December 2026, about 9:33 PM Halifax, on two decision cards).**
+
+1. *How long a move takes.* Options put: (1) by distance at 3 km an hour, in whole hours, at least 1, so the
+   30 km day's walk takes 10 hours (recommended by Claude); (2) one full day for any move; (3) a household 2 km
+   an hour and a young adult alone 4 km an hour, so 30 km takes 15 hours or 8. **The user chose option 3:
+   "Families slower than one person".** Hours are whole, rounded up, and at least 1 (the rounding and the
+   1-hour floor are Claude's, for review).
+2. *What travel supplies are deducted.* Options put: (1) each person's ordinary daily food for the hours
+   travelled, going with what they have if it is less (recommended by Claude); (2) a full day's food each for
+   any move; (3) as 1 at a labourer's larger ration; (4) as 1, but no move without the journey's food. **The
+   user chose option 1: "Food for the hours travelled".**
+
+The numbers are in data/region_settlement.json, profile `region-settle-7`, `migration.travel`. Any later change
+is a new profile, not an edit.
+
+**Claude's readings, for the user's review.** "Travel supplies" is food only (water, fodder for animals and
+wear on shoes are not counted). The rule is applied to every move between settlements, near the player or far;
+walking the road hour by hour near the player is not built. Households sent to found a new settlement are not
+yet under the rule (that code is being changed by the duchy stabilising work). Ageing, births and deaths of age
+carry on during the journey; "survival stats" is read as hunger and health.
+
+**Checked.** `tests/test_travel.py`: the hours follow the distance; the journey's food leaves the books and
+both settlements still balance; travellers cannot act and their hunger does not move until the hour they
+arrive; a young adult alone walks faster than a household; a household with no food still goes; earlier profiles move as before; and side by side on several
+cores gives the same result as one at a time with the rule on.
+
+### Prewritten replies for Elin and Oren (user's rule, 15 December 2026; built as `rise-replies-1`)
+
+**The user's rule, 15 December 2026, 12:09 PM Halifax, verbatim:** "For now, the prewritten responses will
+speak for Oren and Elin".
+
+Why it came up: the first-half-hour check (`FIRST_HALF_HOUR_CHECK.md`) found that speaking to Steward Elin
+or Oren got no answer at all. AI does not speak for them; the engine's own prewritten lines do.
+
+What is built (opt-in profile `rise-replies-1`, `data/replies.json`, `runtime/replies.py`):
+
+- When the player speaks to Elin or Oren, one of that person's prewritten lines shows they heard. It is
+  recorded as a receipt in that person's name, with the clock time.
+- The line is picked by one replayable draw (`chance.py`): the same request always gives the same line.
+- A reply is words only. It decides nothing, moves nothing and answers no question. What Elin or Oren
+  agree to is still decided only by their own actions (the grant, relief, Oren's offer, the move).
+- A game started without `reply_profile` is unchanged, and so is every existing save.
+
+**The user's choice, 15 December 2026, 12:25 PM Halifax, verbatim: "A + B + C"**, on a card offering
+A (show they heard you), B (heard you, plus what to ask) and C (answer by topic). All three together are
+built as a second opt-in profile, `rise-replies-2`; `rise-replies-1` (A alone) stays as it is. A reply under
+`rise-replies-2` has up to three parts, in this order:
+
+1. **Heard you.** One of the person's three lines, picked by the one replayable draw.
+2. **An answer by topic.** If one of six topics is spotted in the player's words (grant, food, footpath,
+   work, moving, repair, tried in that order; whole words only; one topic a reply), the person's prewritten
+   line on it, such as "Oren says he will not think of moving while his repair is unfinished." Spotting a
+   topic only chooses which prewritten line is shown: the player's words are never turned into an action.
+3. **What to ask.** One pointer to what that person can do for the player now, if anything: for Elin the
+   grant to ask for or accept, upkeep owed, or relief after a short meal; for Oren an offer waiting, work
+   owed, or the move once a camp stands. A pointer promises nothing.
+
+Claude's in `rise-replies-2`, for the user to review (all in `data/replies.json`): the wording of all
+twelve topic lines and seven pointers, the six topics and the words that count as each, the order they are
+tried in, one topic a reply, and which pointer is given when. Each topic line only restates what that
+person's own actions already say or the adopted rules they act by, so it holds whatever the state of the game.
+
+Claude's, for the user to review: the wording of all six lines and their number (3 each, equal weight);
+recording each line as the person's deed rather than their words, since no line quotes them; and the reading
+that a reply adds no time (under `clock-1` only the speaker's own words are counted, as before).
+
+## "Why did that happen?": the reason for each result (14 December 2026, batch 2, edition 4.1)
+
+**What was built.** Every result a player sees can now be asked "why?". The engine records its reason at
+the moment it decides, and publishes it as the data set `fulcrum-reasons-1` (runtime/reasons.py, wording in
+data/reasons.json, promises in APP_CONTRACT.md). No rule and no outcome changed, and no wording of an
+existing result changed.
+
+- First Rise: every receipt carries who decided (the player, a rule of the campaign, or a named character by
+  their own rule) and the values the decision went by. Every conversation is explained. A refused attempt
+  now tells the cause when the character could know it ("You need to be at the clearing"); before, a refusal
+  gave no cause at all.
+- Living duchy: every command and every attempt in a free-text command.
+- A save from before this edition loads and plays on. Its old results say plainly that no reason was recorded.
+
+**Only what the character could know.** A reason never holds another character's stores or unspoken reasons.
+When Oren declines to move, the reason says that he decided for himself and did not say why.
+
+**The user's choice on chance (14 December 2026, 10:26 AM Atlantic, on a decision card).** What a player is told about chance when a
+result was uncertain. Options put: (1) words only ("The chances of that were poor."), matching his rule F1 of
+2 December 2026 for warnings (recommended by Claude); (2) odds to the nearest quarter, no draw; (3) full
+numbers, the chance in 100 and the draw; (4) nothing about chance. All four are built
+(data/reasons.json, `chance.shown`). **The user chose option 1: "Words only".** It is in force; the other
+three stay built and unused. The exact odds and draw stay in the engine's own record. The first Rise has no chance in it.
+
+**Claude's, for the user's review.** All the sentences in data/reasons.json. The words for how likely
+something was (slim, poor, about even, good, very good) sit on the risk bands already in data/freetext.json
+(under 25, 45, 60 and 80 in 100), which are Claude's numbers from 2 December. The nearest-quarter rounding in
+option 2.
+
+**Not built.** Reasons in dated starts. Reasons for things that happen in the living duchy without the
+player's command (deaths, births, news): the settlement's decision log knows more than one character could,
+so what a character may learn of other people's reasons needs the user's rule first.
+
+**Checked.** `tests/test_reasons.py`: three days of the first Rise (the grant, the camp, the shelter, going
+short, Elin's relief, Oren's deal taken and lapsed, the ford, foraging, rest) give 187 results and every
+one has a reason; five refused attempts each tell their cause and change nothing; no reason names another
+household's stores; an old save loads, says "none recorded" for old results and records reasons for new ones;
+every reason the engine records has wording and the reverse; a contest on the living duchy is explained in
+the form in force with no number shown; reading reasons changes nothing.
+
+### The clock in dated starts (`clock-2`, the user's rules, 13 and 14 December 2026)
+
+Built as batch 2, task I. A dated start such as 1415 can now keep the same 24-hour clock as the first Rise.
+It is a new opt-in profile, `clock-2`, in `FulcrumEngine/data/clock.json`. `clock-1` is not edited, and a
+dated game started without the profile is exactly as before.
+
+**The user's rules.**
+
+- 13 December 2026, 8:01 PM Halifax: "conversation/speech will use rise rules, actions will be... kinda like
+  dnd/pathfinder. Major actions take more seconds, minor ones take less seconds, etc". So speech takes
+  2 seconds a word, as in Rise.
+- 14 December 2026, 10:26 AM Halifax, on a decision card: three sizes of action, **minor 2 seconds, standard
+  4 seconds, major 6 seconds; travel and work keep their real length.**
+
+- 14 December 2026, 8:27 PM Halifax, on a decision card (options 06:00, 09:00, 12:00): **"06:00, dawn (same
+  as Rise)"**. Every dated start opens at 06:00 unless its campaign names an hour. The sources for 1415
+  record no hour.
+
+- 14 December 2026, 10:09 PM Halifax: **"it's fine"**, to the list of which size each action is, which
+  Claude proposed that day. The list is adopted:
+
+   | What the player does | Without the clock | With `clock-2` |
+   |---|---|---|
+   | Look around a place (quay, yard, passage, desk; Henry V's view of the embarkation) | 20 s | standard, 4 s |
+   | Hand over the sealed dispatch | 10 s | minor, 2 s |
+   | Ask the quay worker to carry the dispatch | 15 s | speech: the 9 words of the request, 18 s |
+   | Speak to someone | no time | speech, 2 s a word |
+   | Walk between places | 45 s | travel, unchanged: 45 s |
+   | Try the gate shortcut | 30 s | travel, unchanged: 30 s, also when the gate is shut |
+   | Carry out an equipment order | no time | would be major (6 s); no dated start reaches it, so it is not timed |
+   | Free text the engine cannot yet resolve | no time | no time: nothing happens |
+
+   No action a player can take today is major.
+
+- 14 December 2026, 10:12 PM Halifax: **"it's fine"**, in answer to Claude's note that one point had no
+  rule: if a player talks while a timed look is under way, the talk takes its seconds and the look does not
+  move forward. Read as: this stays as built. Claude told him this reading and asked him to say if he
+  meant otherwise; on 15 December 2026, 12:08 PM Halifax, he answered "it's fine" again. Confirmed.
+
+**How it works.** The choice is made when the game is created (`clock_profile: "clock-2"` beside the
+opening). The rules are copied into the save. Each action's length is set from its size once, as the scene
+is saved, and the action's own wording is brought into line ("Look around the quay for 4 seconds"), so the
+game never says one length and takes another. The delivery deadline of the "against the hour" opening stays
+180 seconds: with shorter looks it is easier to meet, and talking now uses it up. The clock decides nothing
+else. The engine alone still decides every outcome, and no chance is involved.
+
+**Checked.** `tests/test_clock_dated.py` (14 tests): the game opens at 06:00:00; a look takes 4 s, a
+hand-over 2 s, a walk 45 s, a shut gate 30 s; asking the worker takes 18 s; five spoken words take 10 s and
+are stamped with the time they began; the people data carries times; the deadline still closes the delivery;
+the other dated starts and Henry V's opening take the clock; a game without the profile is unchanged; the
+first Rise refuses `clock-2` and a dated start refuses `clock-1`.

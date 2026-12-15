@@ -37,5 +37,13 @@
   "good"
  ],
  "note": "Every number here is Claude's, for the user's choice. Hunger deaths are counted per thousand people alive at the end of the year. Coin is the coin held in the settlements (households, treasuries and stores), not the carriers' purses.",
- "chosen_adopted": "user, 8 December 2026, 10:00 PM Halifax: decision 4, option 2 (bar B, \"hard but not fatal\")"
+ "chosen_adopted": "user, 8 December 2026, 10:00 PM Halifax: decision 4, option 2 (bar B, \"hard but not fatal\")",
+ "stages": [
+  5,
+  15,
+  20,
+  25
+ ],
+ "stages_adopted": "user, 13 December 2026, 8:08 PM Halifax: \"the Duchy test will be ran in stages from now on. Ran in a 5 year test, examined and then continued for 10 years, examined and then continued two 5 year increments.\" tools/duchy_years.py --staged runs to the next of these year marks and stops with a report.",
+ "use": "user, 13 December 2026, 7:59 PM Halifax: the duchy run \"is used purely for testing reasons, if it keeps failing then things don't work in tandem\". The bar is a health check of how the systems work together, read at each stage; it does not hold a release back."
 }

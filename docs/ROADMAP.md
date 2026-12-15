@@ -1,5 +1,11 @@
 # IRGS Engine development roadmap
 
+> **Version numbering (user, 13 December 2026).** Alpha starts at **5.x**. The 3.x and 4.x editions are
+> Pre-Alpha: 4.x is the Pre-Alpha stretch that brings the game to Alpha standard, released in batches
+> (each batch a group of fixes plus 2 additions; a quick hotfix to a 4.x edition becomes 4.x.x). Where this
+> document says "Alpha 4.0" or "4.0.0 Alpha", read it as the functional Alpha, now numbered 5.0. Older dated
+> entries below are history and keep their original wording.
+
 ## Accepted 3.4.9 checkpoint — recorded 9 November 2026
 
 Engine PR #1 is merged at `e7b7212f0d339eb186eac401edd8da2bf6db1359`.

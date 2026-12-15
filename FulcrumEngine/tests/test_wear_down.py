@@ -128,3 +128,76 @@ class Plots3Test(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TownTaxesTest(unittest.TestCase):
+    """region-settle-8 (the user, 13 December 2026, "Town due and market tax"): a town or city collects 4 farthings a
+    month from each household and a 5% market tax on craft sales; other places keep the 1-farthing due."""
+
+    @classmethod
+    def setUpClass(cls):
+        r = region.generate('wd', 'hundred', kind='vale')
+        n = r['side_cells']
+        cells = (2 * n + 2, (n - 3) * n + n - 3)
+        casts = [settlement_gen.generate('wd-a', 14), settlement_gen.generate('wd-b', 6)]
+        for c in casts:
+            c['rules'] = {'labour': 'labour-1', 'cooking': 'cook-split-1', 'economy': 'trade-2', 'plots': 'plots-2'}
+        r['settlements'] = [{'id': 'a', 'name': 'Ash', 'level': 'town', 'cell': cells[0], 'people': 50,
+                             'x': cells[0] % n, 'y': cells[0] // n},
+                            {'id': 'b', 'name': 'Bur', 'level': 'hamlet', 'cell': cells[1], 'people': 20,
+                             'x': cells[1] % n, 'y': cells[1] // n}]
+        cls.rw = RS.found_all(r, {'a': (casts[0], cells[0]), 'b': (casts[1], cells[1])}, profile='region-settle-8')
+
+    def _dues(self, rw):
+        prof = G._profile(rw)
+        before = {sid: rs['world']['stocks']['treasury'].get('money', 0) for sid, rs in rw['places'].items()}
+        for rs in rw['places'].values():
+            w = rs['world']
+            for h in w['households']:
+                if w['households'][h]['auto'] and P.living(w, h) and w['stocks'][h].get('money', 0) < 10:
+                    P._produce(w, h, 'money', 10)
+        coin = _coin(rw)
+        G._hamlet_due(rw, prof['household_due'], prof.get('town_taxes'))
+        self.assertEqual(_coin(rw), coin)
+        return {sid: rs['world']['stocks']['treasury'].get('money', 0) - before[sid] for sid, rs in rw['places'].items()}
+
+    def test_the_town_pays_four_farthings_and_the_hamlet_one(self):
+        rw = copy.deepcopy(self.rw)
+        got = self._dues(rw)
+        for sid, rate in (('a', 4), ('b', 1)):
+            w = rw['places'][sid]['world']
+            payers = sum(1 for h in w['households'] if w['households'][h]['auto'] and P.living(w, h))
+            self.assertEqual(got[sid], rate * payers)
+
+    def test_the_market_tax_is_set_only_in_the_town(self):
+        rw = copy.deepcopy(self.rw)
+        G.end_of_day(rw)
+        self.assertEqual(rw['places']['a']['world'].get('market_tax_percent'), 5)
+        self.assertNotIn('market_tax_percent', rw['places']['b']['world'])
+
+    def test_region_settle_9_sets_the_town_due_by_class(self):
+        # the user, 14 December 2026, "Tax by class to pay for it": 1, 4, 12 and 48 farthings, market tax 10%
+        rw = copy.deepcopy(self.rw)
+        for rs in rw['places'].values():
+            rs['profile'] = 'region-settle-10'
+        rates = G._profile(rw)['town_taxes']['due_by_class_farthings_per_month']
+        self.assertEqual(rates, {'poor': 1, 'modest': 4, 'comfortable': 12, 'wealthy': 48})
+        for sid in ('a', 'b'):
+            w = rw['places'][sid]['world']
+            for i, h in enumerate(sorted(w['households'])):
+                w['households'][h]['wealth_class'] = ('poor', 'modest', 'comfortable', 'wealthy')[i % 4]
+                if w['households'][h]['auto'] and P.living(w, h):
+                    P._produce(w, h, 'money', 60)
+        got = self._dues(rw)
+        w = rw['places']['a']['world']
+        self.assertEqual(got['a'], sum(rates[w['households'][h]['wealth_class']] for h in w['households']
+                                       if w['households'][h]['auto'] and P.living(w, h)))
+        w = rw['places']['b']['world']
+        self.assertEqual(got['b'], sum(1 for h in w['households'] if w['households'][h]['auto'] and P.living(w, h)))
+        G.end_of_day(rw)
+        self.assertEqual(rw['places']['a']['world'].get('market_tax_percent'), 10)
+        self.assertNotIn('market_tax_percent', rw['places']['b']['world'])
+        self.assertNotIn('within_income', G._profile(rw)['relief_work'])
+
+    def test_region_settle_6_has_no_town_taxes(self):
+        self.assertNotIn('town_taxes', RS.data()['profiles']['region-settle-6'])

@@ -26,8 +26,9 @@ def validate_background(character, options):
     if not isinstance(character, dict):
         raise ValueError('Character selection must be an object')
     kind = character.get('kind')
-    allowed = {'new': {'kind', 'name', 'species', 'background', 'opening_id', *FIELDS},
-               'existing': {'kind', 'actor_id', 'opening_id'}, 'faction': {'kind', 'entity_id', 'actor_id'}}
+    # clock_profile is optional: a dated-start clock (clock-2) for a game that opens with an authored scene.
+    allowed = {'new': {'kind', 'name', 'species', 'background', 'opening_id', 'clock_profile', *FIELDS},
+               'existing': {'kind', 'actor_id', 'opening_id', 'clock_profile'}, 'faction': {'kind', 'entity_id', 'actor_id'}}
     if kind not in allowed or set(character) - allowed[kind]:
         raise ValueError('Character selection contains unsupported fields for this control perspective')
     if kind != 'new':

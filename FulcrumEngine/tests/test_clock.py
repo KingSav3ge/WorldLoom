@@ -162,6 +162,46 @@ class FirstRiseClockTests(_NeedsHelpers, unittest.TestCase):
         self.assertEqual(w.s['elapsed_time']['seconds'], 6 * 3600, 'a repeated request passes no more time')
         self.assertEqual(again['elapsed_seconds'], 5 * 3600 + 900)
 
+    def test_the_grant_and_a_neighbours_agreement_carry_the_time_they_were_spoken(self):
+        def elin_and_oren(state):
+            people = {p['id']: p for p in P.people(state, 'founder')['people']}
+            return people['elin']['obligations'][0], [o for o in people['oren']['obligations'] if o['kind'] == 'move_to_camp']
+        w = self.world(permission='seek', clock_profile='clock-1')
+        self.act(w, 'wait_hour')
+        self.act(w, 'request_grant')
+        asked = w.s['elapsed_time']['seconds']
+        self.assertGreater(asked, 0)
+        grant, moves = elin_and_oren(w.s)
+        self.assertEqual((grant['status'], grant['since_seconds'], grant['since_clock']['text']), ('offered', asked, clock.settlement_stamp(w.s, asked)['text']))
+        self.assertEqual(moves, [])
+        self.act(w, 'wait_hour')
+        self.act(w, 'accept_grant')
+        accepted = w.s['elapsed_time']['seconds']
+        self.act(w, 'walk_clearing'); self.act(w, 'found'); self.act(w, 'walk_commons'); self.act(w, 'wait_hour')
+        self.act(w, 'invite')
+        invited = w.s['elapsed_time']['seconds']
+        self.act(w, 'wait_hour')
+        grant, moves = elin_and_oren(w.s)
+        self.assertEqual((grant['status'], grant['since_seconds'], grant['since_clock']['text']), ('accepted', accepted, clock.settlement_stamp(w.s, accepted)['text']))
+        self.assertGreater(accepted, asked)
+        self.assertEqual(w.s['migrations']['oren-move']['status'], 'agreed')
+        self.assertEqual((moves[0]['since_seconds'], moves[0]['since_clock']), (invited, clock.settlement_stamp(w.s, invited)))
+        self.assertGreater(invited, accepted)
+        # A game without a clock is placed by the same seconds and has no time of day.
+        plain = self.world(permission='seek')
+        self.act(plain, 'wait_hour'); self.act(plain, 'request_grant')
+        grant, _ = elin_and_oren(plain.s)
+        self.assertEqual((grant['since_seconds'], grant['since_clock']), (plain.s['elapsed_time']['seconds'], None))
+        # A grant held from the opening dates from the opening.
+        held = self.world(permission='held', clock_profile='clock-1')
+        grant, _ = elin_and_oren(held.s)
+        self.assertEqual((grant['since_seconds'], grant['since_clock']['text']), (0, '06:00'))
+        # A save that kept no receipt for the talk still loads, and leaves the time empty as before.
+        old = copy.deepcopy(w.s)
+        old['settlement_receipts']['founder'] = {}
+        grant, moves = elin_and_oren(old)
+        self.assertEqual((grant['since_seconds'], grant['since_clock'], moves[0]['since_seconds']), (None, None, None))
+
     def test_unstamped_conversations_are_placed_by_their_order(self):
         w = self.world(needs_profile=NEEDS)
         self.speak(w, key='first')

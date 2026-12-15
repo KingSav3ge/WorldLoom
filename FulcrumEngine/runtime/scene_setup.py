@@ -111,11 +111,40 @@ def opening_options(state):
              'elapsed_origin_seconds': 0,
              'durations': {'observation_seconds': 20, 'walking_seconds': 45,
                            'shortcut_attempt_seconds': 30, 'delivery_seconds': 10,
-                           **({'contact_request_seconds': 15} if pack['id'] == 'quay-contact-decision-v1' else {})}} for pack in packs]
+                           **({'contact_request_seconds': 15} if pack['id'] == 'quay-contact-decision-v1' else {})},
+             'clock_profiles': clock_profiles(pack)} for pack in packs]
+
+
+def clock_profiles(pack):
+    """What each optional dated-start clock would make of this opening: the hour it opens at and how long
+    every action then takes. `durations` and the review wording describe the game started without one."""
+    import clock
+    found = {}
+    for profile in clock.profiles_for(clock.DATED_START):
+        rules = clock.rules(profile)
+        opens = clock.stamp(0, rules['start_second_of_day'], rules['day_parts'])
+        found[profile] = {'opens_at': opens['text'], 'seconds_per_word': rules['conversation']['seconds_per_word'],
+            'action_seconds': {key: action['duration_seconds']
+                               for key, action in clock.sized_actions(rules, pack['actions']).items()}}
+    return found
+
+
+def _clock_rules(character):
+    """The dated-start clock rules the player chose for this new game, or None when none was chosen."""
+    import clock
+    profile = character.get('clock_profile')
+    if profile is None:
+        return None
+    if character.get('opening_id') in (None, ''):
+        raise ValueError('A clock needs an opening that counts time; choose an opening with it')
+    if not isinstance(profile, str) or profile not in clock.profiles_for(clock.DATED_START):
+        raise ValueError('Select a supported optional clock profile for a dated start')
+    return clock.rules(profile)
 
 
 def initialize_opening(world, character, actor_id, reference, *, options=None):
     opening_id = character.get('opening_id')
+    day_clock = _clock_rules(character)
     if opening_id in (None, ''):
         return world
     historical_person = character.get('kind') == 'existing'
@@ -139,6 +168,11 @@ def initialize_opening(world, character, actor_id, reference, *, options=None):
     if (world.s.get('gameplay_started', {}).get('actor_id') != actor_id
             or any(not event['id'].startswith('setup:') for event in world.s['journal'])):
         raise ValueError('Authored circumstances cannot be inserted into a continuing playthrough')
+    if day_clock:
+        # Opt-in clock (clock-2): each action's length is set by its size before the scene is saved.
+        # Travel keeps its authored length. The opening's own deadline, where it has one, is unchanged.
+        import clock
+        pack = {**pack, 'actions': clock.sized_actions(day_clock, pack['actions'])}
     from core_world import CoreWorld
     result = CoreWorld(state=world.s)
     source = pack['source_ref']
@@ -196,6 +230,8 @@ def initialize_opening(world, character, actor_id, reference, *, options=None):
     if historical_person:
         result.s['scene_rules']['context_kind'] = pack['classification']
     result.s['elapsed_time'] = {'axis': pack['elapsed_axis'], 'seconds': 0, 'source_ref': source}
+    if day_clock:
+        result.s['day_clock'] = day_clock
     # The setup explicitly gives this character ongoing inspection of the
     # object in their custody; a place name alone grants no inventory access.
     if not historical_person:

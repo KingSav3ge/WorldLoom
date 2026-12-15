@@ -59,12 +59,13 @@ class RisePeopleTests(_NeedsHelpers, unittest.TestCase):
         self.assertEqual(by_id(view)['oren']['obligations'], [])
         self.assertIsNone(by_id(view)['oren']['role'])
 
-    def test_relationship_is_published_as_not_available(self):
-        view = P.people(self.w3().s, 'founder')
+    def test_relationship_is_not_available_where_no_rule_applies(self):
+        view = P.people(self.world().s, 'founder')  # the first Rise without its needs rules: nothing to judge by
         self.assertFalse(view['sections']['relationship']['available'])
         self.assertTrue(view['sections']['relationship']['note'])
         self.assertTrue(view['sections']['known']['available'] and view['sections']['obligations']['available'])
         self.assertTrue(all(p['relationship'] is None for p in view['people']))
+        self.assertTrue(P.people(self.w3().s, 'founder')['sections']['relationship']['available'])  # see test_standing
 
     def test_deeds_are_kept_apart_from_words(self):
         w = self.w3(permission='seek')
@@ -165,6 +166,7 @@ class RisePeopleTests(_NeedsHelpers, unittest.TestCase):
             communication.execute(w, request, current_scope=scope, persist=host.persist, explicitly_accepted=True)
         oren = by_id(P.people(w.s, 'founder'))['oren']
         self.assertEqual([e['text'] for e in oren['said_to']], ['I would like to ask about the clearing.'])
+        self.assertEqual(oren['said_to'][0]['at_seconds'], 0, 'spoken before any time had passed')
         self.assertEqual([k['text'] for k in oren['known']], ['I am Oren.'])
         self.assertEqual(by_id(P.people(w.s, 'founder'))['elin']['said_to'], [])
 

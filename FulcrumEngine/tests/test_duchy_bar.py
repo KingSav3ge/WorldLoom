@@ -54,3 +54,11 @@ class DuchyBarTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class StagesTest(unittest.TestCase):
+    """The user, 13 December 2026: the duchy test runs in stages: 5 years, then to 15, then to 20 and 25."""
+
+    def test_stage_marks(self):
+        spec = json.loads(BAR.read_text(encoding='utf-8'))
+        self.assertEqual(spec['stages'], [5, 15, 20, 25])
