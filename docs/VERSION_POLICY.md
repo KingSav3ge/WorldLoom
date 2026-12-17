@@ -1,16 +1,20 @@
 # IRGS publication versions
 
-The coordinated edition is **3.5.9.9 Pre-Alpha** (metadata channel: development).
+The coordinated edition is **4.2 Pre-Alpha** (canonical metadata: 4.2.0; channel: development).
 The previous release version is **3.3.3**, as directed by the user. Earlier
 3.4.0 commits and validation
 records are development history and retain their actual tested identities.
 
 ## Pre-Alpha and Alpha classification
 
-All 3.x.x editions are Pre-Alpha, including earlier development identities.
-The requested functional Alpha target is now 5.0.0, not a version-only promotion.
-TARGET_5_0.md carries forward the original A4 functional criteria; no intervening
-4.0 publication is required.
+All 3.x.x and 4.x editions are Pre-Alpha, including earlier development identities.
+The requested functional Alpha target is 5.0.0, not a version-only promotion.
+TARGET_5_0.md carries forward the original A4 functional criteria.
+Adopted by the user on 13 December 2026: Alpha starts at 5.x, and 4.x is the
+Pre-Alpha line that leads up to it. The audit fixes go out in batches, each a
+group of fixes and two additions: the first batch is 4.0, each later batch is
+the next 4.x, and a quick fix to a batch is 4.x.x. The 25-year duchy bar is a
+health check and does not block a release.
 [The shared Alpha plan](ALPHA_4_0_PLAN.md) and
 [acceptance register](ALPHA_4_0_ACCEPTANCE.json) define the mandatory gates.
 Publish the requested Alpha only after the coordinator qualifies the exact all-three set.

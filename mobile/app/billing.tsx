@@ -56,7 +56,7 @@ export default function BillingScreen() {
         {!gifts.data?.length && <Muted>No gifts yet. Use the Gift button in the Store.</Muted>}
         {(gifts.data || []).map((g) => (
           <Line key={g.gift_code} left={`${g.title}${g.months ? ` · ${g.months} mo` : ""}`} sub={`${g.recipient_name ? `For ${g.recipient_name} · ` : ""}${g.status}`} testID={`billing-gift-${g.gift_code}`}
-            right={g.status === "unclaimed" ? <Btn small variant="outline" icon="share-2" title="Link" onPress={() => shareLink(giftUrl(g.gift_code), "A WorldLoom gift for you")} testID={`billing-gift-share-${g.gift_code}`} /> : undefined} />
+            right={g.status === "unclaimed" ? <Btn small variant="outline" icon="share-2" title="Link" onPress={async () => { if (await shareLink(giftUrl(g.gift_code), "A WorldLoom gift for you")) toast("Gift link copied", "success"); }} testID={`billing-gift-share-${g.gift_code}`} /> : undefined} />
         ))}
       </View>
 

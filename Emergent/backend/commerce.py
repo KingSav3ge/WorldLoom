@@ -1,4 +1,5 @@
 """Gifts, play-time tracking, admin refunds (hours-played rule) and creator monthly statements."""
+import asyncio
 import csv
 import io
 import logging
@@ -11,7 +12,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from db import db, now_iso
-from billing_rules import gift_days, paid_plan_running, plan_expiry, valid_month
+from billing_rules import banked_seconds, gift_seconds, paid_plan_running, plan_expiry, refund_error, refund_status, valid_month
 import auth
 import emails
 from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account, end_access
@@ -94,18 +95,18 @@ async def claim_gift(code: str, tasks: BackgroundTasks, user: dict = Depends(aut
     now = datetime.now(timezone.utc)
     if item["kind"] == "subscription" and paid_plan_running(cur, now):
         # Keep the Stripe subscription untouched; the gift months start when the paid period ends.
-        await db.entitlements.update_one(key, {"$inc": {"gift_days": gift_days(g["months"])}, "$push": {"gift_codes": code}})
+        await db.entitlements.update_one(key, {"$inc": {"gift_seconds": gift_seconds(g["months"])}, "$push": {"gift_codes": code}})
         cur = await db.entitlements.find_one(key, {"_id": 0})
         return {"claimed": True, "title": item["title"], "banked": True,
-                "expires_at": plan_expiry(cur).isoformat(), "gift_days": cur.get("gift_days", 0)}
+                "expires_at": plan_expiry(cur).isoformat(), "gift_seconds": banked_seconds(cur)}
     upd = {"kind": item["kind"], "title": item["title"], "provider": "gift", "gift_code": code, "granted_at": now_iso(),
            "cancelled": True, "revoked": False}
     if item["kind"] == "subscription":
-        # Stack after any remaining time, including gift days banked on an ended Stripe plan.
+        # Stack after any remaining time, including gift time banked on an ended Stripe plan.
         end = plan_expiry(cur)
         start = max(now, end) if end else now
-        upd["expires_at"] = (start + timedelta(days=gift_days(g["months"]))).isoformat()
-        upd["gift_days"] = 0
+        upd["expires_at"] = (start + timedelta(seconds=gift_seconds(g["months"]))).isoformat()
+        upd["gift_seconds"] = 0
     else:
         upd["expires_at"] = None
     await db.entitlements.update_one(key, {"$set": upd}, upsert=True)
@@ -158,19 +159,35 @@ class RefundIn(BaseModel):
 @router.post("/admin/payments/{session_id}/refund")
 async def admin_refund(session_id: str, tasks: BackgroundTasks, body: Optional[RefundIn] = None, user: dict = Depends(auth.get_current_user)):
     _admin(user)
-    if not _full_account():
-        raise HTTPException(status_code=503, detail="Refunds need your own Stripe key")
+    lock = _refund_locks.setdefault(session_id, asyncio.Lock())
+    try:
+        async with lock:
+            return await _refund(session_id, tasks, body)
+    finally:
+        if not lock.locked() and not getattr(lock, "_waiters", None):
+            _refund_locks.pop(session_id, None)
+
+
+_refund_locks: dict = {}
+
+
+async def _refund(session_id: str, tasks: BackgroundTasks, body: Optional[RefundIn]):
     t = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
-    if not t or t["payment_status"] not in REFUNDABLE:
+    if not t:
+        raise HTTPException(status_code=404, detail="Purchase not found")
+    if t["payment_status"] == "refunded":
+        raise HTTPException(status_code=400, detail="Nothing is left to refund on this purchase")
+    if t["payment_status"] not in REFUNDABLE:
         raise HTTPException(status_code=400, detail="Only a paid or partly refunded purchase can be refunded")
     row = await _payment_row(t)
-    if not row["refundable"]:
-        raise HTTPException(status_code=400, detail="Nothing is left to refund on this purchase")
     first = t["payment_status"] == "paid"
     amount = row["suggested_refund"] if body is None or body.amount is None else round(body.amount, 2)
-    if amount < 0 or amount > row["remaining"] or (not first and amount <= 0):
-        raise HTTPException(status_code=400, detail=f"Enter an amount between $0.01 and ${row['remaining']:.2f}")
+    err = refund_error(row["amount"], row["refunded_amount"], amount, first)
+    if err:
+        raise HTTPException(status_code=400, detail=err)
     if amount > 0:
+        if not _full_account():
+            raise HTTPException(status_code=503, detail="Refunds need your own Stripe key")
         target = await _s(_refund_target, t)
         if not t.get("payment_intent_id"):
             # Lets the charge.refunded webhook find subscription purchases.
@@ -182,19 +199,19 @@ async def admin_refund(session_id: str, tasks: BackgroundTasks, body: Optional[R
         except stripe.error.StripeError as e:
             raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not refund this payment")
     total = round((t.get("refunded_amount") or 0) + amount, 2)  # add to any earlier refund
-    full = total >= row["amount"]
+    status = refund_status(row["amount"], total)
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {
-        "payment_status": "refunded" if full else "partially_refunded", "status": "refunded", "refunded_amount": total,
+        "payment_status": status, "status": "refunded", "refunded_amount": total,
         "refunded_at": now_iso(), "refund_hours": row["hours_played"]}})
-    await db.orders.update_one({"order_id": session_id}, {"$set": {"status": "refunded", "refunded_amount": total}})
+    await db.orders.update_one({"order_id": session_id}, {"$set": {"status": status, "refunded_amount": total}})
     await end_access(session_id)
     tasks.add_task(emails.send_refund_receipts, session_id)
-    return {"refunded": amount, "refunded_total": total, "hours_played": row["hours_played"], "full": full}
+    return {"refunded": amount, "refunded_total": total, "hours_played": row["hours_played"], "full": status == "refunded"}
 
 
 # ---------------------------------------------------------------- creator statements
 async def _creator_months(user_id: str) -> dict:
-    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user_id}, {"_id": 0})]
+    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user_id, "removed_at": None}, {"_id": 0})]
     cr = await db.creators.find_one({"user_id": user_id, "mode": MODE}, {"_id": 0})
     txs = await db.payment_transactions.find({"item_id": {"$in": items}, "creator_account": (cr or {}).get("account_id", "-"),
                                               "payment_status": {"$in": ["paid", "refunded", "partially_refunded"]}}, {"_id": 0}) \
@@ -240,8 +257,8 @@ def _pdf(month: dict, name: str) -> bytes:
         c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
         c.drawString(56, y, text)
         y -= gap
-    line("T!DEMARCH Studios · WorldWard", 16, 24, True)
-    line(f"Creator statement for {month['month']} · {name}", 12, 22)
+    line("T!DEMarch Studios · WorldLoom", 16, 24, True)
+    line(f"WorldLoom creator statement for {month['month']} · {name}", 12, 22)
     line(f"Sales: {len(month['sales'])}   Gross: ${month['gross']:.2f}   Your 80% share: ${month['share']:.2f}   Paid out: ${month['paid_out']:.2f}", 10, 26, True)
     line("Sales", 12, 18, True)
     for s in month["sales"]:
@@ -264,12 +281,13 @@ async def statement_download(month: str, fmt: str, user: dict = Depends(auth.get
     data = (await _creator_months(user["user_id"])).get(month)
     if not data:
         raise HTTPException(status_code=404, detail="No activity in that month")
-    fname = f"worldward-creator-statement-{month}.{fmt}"
+    fname = f"worldloom-creator-statement-{month}.{fmt}"
     headers = {"Content-Disposition": f'attachment; filename="{fname}"'}
     if fmt == "pdf":
         return Response(_pdf(data, user.get("name") or user.get("email")), media_type="application/pdf", headers=headers)
     out = io.StringIO()
     w = csv.writer(out)
+    w.writerow(["WorldLoom creator statement", month, user.get("name") or user.get("email") or "", "", "", "", "", "", ""])
     w.writerow(["type", "date", "item", "gross_usd", "creator_share_usd", "studio_refund_usd", "payout_amount", "currency", "payout_status"])
     for s in data["sales"]:
         w.writerow(["sale", s["date"], s["item"], f"{s['gross']:.2f}", f"{s['share']:.2f}", f"{s['refunded_by_studio']:.2f}", "", "", ""])

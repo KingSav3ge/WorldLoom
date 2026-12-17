@@ -13,25 +13,32 @@ const inline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) =>
 const parse = (md) => {
   const blocks = [];
   md.split("\n").forEach((line) => {
+    const h = line.match(/^(#{2,6})\s+(.*)$/);
     if (line.startsWith("# ")) blocks.push({ kind: "title", text: line.slice(2) });
+    else if (h) blocks.push({ kind: "h", level: h[1].length, text: h[2] });
     else if (line.startsWith("- ")) blocks.push({ kind: "li", text: line.slice(2) });
     else if (!line.trim()) blocks.push({ kind: "gap" });
     else {
       const last = blocks[blocks.length - 1];
-      if (last && last.kind !== "gap" && last.kind !== "title") last.text += ` ${line.trim()}`;
+      if (last && !["gap", "title", "h"].includes(last.kind)) last.text += ` ${line.trim()}`;
       else blocks.push({ kind: "p", text: line.trim() });
     }
   });
   return blocks.filter((b) => b.kind !== "gap");
 };
 
-export const notesTitle = (md, version) => parse(md).find((b) => b.kind === "title")?.text || `WorldWard ${version}`;
+export const notesTitle = (md, version) => parse(md).find((b) => b.kind === "title")?.text || `WorldLoom ${version}`;
 
 export const NotesBody = ({ md, testid }) => (
   <ul className="space-y-2 text-sm text-ash list-disc pl-5" data-testid={testid}>
-    {parse(md).filter((b) => b.kind !== "title").map((b, i) => b.kind === "li"
-      ? <li key={i}>{inline(b.text)}</li>
-      : <li key={i} className="-ml-5 list-none">{inline(b.text)}</li>)}
+    {parse(md).filter((b) => b.kind !== "title").map((b, i) => {
+      if (b.kind === "li") return <li key={i}>{inline(b.text)}</li>;
+      if (b.kind === "h") return (
+        <li key={i} className="-ml-5 list-none pt-3" role="presentation">
+          <h3 role="heading" aria-level={b.level + 1} className={`font-heading text-parchment ${b.level === 2 ? "text-base" : "text-sm"}`} data-testid="notes-heading">{inline(b.text)}</h3>
+        </li>);
+      return <li key={i} className="-ml-5 list-none">{inline(b.text)}</li>;
+    })}
   </ul>
 );
 
@@ -51,7 +58,7 @@ export const WhatsNew = () => {
       <p className="tactical-label mb-2 flex items-center gap-2"><Sparkles size={14} className="text-gold" /> What's new in {data.version}</p>
       <h2 className="font-heading text-base md:text-lg text-parchment mb-3" data-testid="whats-new-title">{title}</h2>
       <NotesBody md={data.notes} testid="whats-new-body" />
-      <p className="mt-4 text-[11px] text-dust">From the official WorldWard release notes.</p>
+      <p className="mt-4 text-[11px] text-dust">From the official WorldLoom release notes.</p>
     </motion.aside>
   );
 };

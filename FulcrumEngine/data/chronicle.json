@@ -1,0 +1,13 @@
+{
+  "schema": "fulcrum-chronicle-data-1",
+  "note": "Numbers for the Chronicle's tabs (runtime/chronicle_view.py). Display only: they decide which tab shows a record and nothing else. Recorded in docs/engine/LIVING_WORLD_DESIGN.md, 'Characters across playthroughs, and the Chronicle's tabs'.",
+  "profiles": {
+    "chronicle-tabs-1": {
+      "id": "chronicle-tabs-1",
+      "source_ref": "adopted-user-rule:chronicle-tabs-1:2026-12-13",
+      "summary": "Personal holds the character's own records and what they did or agreed with others (shared moments also show in People), and also the records of people who are important to them.",
+      "important_relationship_standing": 70,
+      "important_note": "ADOPTED by the user on 13 December 2026, 8:40 PM Halifax: \"A + C + important (+70) relationships\". A person whose standing with the character is 70 or more is important, and that person's records also show in Personal."
+    }
+  }
+}

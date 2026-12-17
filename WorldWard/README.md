@@ -1,6 +1,6 @@
-# WorldWard local website
+# WorldLoom local website
 
-WorldWard is developed by T!DEMARCH Studios and powered by Fulcrum Engine. IRGS remains the internal development project. The working names remain subject to the user-directed commercial clearance.
+WorldLoom is developed by T!DEMarch Studios and powered by Fulcrum Engine. IRGS remains the internal development project. The working names remain subject to the user-directed commercial clearance.
 
 For optional server-only provider configuration and offline fallback, see [operator setup](OPERATOR_SETUP.md).
 

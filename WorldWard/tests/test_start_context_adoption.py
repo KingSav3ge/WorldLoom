@@ -94,7 +94,8 @@ class StartContextAdoptionTests(unittest.TestCase):
         self.assertEqual(view['start_context']['selected_start']['selected_mode']['mode_id'],OPENING)
         self.assertEqual(view['scene']['scope'],'sourced_setting_with_selected_simulation_observation_rule')
         self.assertEqual(view['scene']['location'],'portchester-solent-embarkation')
-        self.assertIn('exact place',view['scene']['description'])
+        self.assertIn('exact place',view['scene']['description']['value'])
+        self.assertEqual(view['scene']['description']['evidence_id'],'setup:scene-map')
         self.assertEqual(view['elapsed_time'],{'axis':AXIS,'seconds':0})
         self.assertEqual(view['campaign_time']['day'],0)
         civil=view['campaign_time']['civil']

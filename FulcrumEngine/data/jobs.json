@@ -270,6 +270,17 @@
    ],
    "workplace": "watch_house",
    "tools": []
+  },
+  "clerk": {
+   "label": "clerk of the moot",
+   "work": "constable",
+   "hours": [
+    8,
+    16
+   ],
+   "workplace": "moot_hall",
+   "tools": [],
+   "note": "land-3 town jobs (the user, 13 December 2026: administrative officials). Keeps the moot's rolls; paid from the treasury. Claude's hours, for review."
   }
  },
  "daily_summary": {

@@ -7,7 +7,7 @@
 
 ## Who is responsible
 
-Ian Brent Cameron, trading as T!DEMARCH Studios. Contact: [privacy contact
+Ian Brent Cameron, trading as T!DEMarch Studios. Contact: [privacy contact
 email].
 
 ## What we collect

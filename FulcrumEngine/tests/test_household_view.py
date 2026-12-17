@@ -57,7 +57,7 @@ class SettlementViewTests(_NeedsHelpers, unittest.TestCase):
         for receipt in H.settlement_receipts(w.s, 'founder'):
             self.assertEqual(' '.join(l['text'] for l in receipt['lines']), receipt['text'])
             for line in receipt['lines']:
-                self.assertEqual(line['kind'], 'reported' if line['speaker'] else 'narration')
+                self.assertIn(line['kind'], ('reported', 'deed') if line['speaker'] else ('narration',))
                 speakers.add(line['speaker'])
                 if line['speaker'] is None:
                     self.assertFalse(line['text'].startswith(('Elin ', 'Steward Elin ', 'Oren offers', 'Oren gives', 'Oren thanks')))
@@ -82,7 +82,8 @@ class SettlementViewTests(_NeedsHelpers, unittest.TestCase):
         self.assertEqual([m['name'] for m in sheet['members']], ['Ari', 'Rowan'])
         self.assertEqual(sheet['members'][0]['needs']['hungry'], False)
         self.assertEqual({k: v['available'] for k, v in sheet['sections'].items()},
-                         {'health': False, 'skills': False, 'ledger': True, 'animals': False})
+                         {'health': False, 'skills': False, 'ledger': True, 'animals': False,
+                          'stores': True, 'age': False, 'job': False})
         self.assertEqual((sheet['ledger']['debts'], sheet['ledger']['entries'], sheet['animals']), ([], [], []))
         self.until_shortfall(w)
         self.act(w, 'request_relief')
@@ -102,6 +103,35 @@ class SettlementViewTests(_NeedsHelpers, unittest.TestCase):
         self.assertEqual(len(H.settlement_household(w.s, 'founder', limit=2)['ledger']['entries']), 2)
         self.assertEqual(H.settlement_household(reloaded(w.s), 'founder'), sheet)
         json.dumps(sheet)
+
+    def test_the_sheet_shows_what_the_household_holds_and_what_is_set_aside(self):
+        w = self.w3(company='sibling')
+        sheet = H.settlement_household(w.s, 'founder')
+        held = {i['material']: i for i in sheet['stores']['items']}
+        self.assertEqual({m: i['quantity'] for m, i in held.items()}, w.s['stocks']['founder-home'])
+        self.assertEqual((held['grain']['set_aside'], held['grain']['free']),
+                         ([{'why': 'seed', 'why_text': 'kept as seed', 'quantity': 2, 'text': '2 portions'}], held['grain']['quantity'] - 2))
+        self.assertEqual((held['axe']['text'], held['timber']['set_aside']), ('1 serviceable tool', []))
+        self.assertEqual((sheet['stores']['site'], sheet['stores']['site_name'], sheet['stores']['founder_here']),
+                         ('commons', 'The commons', True))
+        for action in ('walk_clearing', 'found', 'build'):
+            self.act(w, action)
+        before = copy.deepcopy(w.s)
+        sheet = H.settlement_household(w.s, 'founder')
+        self.assertEqual(w.s, before, 'a view changes nothing')
+        held = {i['material']: i for i in sheet['stores']['items']}
+        self.assertEqual(held['timber']['set_aside'], [{'why': 'work', 'why_text': 'in use for work under way', 'quantity': 3, 'text': '3 prepared bundles'}])
+        self.assertEqual((held['timber']['free'], held['axe']['free']), (held['timber']['quantity'] - 3, 0))
+        self.act(w, 'wait_hour')
+        self.act(w, 'walk_commons')
+        sheet = H.settlement_household(w.s, 'founder')
+        self.assertEqual((sheet['stores']['site'], sheet['stores']['founder_here'], sheet['stores']['carried']), ('clearing', False, []))
+        for item in sheet['stores']['items']:
+            self.assertEqual(item['free'] + sum(p['quantity'] for p in item['set_aside']), item['quantity'])
+        # Age and job: this Rise keeps neither, and the sheet says so instead of showing a bare blank.
+        self.assertEqual({(m['age'], m['job']) for m in sheet['members']}, {(None, None)})
+        for name in ('age', 'job'):
+            self.assertIn('keeps no record', sheet['sections'][name]['note'])
 
     def test_an_unheard_offer_and_an_absent_member_are_not_shown(self):
         w = self.w3(company='sibling', permission='seek')

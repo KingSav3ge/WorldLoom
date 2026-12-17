@@ -9,7 +9,7 @@ const download = async (month, fmt) => {
     const { data } = await api.get(`/creators/statements/${month}.${fmt}`, { responseType: "blob" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(data);
-    a.download = `worldward-creator-statement-${month}.${fmt}`;
+    a.download = `worldloom-creator-statement-${month}.${fmt}`;
     a.click();
     URL.revokeObjectURL(a.href);
   } catch (e) { toast.error(errMsg(e, "Download failed")); }

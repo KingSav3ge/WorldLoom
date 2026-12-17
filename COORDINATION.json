@@ -54,27 +54,28 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "675f363febca721b2f0d012df3a47816b6b11878",
+      "commit": "dec5d15313a1dc245b8fba6cbb028106942df065",
       "deliverable": "component_update",
-      "approval_basis": "Approved by the user (Ian) in this project's release thread on 2026-12-12 UTC (\"yes\") for the 3.5.9.9 join of the WorldLoom rebrand, the repository address updates and the engine fixes for the web app",
-      "scope": "WorldLoom display name; repository addresses after the GitHub renames; web app asks (latest provision by time, speaker labels on Rise receipts, household sheet fulcrum-household-1); edition 3.5.9.9",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-17: \"Go for 4.2\", then the choice \"Release 4.2 now\" on a decision card; \"Yes and yes\" (9:38 AM Halifax) to the seven typed words and to settlements remembering the founder between visits",
+      "scope": "batch 5: founding parties under the travel rule (region-settle-11, opt-in), reader status data set fulcrum-reader-status-1 and an AI-off test; batch 6: people data for the living-duchy Rise; opt-in rise-world-3 (freetext-3 seven extra words; regard remembered between visits); fix for a free-text error when speech was followed by an everyday action; edition 4.2 (metadata 4.2.0)",
       "checks": [
         {
-          "name": "Engine suite 1206 run OK (1 skip) in Fulcrum-Engine; release verification; village 1-year, 3-year and famine runs unchanged from 3.5.9.8 (7 / 19 / 216 deaths, 80 households, seed 7)",
+          "name": "Engine suite 1524 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract test; first-half-hour check PASS; village runs unchanged (7 / 19 / 216 deaths, 80 households, seed 7)",
           "status": "passed"
         }
       ],
       "known_limits": [
-        "The 25-year duchy run does not meet the user's chosen release bar B; unchanged from 3.5.9.8 and not rerun here (long runs go on the user's computer). The duchy stabilising work in progress is not part of this release.",
-        "The first Rise has no health, skills or animals rules, so those household sheet sections report available: false."
+        "Nothing in this release was tried on a Windows computer or with a live AI key.",
+        "The developer's own wording and readings, kept for the user's review: the freetext-3 word lists; in the living-duchy people data, standing shown as the world holds it, only people the founder dealt with or had word of are listed, work shown only while in sight; nothing fades with time away under rise-world-3.",
+        "The staged duchy test has passed 15 of 25 years; no new duchy work is in this release."
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "315a82e938462ed99045ac34365c9f54b2bfdfc7",
+      "commit": "d8fceaa02890e0c6bc007547c1ea7ea2a088e7e9",
       "deliverable": "component_update",
-      "approval_basis": "Approved by the user (Ian) in this project's release thread on 2026-12-12 UTC (\"yes\") for the 3.5.9.9 join of the WorldLoom rebrand, the repository address updates and the engine fixes for the web app",
-      "scope": "repository addresses in documents; edition 3.5.9.9; catalogue data unchanged",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-17: \"Go for 4.2\", then the choice \"Release 4.2 now\" on a decision card; \"Yes and yes\" (9:38 AM Halifax) to the seven typed words and to settlements remembering the founder between visits",
+      "scope": "edition 4.2 (metadata 4.2.0) only; catalogue data unchanged",
       "checks": [
         {
           "name": "Catalog verification",
@@ -84,13 +85,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "366fde6bb65bab3bfa1c0973a2aa388e13f319c6",
+      "commit": "bd1f230046617eeb21b7729c764e123057fca611",
       "deliverable": "component_update",
-      "approval_basis": "Approved by the user (Ian) in this project's release thread on 2026-12-12 UTC (\"yes\") for the 3.5.9.9 join of the WorldLoom rebrand, the repository address updates and the engine fixes for the web app",
-      "scope": "repository addresses (documents and the Catalog submodule address); Rise host shows the latest provision and the household sheet (3-line bridge to the engine's household_view); component pins; edition 3.5.9.9",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-17: \"Go for 4.2\", then the choice \"Release 4.2 now\" on a decision card; \"Yes and yes\" (9:38 AM Halifax) to the seven typed words and to settlements remembering the founder between visits",
+      "scope": "living-duchy Rise shows People you know and starts new games on the engine new-game profile; component pins; edition 4.2 (metadata 4.2.0)",
       "checks": [
         {
-          "name": "App suite 291 run OK (7 skips) against Engine 675f363 and Catalog 315a82e",
+          "name": "App suite 344 run OK (7 skips) against Engine dec5d15 and Catalog d8fceaa",
           "status": "passed"
         }
       ]

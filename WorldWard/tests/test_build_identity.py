@@ -21,7 +21,7 @@ class BuildIdentityTests(unittest.TestCase):
         identity = running_build()
         edition = json.loads((Path(__file__).resolve().parents[2] / 'VERSION.json').read_text())['version']
         self.assertEqual(identity['edition'], edition)
-        self.assertEqual(identity['classification'], 'pre_alpha' if edition.startswith('3.') else 'unclassified')
+        self.assertEqual(identity['classification'], 'pre_alpha' if edition.startswith(('3.', '4.')) else 'unclassified')
         for field, path in [('engine_manifest_sha256', ENGINE_ROOT / 'release.json'),
                             ('catalog_manifest_sha256', CATALOG_ROOT / 'release.json')]:
             self.assertEqual(identity[field], hashlib.sha256(path.read_bytes()).hexdigest())

@@ -177,6 +177,17 @@ def parts(kind, base, settings=None):
 
 def display(kind, base, settings=None):
     """Text for an amount in the player's units: '5 lb 3.47 oz', '0.715 kg', '1.2 km'."""
+    if settings is None and type(base) is int:
+        return _display_default(kind, base)  # speed only: the same text, remembered
+    return _display(kind, base, settings)
+
+
+@lru_cache(maxsize=65536)
+def _display_default(kind, base):
+    return _display(kind, base, None)
+
+
+def _display(kind, base, settings):
     r = resolve(settings) if settings is None or 'choices' not in settings else settings
     pieces = []
     for key, value in parts(kind, base, r):

@@ -142,6 +142,73 @@ class RiseTests(unittest.TestCase):
         self.call('/api/restore', {'id': saved['id'], 'revision': 0})
         self.assertEqual(self.store.path(saved['id']).read_bytes(), original)
 
+    def chronicle(self, saved, area, **more):
+        query = ''.join(f'&{key}={value}' for key, value in more.items())
+        first = page = self.call(f'/api/chronicle/{saved["id"]}?area={area}&limit=100{query}')
+        while page['pagination']['next_cursor']:
+            page = self.call(f'/api/chronicle/{saved["id"]}?area={area}&limit=100{query}&cursor=' + page['pagination']['next_cursor'])
+            first['entries'] += page['entries']
+        return first
+
+    def test_new_game_scene_is_readable_and_the_tabs_differ(self):
+        saved = self.begin()
+        view = self.call('/api/playthrough/' + saved['id'])
+        self.assertEqual((view['scene']['title'], view['scene']['location']), ('The commons', 'commons'))
+        self.assertEqual(set(view['scene']['description']), {'value', 'evidence_id', 'at'})
+        self.assertEqual(view['scene']['description']['evidence_id'], 'settlement-receipt:setup-inspection')
+        areas = {area: [row['id'] for row in self.chronicle(saved, area)['entries']]
+                 for area in ('timeline', 'personal', 'biographies', 'places')}
+        self.assertEqual(len(areas['timeline']), 4)
+        self.assertEqual(areas['personal'], [])
+        self.assertEqual(areas['biographies'], ['receipt:setup:local-introduction:elin', 'receipt:setup:local-introduction:oren'])
+        self.assertEqual(areas['places'], ['place:commons'])
+
+    def test_three_days_of_play_keep_each_tab_to_its_own_entries_and_known_places(self):
+        saved = self.begin()
+        # Before walking there, the clearing is only something the founder has heard named: no entry.
+        self.assertEqual([row['title'] for row in self.chronicle(saved, 'places')['entries']], ['The commons'])
+        self.act(saved, 'request_grant'); self.act(saved, 'accept_grant'); self.camp(saved)
+        while self.store.read(saved['id'])['state']['elapsed_time']['seconds'] < 3 * 86400: self.act(saved, 'wait_hour')
+        self.act(saved, 'walk_commons')
+        state = self.store.read(saved['id'])['state']
+        self.assertGreaterEqual(state['elapsed_time']['seconds'], 3 * 86400)
+        view = self.call('/api/playthrough/' + saved['id'])
+        self.assertEqual(view['scene']['title'], 'The commons')
+        self.assertEqual(view['places']['schema'], 'fulcrum-places-1')
+        tabs = {area: self.chronicle(saved, area) for area in ('timeline', 'personal', 'biographies', 'places')}
+        ids = {area: [row['id'] for row in tab['entries']] for area, tab in tabs.items()}
+        self.assertEqual(len({tuple(rows) for rows in ids.values()}), 4)
+        self.assertTrue(set(ids['personal']) < set(ids['timeline']))
+        self.assertTrue(set(ids['biographies']) < set(ids['timeline']))
+        self.assertTrue(all(row['kind'] == 'place' for row in tabs['places']['entries']))
+        self.assertEqual([(row['title'], row['here']) for row in tabs['places']['entries']],
+                         [('The commons', True), ('The clearing', False)])
+        # People: every entry names someone other than the founder; Personal: the founder's own deeds.
+        self.assertTrue(all(set(row['actor_ids']) - {'founder'} for row in tabs['biographies']['entries']))
+        self.assertTrue(all('founder' in row['actor_ids'] and row['place_relation'] != 'about' for row in tabs['personal']['entries']))
+        self.assertTrue(any('You establish Willow Camp' in row['text'] for row in tabs['personal']['entries']))
+        offer = next(row for row in tabs['timeline']['entries'] if row['text'].startswith('Elin offers'))
+        self.assertEqual(offer['areas'], ['personal', 'biographies', 'timeline'])
+        # A place's records can be listed, and each is one the founder already holds.
+        clearing = next(row for row in tabs['places']['entries'] if row['id'] == 'place:clearing')
+        listed = [row['id'] for row in self.chronicle(saved, 'timeline', entity_id='place:clearing')['entries']]
+        self.assertEqual(sorted(listed), sorted(clearing['source_refs']))
+        self.assertTrue(set(listed) <= set(ids['timeline']))
+        self.assertNotIn('route', json.dumps(tabs['places']['entries']))
+
+    def test_records_of_an_important_person_also_show_in_personal(self):
+        saved = self.begin()
+        self.assertEqual(self.call('/api/playthrough/' + saved['id'])['important_people'], [])
+        intro = 'receipt:setup:local-introduction:elin'
+        self.assertNotIn(intro, [row['id'] for row in self.chronicle(saved, 'personal')['entries']])
+        # The Engine alone says who is important (standing of 70 or more); the host only shows it.
+        with patch('chronicle_view.important_people', return_value=['elin']):
+            personal = [row['id'] for row in self.chronicle(saved, 'personal')['entries']]
+            people = [row['id'] for row in self.chronicle(saved, 'biographies')['entries']]
+        self.assertEqual(personal, [intro])
+        self.assertIn(intro, people)
+        self.assertIn('receipt:setup:local-introduction:oren', people)
+
     def test_action_replay_before_stale_revision_and_result_lookup_after_restart(self):
         saved = self.begin()
         body = {'id': saved['id'], 'revision': 0, 'actor': 'founder', 'action': 'request_grant', 'request_id': 'offer'}

@@ -6,7 +6,9 @@
   "profiles": {
     "note": "freetext-1 (2 December 2026) as adopted. freetext-2 (3 December 2026, PROVISIONAL) is freetext-1 plus the everyday verbs of data/everyday.json; under it an action the engine cannot read or play always gets a question or a reason, never nothing.",
     "freetext-1": {"everyday": false},
-    "freetext-2": {"everyday": true}
+    "freetext-2": {"everyday": true},
+    "freetext-3": {"everyday": true, "more_words": true},
+    "freetext-3_note": "17 December 2026, asked for by Ian (\"Yes\", 17 December 2026, 9:38 AM Halifax, to teaching the plain reader these words). freetext-2 plus the word lists of parser.more_verbs, so the rule-based reader also recognises move, take, give, trade, make, work and promise. It adds no effect to the world: these attempts are answered exactly as they are when the AI reader names them. Opt-in; freetext-1 and freetext-2 keep their meaning."
   },
   "clarify_below_confidence": 60,
   "choices": {
@@ -67,6 +69,16 @@
   },
   "parser": {
     "note": "the rule-based fallback parser: word lists only. The AI interpreter (Emergent E2.1) produces the same format",
+    "more_verbs_note": "Read only under a profile with more_words (freetext-3). CLAUDE'S WORD LISTS, 17 December 2026, for Ian to review. These lists are tried only on a clause in which the reader finds none of the verbs below and no everyday phrase, so every clause the earlier profiles read is read exactly as before ('work on the hovel' is building, 'take a rest' is resting). A word matches where a word in the text begins with it, as in the lists below.",
+    "more_verbs": {
+      "move":    ["walk to", "walk over", "walk across", "go to", "go over", "go into", "move to", "head to", "head for", "cross to", "step outside", "step inside"],
+      "take":    ["take", "lift"],
+      "give":    ["give", "hand over", "offer"],
+      "trade":   ["trade", "barter", "swap", "exchange", "haggle"],
+      "make":    ["make", "craft", "weave", "carve", "mend", "repair", "sew"],
+      "work":    ["work", "labour", "toil"],
+      "promise": ["promise", "swear", "vow", "pledge"]
+    },
     "verbs": {
       "strike":   ["punch", "hit", "strike", "stab", "slash", "kick", "slap", "smash", "swing at", "attack", "cut"],
       "shove":    ["shove", "push"],

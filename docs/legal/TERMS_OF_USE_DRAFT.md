@@ -1,13 +1,13 @@
 # WorldLoom Terms of Use: DRAFT
 
 > **Draft for legal review, not yet in force.** Prepared 9 December 2026 for
-> Ian Brent Cameron, trading as T!DEMARCH Studios. A lawyer must review these
+> Ian Brent Cameron, trading as T!DEMarch Studios. A lawyer must review these
 > terms, and complete everything in [brackets], before they are shown to
 > players.
 
 ## 1. Who we are
 
-WorldLoom is made by Ian Brent Cameron, trading as **T!DEMARCH Studios** ("we",
+WorldLoom is made by Ian Brent Cameron, trading as **T!DEMarch Studios** ("we",
 "us"). These terms cover the WorldLoom web app, the WorldLoom desktop app and
 any related service (together, "WorldLoom"). Contact: [contact email].
 

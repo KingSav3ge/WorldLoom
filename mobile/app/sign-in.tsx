@@ -46,7 +46,8 @@ export default function SignIn() {
       <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled"
         contentContainerStyle={[s.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
         <Animated.View entering={FadeInDown.duration(500)} style={s.brandBlock}>
-          <Label>T!DEMARCH Studios · Fulcrum Engine</Label>
+          {/* The studio name keeps its own mixed case, so this line is typed in capitals instead of styled. */}
+          <Label style={{ textTransform: "none" }}>T!DEMarch STUDIOS · FULCRUM ENGINE</Label>
           <Text style={s.brand} testID="sign-in-brand">WorldLoom</Text>
           <Text style={s.tagline}>History and fiction, played as a story. Every action is checked and recorded by the engine.</Text>
         </Animated.View>

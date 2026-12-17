@@ -1,0 +1,73 @@
+{
+  "schema": "fulcrum-wording-1",
+  "note": "Plain words for the first Rise (batch 3 task J, 16 December 2026). Opt-in through the setup choice `wording_profile`; the profile is copied into the save as `wording_rules`, so a game keeps the words it was started with. Nothing here is a game rule and nothing here decides an outcome: these are only the words used for results the engine has already decided. A game started without the choice, and every stored receipt, keeps its earlier text. All wording in this file was written by Claude and is the user's to review and change.",
+  "profiles": {
+    "rise-words-1": {
+      "id": "rise-words-1",
+      "source_ref": "claude-wording-for-user-review:rise-words-1:2026-12-16",
+      "refusal": {
+        "with_reason": "{reason} Nothing changed and no time passed.",
+        "without_reason": "That cannot be done right now, and your character cannot tell why. Nothing changed and no time passed."
+      },
+      "spans": {
+        "hour": ["hour", "hours"],
+        "minute": ["minute", "minutes"],
+        "under_a_minute": "less than a minute"
+      },
+      "wait": {
+        "full_hour": "An hour passes.",
+        "stopped_early_one": "{span} passes, and then time stops because something has come due.",
+        "stopped_early_many": "{span} pass, and then time stops because something has come due.",
+        "stopped_at_once": "No time passes: something is already due.",
+        "clock": "It is now {time}."
+      },
+      "work": {
+        "kinds": {
+          "shelter": "shelter",
+          "repair": "repair",
+          "upkeep": "footpath upkeep",
+          "labour": "work on Oren\u2019s repair"
+        },
+        "status": {
+          "active": "{name}\u2019s {kind} is under way ({left} of work left).",
+          "paused": "{name}\u2019s {kind} is paused ({left} of work left).",
+          "held": "{name}\u2019s {kind} is not being worked on just now ({left} of work left).",
+          "complete": "{name}\u2019s {kind} is finished."
+        }
+      },
+      "camp": {
+        "all_sheltered": "The camp has {people} people and shelter for {places}.",
+        "some_unsheltered": "The camp has {people} people and shelter for {places}, so {short} are without shelter."
+      },
+      "speech": {
+        "you": "You say:",
+        "other": "{name} says:"
+      },
+      "actions": {
+        "request_grant": "At the commons, with Steward Elin. She makes her offer; you have not accepted it yet.",
+        "accept_grant": "At the commons, with Steward Elin. You may camp and put up temporary shelter at the clearing, and must keep the seasonal footpath open.",
+        "walk_clearing": "A five-minute walk.",
+        "walk_commons": "A five-minute walk. Anyone busy with work stays at their work.",
+        "found": "At the clearing, once you hold the grant. It names the camp; it builds nothing and brings no supplies.",
+        "build": "At your camp. Sets aside three timber bundles and one axe for an hour of work.",
+        "delegate": "Rowan must be with you in this game, at the camp and willing. Uses the same timber and axe.",
+        "pause": "Keeps the work already done and frees the worker, the axe and the unused timber.",
+        "resume": "At the camp, with the worker, your grant, the axe and the remaining timber to hand.",
+        "invite": "At the commons, with Oren. Tell him about your camp and hear his answer.",
+        "arrange_departure": "At the commons, once Oren has agreed. He travels with his own goods and joins the camp only when he arrives.",
+        "wait_hour": "Work, travel and mealtimes carry on. Time stops sooner if something comes due.",
+        "inspect": "Look around and see how things stand here. Takes no time.",
+        "feed_household": "At your stores. Each hungry member who is there eats one grain portion. The seed grain is never eaten.",
+        "rest": "You and any household members here who are not working rest: two hours with a finished shelter, otherwise four.",
+        "request_relief": "At the commons, after your household has gone short at a mealtime. Steward Elin decides, and what she lends is owed back as footpath upkeep.",
+        "path_upkeep": "At the clearing, while you owe upkeep. Up to an hour of work; it needs no materials.",
+        "ford_timber": "From the clearing to Steward Elin at the commons, half an hour. One timber bundle counts as an hour of upkeep. If you are hungry or tired, the bundle can be lost in the ford.",
+        "forage": "An hour of work, which you can do while hungry. Finds one portion, while the woods still have any.",
+        "accept_deal": "At the commons, with Oren. Take his grain now and owe him the agreed hours of work on his repair.",
+        "decline_deal": "Nothing changes hands. Oren may offer again later.",
+        "oren_work": "At the commons, while you owe Oren work. Up to an hour, which also moves his repair along.",
+        "pack_food": "At your stores. Fill your pack with grain you are free to use, up to a day\u2019s meals. Seed grain is never packed."
+      }
+    }
+  }
+}

@@ -177,19 +177,44 @@ def procure(w, buyer, material, quantity, *, into=None, why='bought'):
             if materials.data()['materials'][material].get('item'):
                 take = purse // max(1, P._price(w, material, 1))
             else:
-                take = money.quantity_for(material, purse, w['currency'])
+                take = P._quantity_for(w, material, purse)
             cost = P._price(w, material, take)
         if take <= 0 or cost > purse:
             continue
         P._move(w, seller, into, material, take, why)
         P._pay(w, buyer, seller, cost, why)
+        P.market_tax(w, seller, cost)
         got += take
     return got
 
 
 # ---------------------------------------------------------------- crafts (craft-1)
 
+_ONE_HOUR = HOUR
+
+
 def craft_hour(w, person):
+    """An hour at a trade, or, in a settlement living in daily summary, the whole working block: one batch for each
+    hour of it. Until 16 December 2026 a block of several hours made one hour's batch, so in settlements far from
+    the player every trade turned out about a ninth of what the same trade makes when lived hour by hour (found
+    by watching the City's weavers: 147 working hours counted in a week among 18 households)."""
+    global HOUR
+    hours = HOUR // _ONE_HOUR
+    if hours <= 1:
+        return _craft_one_hour(w, person)
+    block, done = HOUR, False
+    HOUR = _ONE_HOUR
+    try:
+        for _ in range(hours):
+            if not _craft_one_hour(w, person):
+                break
+            done = True
+    finally:
+        HOUR = block
+    return done
+
+
+def _craft_one_hour(w, person):
     """One working hour at a trade. Makes goods while inputs are at hand and stock is below target;
     buys missing inputs; fetches fuel when short. Returns True if the hour was spent."""
     P = _p()

@@ -5,9 +5,12 @@ const BASE = `${BACKEND_URL}/api`;
 export const TOKEN_KEY = "auth_token";
 
 let token: string | null = null;
+// Read the saved token once, at import, and make every request wait for it. Screens opened
+// straight from a link (e.g. /campaigns after a reload) otherwise query before it is read.
+const tokenReady: Promise<string | null> = storage.secureGet(TOKEN_KEY, null).then((t) => (token = (t as string | null) ?? null)).catch(() => null);
 
 export async function loadToken() {
-  token = (await storage.secureGet(TOKEN_KEY, null)) as string | null;
+  await tokenReady;
   return token;
 }
 
@@ -32,6 +35,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const qs = params
     ? "?" + Object.entries(params).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")
     : "";
+  await tokenReady;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   let res: Response;
@@ -61,6 +65,7 @@ export async function upload<T = any>(path: string, form: FormData, timeout = 90
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   let res: Response;
+  await tokenReady;
   try {
     res = await fetch(`${BASE}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form, signal: ctrl.signal });
   } catch {

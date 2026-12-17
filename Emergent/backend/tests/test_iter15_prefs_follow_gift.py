@@ -107,8 +107,8 @@ class TestEmailPrefs:
 class TestGiftPublic:
     def test_preview_fields_and_privacy(self, created):
         buyer = DB.users.find_one({"email": BUYER_EMAIL}, {"_id": 0, "user_id": 1, "name": 1})
-        if not buyer:
-            pytest.skip("buyer missing")
+        if not buyer or not DB.gifts.find_one({"gift_code": "remindtest1"}):
+            pytest.skip("buyer or legacy gift remindtest1 missing")
         r = requests.get(f"{API}/public/gifts/remindtest1", timeout=30)
         assert r.status_code == 200, r.text
         d = r.json()
@@ -162,7 +162,7 @@ class TestFollow:
         assert requests.post(f"{API}/ww/stories/nope{uuid.uuid4().hex[:6]}/follow", headers=fh, timeout=30).status_code == 404
         r = requests.delete(f"{API}/ww/stories/{live}/follow", headers=fh, timeout=30)
         assert r.status_code == 200 and r.json()["following"] is False
-        assert DB.story_follows.count_documents({"share_id": live, "user_id": fuid}) == 0
+        assert DB.story_follows.count_documents({"share_id": live, "user_id": fuid, "removed_at": None}) == 0  # soft delete
 
     def test_inactive_share_404(self, story, created):
         fh, fuid, _ = _register("fi")

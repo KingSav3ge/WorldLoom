@@ -61,7 +61,7 @@ export default function AccountScreen() {
         <Card frame={false} style={s.plain}>
           <Label>Engine</Label>
           <Body testID="account-engine-edition">{build ? `WorldLoom ${build.edition} · ${build.classification?.replace("_", "-")}` : status.isError ? "Engine unavailable" : "Checking…"}</Body>
-          <Body muted>Fulcrum Engine · T!DEMARCH Studios. Gameplay comes only from the engine; AI narrates committed results and suggests listed actions.</Body>
+          <Body muted>Fulcrum Engine · T!DEMarch Studios. Gameplay comes only from the engine; AI narrates committed results and suggests listed actions.</Body>
         </Card>
         <Btn title="Sign out" variant="outline" icon="log-out" onPress={signOut} testID="account-sign-out-button" full />
       </ScrollView>

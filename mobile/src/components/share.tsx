@@ -22,7 +22,7 @@ export function ShareStorybook({ cid, title }: { cid: string; title?: string }) 
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const shares = useQuery({ queryKey: ["shares", cid], queryFn: () => api<Share[]>(`/ww/campaigns/${cid}/shares`), enabled: open });
-  const send = (id: string) => shareLink(storyUrl(id), `Read my WorldLoom storybook${title ? `: ${title}` : ""}`);
+  const send = async (id: string) => { if (await shareLink(storyUrl(id), `Read my WorldLoom storybook${title ? `: ${title}` : ""}`)) toast("Link copied", "success"); };
 
   const create = async (mode: Share["mode"]) => {
     setBusy(mode);

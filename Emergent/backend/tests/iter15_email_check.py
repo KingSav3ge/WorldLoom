@@ -12,7 +12,7 @@ SENT = []
 _real_send = emails.send_email
 
 
-async def _counting_send(*, to, subject, html):
+async def _counting_send(*, to, subject, html, **_):
     SENT.append({"to": to, "subject": subject, "html": html})
     if MODE == "chapter":
         assert to.endswith("@resend.dev"), to  # only Resend test inboxes
@@ -53,7 +53,7 @@ async def main(mode, args):
     elif mode == "gift_reminders":
         orig = emails.due_gifts_filter
         emails.due_gifts_filter = lambda now: {**orig(now), "gift_code": {"$in": args["codes"]}}
-        out["count"] = await emails.send_gift_reminders("https://example.test")
+        out["count"] = (await emails.send_gift_reminders("https://example.test"))["sent"]
         out["to"] = [s["to"] for s in SENT]
     elif mode == "plan_ending":
         emails.db = _DbProxy(emails.db, args["uid"])

@@ -57,7 +57,7 @@ def day(w):
             if p['age'] == 13 and p['job'] == 'child':
                 parent = next((o for o, r in w['kin'][pid].items() if r == 'child' and w['people'][o]['alive']), None)
                 p['job'] = w['people'][parent]['job'] if parent and w['people'][parent]['job'] not in (
-                    'steward', 'elder', 'handyman', 'healer', 'teacher', 'constable') else 'farmer'
+                    'steward', 'elder', 'handyman', 'healer', 'teacher', 'constable', 'clerk') else 'farmer'
                 P._record(w, pid, f'began work as a {p["job"]}', 'life-1: came of age at 13', kind='began_work')
             if p['age'] == 13:
                 import abilities

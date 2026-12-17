@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-poor-1",
+ "status": "ADOPTED 13 December 2026. The user, 9:50 PM Halifax: \"Poor that don't fall under other categories can become *Beggers* to generate farthlings to buy some food, others may give them food/farthlings and the settlements can operate poor houses / soup kitchens\". At 9:51 PM the user chose \"Givers by generosity\" on the card \"Pick who gives to beggars, and how much\", and answered the card \"Pick how settlements run poor houses and soup kitchens\" with \"D but services vary by means\" (every place with a church, the service depending on what the settlement can afford). Opt-in with rules.poor; a world without it is unchanged. Every number below is Claude's, for review.",
+ "profiles": {
+  "poor-1": {
+   "label": "beggars and alms by generosity; soup kitchens and poor houses wherever there is a church, by the treasury's means (ADOPTED 13 December 2026)",
+   "begging": {
+    "below_food_days": 5,
+    "max_pride": 70,
+    "min_age": 7,
+    "giver_min_food_days": 30,
+    "giver_min_generosity": 61,
+    "giver_every_days": 7,
+    "gift_farthings": 1,
+    "affinity_gain": 2,
+    "note": "The card's wording: a family under 5 days of food with no work sends one member to beg; each generous household (a member with generosity over 60) with over 30 days of food gives 1 farthing or, if it has no coin, a day's bread, once a week; the proud (pride over 70) won't beg. 'No work' means none of its members was hired the day before or is in service. A giver gives to the beggar its most generous member likes best, and among equals to the one who has had least that day. The beggar is the household's least proud member aged 7 or over (the age is Claude's)."
+   },
+   "kitchen": {
+    "needs_any_building": ["parish_church", "chapel"],
+    "below_food_days": 2,
+    "month_spend_permille_of_treasury": 100,
+    "means": [
+     {"min_treasury_farthings_per_household": 12, "meal_permille_of_day": 500, "poor_house": true,
+      "label": "a meal a day and a poor house"},
+     {"min_treasury_farthings_per_household": 4, "meal_permille_of_day": 250, "poor_house": false,
+      "label": "thin soup"}
+    ],
+    "poor_house_after_workless_days": 30,
+    "poor_house_supply_days": 12,
+    "note": "Wherever there is a church or chapel, the settlement serves a free meal a day to every household under 2 days of food, spending no more than 10% of its treasury (as it stood at the month's start) in a month; the treasury buys the food at published prices from households with plenty, as it does for the almshouse. Services vary by means (the user): with 12 farthings or more in the treasury for each household the meal is half a day's food and the almshouse also takes families that have been short and without work for 30 days, keeping them at 12 days of food; with 4 to 12 farthings a household the meal is a quarter of a day's food and there is no poor house; with less there is nothing but alms. A poor-house family leaves when one of its members is hired. The two thresholds are Claude's."
+   }
+  }
+ }
+}

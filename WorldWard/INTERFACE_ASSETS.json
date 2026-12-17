@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "design_reference": "https://worldloom-app-1--1njy81jk.preview.emergentagent.com/",
+  "design_reference": "https://codex-draft.preview.emergentagent.com/",
   "scope": "Interface assets only; no hosted authentication, simulation, accounts or paid services are adopted.",
   "files": [
     {

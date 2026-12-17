@@ -17,7 +17,8 @@ What the engine offers the app (see docs/engine/RISE_WORLD_API.md):
 - replay(options, log) -> game: the same game again from its start and its log (the engine is replayable:
   every uncertain outcome is a chance.py draw from the world's seed).
 - Views limited to what the player's characters know (C1.3): household(game), people(game), map(game),
-  market(game), council(game), what_happened(game, since_day=None).
+  market(game), council(game), what_happened(game, since_day=None), people_sheet(game) (everyone the founder
+  knows: fulcrum-people-1).
 
 The engine alone decides outcomes. A player's words are an attempt; the world answers.
 """
@@ -47,6 +48,9 @@ SCHEMA = 'fulcrum-rise-world-1'
 
 
 DEFAULT_PROFILE = 'rise-world-2'
+# The rules an app should start a NEW game with (pass as options['profile']): the default above keeps its
+# meaning for games and tools that name no profile, and rules the user adopts later are added here.
+NEW_GAME_PROFILE = 'rise-world-3'
 
 
 @lru_cache(maxsize=1)
@@ -221,6 +225,7 @@ def new_game(options=None):
             'log': [], 'receipts': {}, 'knowledge': {}, 'seen_notices': {}, 'day': 0}
     _learn(game, 'founder', {'kind': 'grant', 'how': 'told', 'text': f'You hold a grant of land: {grant_why}.'})
     _learn(game, 'founder', {'kind': 'neighbours', 'how': 'told',
+                             'about': [[REACH_SID, 'elin']] if 'elin' in rw['places'][REACH_SID]['world']['people'] else [],
                              'text': f'{sp["reach"]["name"]} lies {_km(r, cell, reach_cell)} km away by '
                                      f'{_road_km(r, PLAYER_SID, REACH_SID)} km of road; Steward Elin keeps it.'})
     return game
@@ -242,9 +247,20 @@ def _road_km(r, a, b):
 def _learn(game, who, fact):
     k = game['knowledge'].setdefault(who, [])
     rw = game['rw']
-    fact = {'day': rw['region']['day'], 'hour': _hour_of_day(game), **fact}
+    # `seq` is the fact's order number and `at_seconds` its time; with `about`, `to` and `words` (the
+    # people a fact names, as [settlement, person]) they are what the people view is built from
+    # (people_view.world_people). Games saved before 17 December 2026 hold facts without them.
+    fact = {'day': rw['region']['day'], 'hour': _hour_of_day(game),
+            'seq': (k[-1].get('seq', len(k) - 1) + 1) if k else 0,
+            'at_seconds': rw['places'][game['player']['sid']]['world']['seconds'], **fact}
     k.append(fact)
     del k[:-2000]
+
+
+def clock_now(game):
+    """The time of day where the player's household lives: the engine's one 24-hour clock (clock.py)."""
+    import clock
+    return clock.of_world(game['rw']['places'][game['player']['sid']]['world'])
 
 
 def _hour_of_day(game):
@@ -266,12 +282,15 @@ def _absorb_notices(game):
         if start > len(notes):
             start = 0  # the notice list was trimmed (bounded logs)
         own = set(P.living(w, 'founder-home')) | {'founder-home'} if sid == pl['sid'] else set()
+        me = pl['pid'] if sid == pl['sid'] else pl.get('visitor_pid')
         for note in notes[start:]:
             mine = note.get('about') in own
             public = note['kind'] in PUBLIC and (sid == pl['at'])
             if mine or public:
+                named = note.get('about')
                 _learn(game, pl['pid'], {'kind': note['kind'], 'how': 'saw' if public and not mine else 'told',
-                                         'where': sid, 'text': note['text'], 'at_seconds': note['at']})
+                                         'where': sid, 'text': note['text'], 'at_seconds': note['at'],
+                                         'about': [[sid, named]] if named in w['people'] and named != me else []})
         game['seen_notices'][sid] = len(notes)
 
 
@@ -506,11 +525,27 @@ def act(game, text, request_id, interpretation=None, confirmed=False):
         else:
             text = (f'You tried to {a["verb"]}' + (f' {_name_of(w, a["target"])}' if a.get('target') else '')
                     + f': {a["status"]}.')
-        _learn(game, game['player']['pid'], {'kind': 'attempt', 'how': 'saw', 'where': game['player']['at'], 'text': text})
+        at = game['player']['at']
+        # Who this attempt was made on, and who took a hand in it. (A look names nobody: seeing a crowd is
+        # not knowing its people; the "people here" list shows who is in sight.)
+        named = [a.get('target')] + [f.get('who') for f in a.get('facts', []) if f.get('fact') != 'saw']
+        named = [[at, q] for q in dict.fromkeys(named) if isinstance(q, str) and q != pid and q in w['people']]
+        _learn(game, game['player']['pid'], {'kind': 'attempt', 'how': 'saw', 'where': at, 'text': text,
+                                             'about': named})
     for s in rec.get('said', []):
+        to = s.get('to')
         _learn(game, game['player']['pid'], {'kind': 'said', 'how': 'saw', 'where': game['player']['at'],
-                                             'text': f'You said: "{s["words"]}"'})
+                                             'text': f'You said: "{s["words"]}"', 'words': s['words'],
+                                             'to': [game['player']['at'], to] if to in w['people'] and to != pid else None})
     return rec
+
+
+def read_words(game, text, **reader):
+    """Ask the Claude reader (claude_reader.read) for a reading of the founder's words, as the founder
+    perceives the place they are in. Returns a claude_reader.Reading; nothing in the game changes. Pass
+    `reading.interpretation` to the 'act' command, or nothing when it is None (the rule-based parser reads)."""
+    import claude_reader
+    return claude_reader.read(_world_at(game), _pid_at(game), text, **reader)
 
 
 def _pid_at(game):
@@ -563,6 +598,19 @@ def go(game, to):
         there['people'][vid] = q
         there['kin'][vid] = {}
         there['affinity'][vid] = {}
+        if spec(game).get('visits', {}).get('regard_remembered'):
+            # rise-world-3 (the user, 17 December 2026): the people here remember the founder from the last
+            # visit. Each visit is a new visitor record, so the regard held for and by the last one is
+            # carried over to this one, unchanged.
+            head = f'visitor.{pl["pid"]}.'
+            earlier = [q for q in there['people'] if q.startswith(head) and q != vid]
+            if earlier:
+                last = max(earlier, key=lambda q: tuple(int(x) for x in q[len(head):].split('.')))
+                there['affinity'][vid] = {q: v for q, v in there['affinity'].get(last, {}).items()
+                                          if there['people'].get(q, {}).get('alive')}
+                for q, held in there['affinity'].items():
+                    if last in held and q != vid and there['people'].get(q, {}).get('alive'):
+                        held[vid] = held[last]
         there['households']['visitors']['members'].append(vid)
         pl['visitor_pid'] = vid
         home['away'][pl['pid']] = home['seconds'] + 30 * DAY
@@ -672,6 +720,7 @@ def command(game, request_id, verb, **args):
         return {'request_id': request_id, 'verb': verb, 'committed': False, 'reason': f'unknown verb {verb}'}
     snapshot = copy.deepcopy({k: v for k, v in game.items() if k != 'receipts'})
     day_before = game['rw']['region']['day']
+    began = clock_now(game)
     try:
         if verb == 'wait':
             result = wait(game, **args)
@@ -698,7 +747,8 @@ def command(game, request_id, verb, **args):
         return receipt
     committed = not (verb == 'act' and result.get('committed') is False)
     receipt = {'request_id': request_id, 'verb': verb, 'args': args, 'committed': committed, 'result': result,
-               'day': game['rw']['region']['day'], 'digest': _digest(game)}
+               'day': game['rw']['region']['day'], 'digest': _digest(game),
+               'began': began, 'clock': clock_now(game)}
     game['receipts'][request_id] = receipt
     game['log'].append({'request_id': request_id, 'verb': verb, 'args': args, 'day_before': day_before,
                         'digest': receipt['digest']})
@@ -761,7 +811,8 @@ def household(game):
         'projects': [{'type': p['type'], 'status': p['status'], 'labour_left_hours': p['labour_left'] // HOUR,
                       'needed': p['needed']} for p in w['projects'].values() if p.get('for') == hid or p['owner'] == hid],
         'home': w['households'][hid].get('home_building'), 'routine': game['player']['routine'],
-        'at': game['player']['at'], 'day': game['rw']['region']['day'], 'hour': _hour_of_day(game)}
+        'at': game['player']['at'], 'day': game['rw']['region']['day'], 'hour': _hour_of_day(game),
+        'clock': clock_now(game)}
 
 
 def household_sheet(game, limit=None):
@@ -773,8 +824,15 @@ def household_sheet(game, limit=None):
                                           household_view.ENTRY_LIMIT if limit is None else limit)
 
 
+def people_sheet(game, limit=None):
+    """Everyone the founder knows, from the records the founder has received, with standing and readable
+    labels: the `fulcrum-people-1` field set (people_view.py), for the app's People tab."""
+    import people_view
+    return people_view.world_people(game, people_view.KNOWN_LIMIT if limit is None else limit)
+
+
 def people(game):
-    """The people the founder can see where they are now, and those they have met before (names only)."""
+    """The people the founder can see where they are now."""
     w = _world_at(game)
     pid = _pid_at(game)
     here = freetext.present(w, pid)

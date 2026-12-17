@@ -1,0 +1,203 @@
+{
+  "project_name": "T!DEMarch Studios x WorldLoom Landing Page",
+  "app_type": "landing_page",
+  "target_aesthetic": "Dark and cinematic with bold, colorful jewel and cosmic light accents, anchored by radiant gold (#F5C451) from the WorldLoom emblem",
+  "design_archetype": "ARCHETYPE 5: LUXURY & CINEMATIC FANTASY (Deep Void Obsidian with Bioluminescent Prismatic Weaving)",
+  "font_selection": {
+    "heading_font": "Cinzel / Cormorant Garamond / Syne (Display Serif & Sculptural Display for high-fashion dark fantasy)",
+    "subheading_font": "Outfit / Cabinet Grotesk (Modern geometric sans with distinctive curves)",
+    "body_font": "Plus Jakarta Sans or DM Sans (Strictly avoid Inter/Space Grotesk as per rules)",
+    "mono_accent_font": "JetBrains Mono (For Fulcrum Engine telemetry, data coordinates, and game master prompt logs)",
+    "google_fonts_import": "@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');",
+    "tailwind_font_family": {
+      "display": "['Cinzel', 'serif']",
+      "heading": "['Outfit', 'sans-serif']",
+      "body": "['Plus Jakarta Sans', 'sans-serif']",
+      "mono": "['JetBrains Mono', 'monospace']"
+    },
+    "hierarchy_rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05] font-extrabold uppercase",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-bold",
+      "h3": "text-xl sm:text-2xl tracking-normal font-semibold",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base sm:text-lg text-slate-300 leading-relaxed font-normal",
+      "eyebrow": "text-xs tracking-[0.25em] uppercase font-mono text-amber-400 font-semibold"
+    }
+  },
+  "color_palette": {
+    "background_base": "#06070B",
+    "background_card": "rgba(14, 17, 26, 0.75)",
+    "background_glass": "rgba(10, 13, 20, 0.8)",
+    "borders": "rgba(245, 196, 81, 0.18)",
+    "borders_interactive": "rgba(245, 196, 81, 0.45)",
+    "gold_accent": {
+      "primary": "#F5C451",
+      "glow": "rgba(245, 196, 81, 0.35)",
+      "hover": "#FFD56B",
+      "dark_gold": "#B88A22"
+    },
+    "prismatic_accents": {
+      "electric_cyan": "#00F0FF",
+      "arcane_violet": "#9D4EDD",
+      "crimson_flame": "#FF2A54",
+      "deep_emerald": "#10B981"
+    },
+    "text": {
+      "headline": "#F8FAFC",
+      "body": "#CBD5E1",
+      "muted": "#64748B",
+      "contrast_dark": "#0B0C10"
+    }
+  },
+  "image_urls": {
+    "hero_backdrop_cinematic_loom": {
+      "url": "https://images.unsplash.com/photo-1708112292878-fff3740bef80?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Cosmic strands of prismatic celestial light woven in deep void space — perfect for the kinetic hero backdrop representing the Loom of Reality",
+      "category": "hero_background"
+    },
+    "hero_threads_alternate": {
+      "url": "https://images.unsplash.com/photo-1764699782691-1b1b7cf1d851?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Wispy fibrous nebula weaving purple and golden threads of stellar matter",
+      "category": "hero_texture_layer"
+    },
+    "worldloom_world_rpg_portal": {
+      "url": "https://images.unsplash.com/photo-1758472712764-4b746ea18d9b?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Silhouette of adventurer standing before an imposing glowing portal with arcane rings in colossal architecture",
+      "category": "worldloom_showcase_main"
+    },
+    "worldloom_monolith_gates": {
+      "url": "https://images.unsplash.com/photo-1678580331305-0bd76a730427?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Trio of radiant glowing monolith portals reflecting on dark mystical waters, representing dynamic player choices woven by the AI Game Master",
+      "category": "worldloom_mechanics_visual"
+    },
+    "fulcrum_engine_geometry": {
+      "url": "https://images.unsplash.com/photo-1773983113801-8de6f26ec049?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Concentric golden fractal telemetry circles and rings on deep black representing the algorithmic Fulcrum Engine core",
+      "category": "fulcrum_engine_card"
+    },
+    "worldloom_gold_emblem": {
+      "url": "https://images.unsplash.com/photo-1659738943702-a22ddb8f87f1?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Intricate golden circular lattice mandala emblem on dark rounded squircle badge matching user logo requirement",
+      "category": "worldloom_brand_logo"
+    },
+    "studio_craft_sculpture": {
+      "url": "https://images.unsplash.com/photo-1760902419069-466f6f82c8b2?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Dark faceted low-poly sculpture with luminous golden facet reflections for T!DEMarch studio methodology",
+      "category": "studio_about_visual"
+    }
+  },
+  "layout_and_sections": [
+    {
+      "section_id": "navbar",
+      "name": "Floating Crystal Command Bar",
+      "spec": "Fixed top-0 z-50 px-6 py-4 w-full flex justify-between items-center backdrop-blur-xl bg-[#080a10]/80 border-b border-amber-400/15",
+      "elements": [
+        "Brand wordmark 'T!DEMarch' in bold tracking-wider display font with subtle gold dot accent",
+        "Pill badge 'WORLDLOOM // 01' with pulsing gold beacon",
+        "Nav links: 'Studio Manifesto', 'WorldLoom', 'Fulcrum Engine', 'Waitlist'",
+        "CTA Button: 'Access Loom' with gold gradient border and hover sheen"
+      ]
+    },
+    {
+      "section_id": "hero",
+      "name": "Kinetic Masked Hero",
+      "spec": "Min-h-screen relative flex flex-col justify-center px-6 md:px-16 pt-28 pb-20 overflow-hidden",
+      "interactions": [
+        "Masked line-by-line staggered reveal for 'WE WEAVE LIVING WORLDS' & 'WHERE AI BECOMES THE NARRATIVE FULCRUM'",
+        "Mouse-driven parallax on glowing celestial threads canvas/image layer",
+        "Interactive audio/atmosphere ambient frequency toggle indicator (visualized sine wave)",
+        "Dual action CTA: 'Join WorldLoom Protocol' (scrolls to waitlist) + 'Explore WorldLoom' (direct link)"
+      ]
+    },
+    {
+      "section_id": "marquee",
+      "name": "Slow Editorial Kinetic Ribbon",
+      "spec": "py-6 border-y border-amber-400/15 bg-black/40 overflow-hidden text-xs md:text-sm uppercase font-mono tracking-[0.3em] text-amber-200/70",
+      "content": "T!DEMarch STUDIOS + FULCRUM ENGINE 2.4 + WORLDLOOM PROTOCOL + GENERATIVE GAME MASTER + REAL-TIME CONVERGENT NARRATIVE + EMBODIED ROLE-PLAYING"
+    },
+    {
+      "section_id": "worldloom_showcase",
+      "name": "WorldLoom Project Flagship Section",
+      "spec": "Asymmetric Bento Grid with deep dark glass containers (p-8 to p-12), neon gold tracing beam borders",
+      "components": [
+        "Hero Badge Card: Gold Emblem on dark squircle with golden halo flare, project metadata tag, and direct link button to existing WorldLoom site",
+        "The AI Game Master Interface: Interactive simulated dialogue snippet demonstrating player prompt vs Game Master weaving response",
+        "Fulcrum Engine Telemetry: 3 interactive metric dials (Deterministic Coherence, World Seed Divergence, Real-Time Lore Synthesis)",
+        "Living Realm Visualizer: High-resolution parallax image gallery with interactive realm tags (The Shattered Spires, The Weft of Thalor, Obsidian Crypts)"
+      ]
+    },
+    {
+      "section_id": "waitlist_signup",
+      "name": "WorldLoom Priority Access Terminal",
+      "spec": "High-conversion glass card with golden border tracing glow, email input with instant validation, interactive faction/class selector (Archivist, Catalyst, Weft-Walker), local storage persistence, and animated success state with unique Player Access Passcode generation."
+    },
+    {
+      "section_id": "studio_manifesto",
+      "name": "T!DEMarch Studios Architecture",
+      "spec": "Three-column modular cards detailing Studio Pillars: 'Generative Architecture', 'Embodied RPG Systems', 'Indie Craft with AAA Polish'. Includes interactive hover states with coordinate crosshairs."
+    },
+    {
+      "section_id": "footer",
+      "name": "Monumental Dark Footer",
+      "spec": "py-24 px-6 md:px-16 bg-[#040507] border-t border-amber-400/10 with massive 'T!DEMarch' background typography at text-8xl md:text-[11vw] opacity-10 leading-none select-none, copyright, and external link indicators."
+    }
+  ],
+  "motion_and_micro_interactions": {
+    "lenis_scrolling": "Smooth momentum scrolling enabled on window wrapper",
+    "framer_motion_variants": {
+      "mask_reveal": "initial: { y: '110%', opacity: 0 }, animate: { y: '0%', opacity: 1, transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1] } }",
+      "stagger_container": "{ staggerChildren: 0.12, delayChildren: 0.15 }",
+      "card_hover": "{ y: -6, borderColor: 'rgba(245, 196, 81, 0.65)', boxShadow: '0 20px 40px -15px rgba(245, 196, 81, 0.15)' }"
+    },
+    "interactive_components": [
+      "Simulated Game Master narrative generator widget where visitors can click prompt choices (e.g. 'Cast Leyline Flare', 'Pledge Oath to the Loom', 'Inquire about the Fulcrum Core') and observe dynamic AI GM storytelling responses",
+      "WorldLoom Waitlist with instant feedback, localStorage saving, and generated 'Weaver Ticket #0849'",
+      "External link trigger with custom dialog or clean new-tab preview with configurable URL state",
+      "Soundscape ambient toggle with animated canvas audio visualizer bar"
+    ]
+  },
+  "required_data_testids": [
+    "nav-logo",
+    "nav-worldloom-link",
+    "nav-manifesto-link",
+    "nav-waitlist-link",
+    "nav-cta-button",
+    "hero-heading",
+    "hero-subheading",
+    "hero-waitlist-btn",
+    "hero-external-link-btn",
+    "worldloom-emblem-badge",
+    "worldloom-external-link",
+    "gamemaster-prompt-btn-1",
+    "gamemaster-prompt-btn-2",
+    "gamemaster-prompt-btn-3",
+    "gamemaster-response-text",
+    "waitlist-email-input",
+    "waitlist-role-select",
+    "waitlist-submit-btn",
+    "waitlist-success-card",
+    "waitlist-passcode-badge",
+    "footer-brand-title",
+    "sound-toggle-btn"
+  ],
+  "instructions_to_main_agent": [
+    "Strictly follow the 'Dark and cinematic' with 'Bold and colorful' rule: use deep obsidian (#06070B) for the canvas, with glowing gold (#F5C451) and prismatic violet/cyan flares.",
+    "Do NOT use Inter or Space Grotesk for headings. Load Google Fonts 'Cinzel' or 'Outfit' inside public/index.html or src/index.css.",
+    "Hero must feature line-by-line masked text reveals with overflow-hidden wrapper spans using Framer Motion or CSS keyframes.",
+    "Implement the WorldLoom logo using the provided gold emblem image on a dark rounded squircle with golden border & inner glow shadow.",
+    "Include an external link button to WorldLoom's site using a clearly marked placeholder constant e.g. `const WORLDLOOM_SITE_URL = 'https://worldloom.tidemarch.com';` so it is effortless to customize.",
+    "Implement the waitlist with reactive state: email validation, role selection, submission loading, success card with random Generated Weaver ID, and persist to localStorage.",
+    "Add a slow editorial marquee ribbon separating sections.",
+    "All interactive elements must feature the specified data-testid attributes for testing verification."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Dark colors look good when used independently without muddy full-screen gradients. DO NOT use dark colors as muddy gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling. Embrace asymmetry and layered z-index depth.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) and 1px crisp borders.",
+    "You MUST NOT apply universal transition (e.g. `transition: all`). Always add transitions for specific interactive elements like button, input excluding transforms.",
+    "You MUST NOT center align the app container (.App { text-align: center; } is banned).",
+    "Always use modern button styles with hover shine, pill or crisp architectural shape, and tactile micro-interactions.",
+    "NEVER use generic AI emoji characters like 🤖🧠💭💡🔮 for icons; use Lucide-React or Phosphor icons with subtle colors.",
+    "Use 2-3x more spacing than feels comfortable (p-8 to p-16) to give cinematic grandeur."
+  ]
+}

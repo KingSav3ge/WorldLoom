@@ -11,7 +11,12 @@ import { CommunicationPanel } from "@/components/ww/CommunicationPanel";
 import { ProcessPanel } from "@/components/ww/ProcessPanel";
 import { ReviewDialog } from "@/components/ww/ReviewDialog";
 import { SidePanel } from "@/components/ww/SidePanel";
+import { HouseholdTab } from "@/components/ww/HouseholdTab";
+import { HouseholdTour } from "@/components/ww/HouseholdTour";
+import { PeopleTab } from "@/components/ww/PeopleTab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LAST_PLAY_KEY } from "@/components/AppShell";
+import { GuidePanel, useGuide } from "@/components/ww/Guide";
 
 const DONE = ["completed_successfully", "completed_unsuccessfully", "declared_not_resolved"];
 
@@ -20,12 +25,14 @@ export default function Play() {
   const qc = useQueryClient();
   const draftKey = `ww-draft:${cid}`, pendingKey = `ww-pending:${cid}`;
   const { data, error, refetch } = useQuery({ queryKey: ["ww-campaign", cid], queryFn: () => api.get(`/ww/campaigns/${cid}`).then((r) => r.data) });
-  const { data: results = [], refetch: refetchResults } = useQuery({ queryKey: ["ww-results", cid], queryFn: () => api.get(`/ww/campaigns/${cid}/results`).then((r) => r.data) });
+  const { data: results = [], isSuccess: resultsLoaded, refetch: refetchResults } = useQuery({ queryKey: ["ww-results", cid], queryFn: () => api.get(`/ww/campaigns/${cid}/results`).then((r) => r.data) });
+  const { data: guide, refetch: refetchGuide } = useGuide(cid, data?.meta?.kind === "rise");
   const [draft, setDraftState] = useState(readLocal(draftKey)?.text || "");
   const [capId, setCapId] = useState("");
   const [review, setReview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(readLocal(pendingKey));
+  const [tab, setTab] = useState("story");
   const setDraft = (t) => { setDraftState(t); writeLocal(draftKey, { text: t }); };
   useEffect(() => { localStorage.setItem(LAST_PLAY_KEY, cid); }, [cid]);
   useEffect(() => {
@@ -44,7 +51,7 @@ export default function Play() {
   );
   const locked = meta.status !== "active";
   const blocked = busy || locked || !!pending || !!view.pending_declaration;
-  const refresh = () => { refetch(); refetchResults(); qc.invalidateQueries({ queryKey: ["ww-campaigns"] }); };
+  const refresh = () => { refetch(); refetchResults(); if (meta.kind === "rise") refetchGuide(); qc.invalidateQueries({ queryKey: ["ww-campaigns"] }); };
 
   const prepare = async (family, body, meta2, variant) => {
     setBusy(true);
@@ -106,7 +113,24 @@ export default function Play() {
             <p className="font-prose text-lg text-ash">{view.scene?.description?.value}</p>
             {locked && <p className="text-crimson text-sm" data-testid="play-archived-note">This campaign is {meta.status}. Restore it on the Campaigns page to act.</p>}
           </header>
-          <StoryFeed cid={cid} view={view} results={results} onChange={refetchResults} />
+          <Tabs value={tab} onValueChange={setTab} data-testid="play-tabs">
+            <TabsList className="bg-transparent border border-line rounded-none p-0 h-auto mb-6">
+              <TabsTrigger value="story" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-story">Story</TabsTrigger>
+              <TabsTrigger value="household" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-household">Household</TabsTrigger>
+              <TabsTrigger value="people" className="rounded-none px-5 py-2 text-dust data-[state=active]:bg-tome data-[state=active]:text-parchment" data-testid="play-tab-people">People</TabsTrigger>
+            </TabsList>
+            {/* forceMount keeps the feed (auto-read, auto-narrate) alive while the Household tab is open. */}
+            <TabsContent value="story" forceMount className="mt-0 data-[state=inactive]:hidden">
+              <StoryFeed cid={cid} view={view} results={results} loaded={resultsLoaded} onChange={refetchResults} />
+            </TabsContent>
+            <TabsContent value="household" className="mt-0">
+              <HouseholdTab view={view} household={data.household} />
+              <HouseholdTour active={tab === "household"} />
+            </TabsContent>
+            <TabsContent value="people" className="mt-0">
+              <PeopleTab cid={cid} />
+            </TabsContent>
+          </Tabs>
           {pending && (
             <div className="border border-gold/50 p-4 space-y-2" data-testid="play-pending">
               <p className="text-parchment">A confirmed request has no reply yet.</p>
@@ -121,11 +145,15 @@ export default function Play() {
               <Button size="sm" variant="outline" className="border-line" disabled={busy} onClick={withdrawDeclaration} data-testid="play-withdraw-declaration">Withdraw recorded intent</Button>
             </div>
           )}
-          <Composer cid={cid} view={view} draft={draft} setDraft={setDraft} capId={capId} setCapId={setCapId} onReview={reviewIntent} blocked={blocked} />
+          <Composer cid={cid} view={view} draft={draft} setDraft={setDraft} capId={capId} setCapId={setCapId} onReview={reviewIntent} blocked={blocked}
+            highlight={guide?.show && !guide.complete ? guide.next?.highlight_capability_id : null} />
           <CommunicationPanel view={view} blocked={blocked} onPrepare={reviewSpeech} />
           <ProcessPanel view={view} blocked={blocked} onPrepare={reviewProcess} />
         </main>
-        <div className="lg:col-span-4"><SidePanel cid={cid} meta={meta} view={view} onPortrait={refetch} /></div>
+        <div className="lg:col-span-4 space-y-6">
+          <div className="lg:sticky lg:top-24 z-10"><GuidePanel cid={cid} guide={guide} /></div>
+          <SidePanel cid={cid} meta={meta} view={view} onPortrait={refetch} />
+        </div>
       </div>
       <ReviewDialog review={review} busy={busy} onConfirm={confirm} onWithdraw={() => setReview(null)}
         onEdit={() => { if (review.family === "intent") setDraft(review.packet.intention); setReview(null); }} />

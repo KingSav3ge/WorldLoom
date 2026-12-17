@@ -1,0 +1,43 @@
+{
+  "summary": "Iteration 2 (mobile round 2). Backend: 27/27 pytest pass (13 new round-2 checks for store, Stripe checkout and gift checkout, payment status, gifts, billing summary, email-prefs toggle and persistence, creator, storybook share create/list/public read/revoke, plus the 14 round-1 checks). Mobile UI at 390x844: every requested flow was run. When testing started, nothing in the UI could reach the backend: CORS preflight returned 400 because backend/.env CORS_ORIGINS still listed the old Expo origin (ea19c536...). I added the current EXPO_PACKAGER_PROXY_URL origin to the list (env change only) and restarted the backend. After that these all pass: the iteration-1 fixes (Places shows Coming soon with no request; 4xx not retried, gift-invalid in 1.2s; archived row opens Play with the archived note and locked dock; trashed row is disabled; Rise title is 'Rise of Ada'; reload on /campaigns stays signed in; signed-out deep link goes to sign-in; first tap on register works), Paint (image in about 11s), the mic button (starts recording, no crash), the Account hub links, the gift code sheet, Store with Stripe redirects for buying and gifting, Billing, Creator, Marketplace, the storybook share/open/revoke flow and the signed-out reader, and the round-1 core loop. I found and fixed one bug: creating a share link crashed with an uncaught error on browsers without navigator.share.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "ALL (CORS preflight)", "issue": "backend/.env CORS_ORIGINS did not include the current Expo web origin (https://worldloom-app-1--1njy81jk.expo.preview.emergentagent.com), so every mobile-web request failed with 'No reply from the server'. Fixed for this preview by appending the origin. It will break again whenever the preview hostname changes.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/payments/status/{bogus}", "issue": "Returns 4xx (correct), but the mobile page treats it like 'pending'. See the frontend issue."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "src/payments.ts shareLink (used by share.tsx create/send, payment-share-gift, billing-gift-share-*)", "issue": "Share.share was called without a guard or catch. On web without navigator.share (desktop Chrome/Firefox, headless) it threw 'Share is not supported in this browser' as an uncaught error with a red overlay after share-create-snapshot/live. FIXED: it now never throws and copies the link to the clipboard on web when navigator.share is missing. There is no toast to confirm the copy yet.", "testID": "share-create-snapshot-button", "priority": "HIGH (fixed)"},
+      {"component": "app/payment/success.tsx", "issue": "For an invalid session (/payment/success?session_id=bogus) the backend answers 4xx, but the page keeps polling 15 times over about 30s ('Confirming your payment with Stripe…') and then shows 'Still waiting for Stripe'. It should stop at the first 4xx and show an invalid-session state.", "testID": "payment-status-title", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Store/Share", "issues": ["After the web clipboard fallback in shareLink, add a 'Link copied' toast so the user gets feedback."]}
+    ],
+    "react_native_issues": [
+      {"component": "Signed-out deep link (/campaigns)", "issue": "The campaigns screen mounts and calls /api/ww/campaigns, which returns 401, before AuthGate redirects to sign-in. Only console noise."}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_mobile_round2_api.py", "/app/backend/tests/test_mobile_ww_api.py", "/app/test_reports/pytest/mobile_round2.xml"],
+  "action_items": [
+    "Make CORS robust for the mobile preview. The user's backend can't be edited, so either keep CORS_ORIGINS in backend/.env in sync with EXPO_PACKAGER_PROXY_URL (done for now), or ask the user to allow an origin regex for *.expo.preview.emergentagent.com.",
+    "payment/success.tsx: stop polling on ApiError 4xx and show an 'invalid or unknown checkout' state.",
+    "Add a toast ('Link copied') when shareLink falls back to the clipboard on web.",
+    "Optional: avoid tab-screen queries before the auth redirect when signed out (gate queries with enabled: !!user)."
+  ],
+  "critical_code_review_comments": [
+    "query-client retry predicate correctly skips 4xx; gift and story screens also set retry:false.",
+    "api.ts awaits tokenReady before every request; this fixes the deep-link reload bug.",
+    "payments.startCheckout on web uses window.location.href. Fine, but there is no error toast path if it is called outside try/catch; the callers do wrap it."
+  ],
+  "updated_files": ["/app/mobile/src/payments.ts (shareLink no longer throws; web clipboard fallback)", "/app/backend/.env (appended current Expo origin to CORS_ORIGINS; backup at /tmp/backend.env.bak)", "/app/backend/tests/test_mobile_round2_api.py (new)"],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "about 95%: all requested flows pass after the CORS env fix and the shareLink fix; one low issue left (bogus payment session polling)"},
+  "seed_data_creation": "None. Test campaign TEST_Reg2 was created and deleted forever. 3 storybook share links on 'Will test' were created and revoked, plus 2 more via pytest that were also revoked. Email pref gift_reminders was toggled and restored to true. Unpaid Stripe test checkout sessions were created (not paid). Side effect: 'Paint this moment' added a permanent AI image to result rid0002 of the tester's 'Will test' campaign.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with -p no:xdist -o addopts=\"\". If the UI shows 'No reply from the server', check the CORS preflight first (curl -X OPTIONS with an Origin header); CORS_ORIGINS in backend/.env must contain EXPO_PACKAGER_PROXY_URL. Testids: start-card-hyw-1415-begin, then creation-mode-quick, start-name-input, start-review-button, start-confirm-button. Trash delete is campaign-forever-<cid>, then delete-forever-confirm. Sign-in tabs are auth-mode-login and auth-mode-register. Use jpeg paths for screenshots that pass quality.",
+  "rca_of_issue": "CORS: the preview was forked or renamed, so the Expo origin changed while CORS_ORIGINS kept the old origin. Starlette's CORSMiddleware returns 400 to preflights from origins not on the list, and the browser blocks every API call. Share crash: react-native-web Share.share rejects when navigator.share is undefined, and share.tsx called send() without await or catch, so the rejection was unhandled."
+}

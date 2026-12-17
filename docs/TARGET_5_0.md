@@ -9,7 +9,7 @@ Carry forward the twelve criteria in ALPHA_4_0_ACCEPTANCE.json with their stable
 A4 IDs. TARGET_5_0.json remains unqualified. No intervening 4.0 publication,
 multiplayer, marketplace, all catalogue concepts, general combat or world economy
 is required by the new number. Preserve one Core, nine existing K owners and the
-six Directors. T!DEMARCH Studios is the studio, WorldLoom the product and Fulcrum
+six Directors. T!DEMarch Studios is the studio, WorldLoom the product and Fulcrum
 Engine the technology; technical paths, schemas and saved identities remain.
 
 ## Finite present-work convergence

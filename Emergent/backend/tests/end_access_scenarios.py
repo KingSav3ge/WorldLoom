@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from db import db, now_iso  # noqa: E402
 import payments  # noqa: E402
-from billing_rules import gift_days  # noqa: E402
+from billing_rules import gift_seconds  # noqa: E402
 
 ITEM = "sub-elevenlabs-narration"
 
@@ -47,12 +47,12 @@ async def main():
         gifts.append(code)
         await db.gifts.insert_one({"gift_code": code, "session_id": sb, "buyer_id": f"TEST_buyer_{tag}", "item_id": ITEM,
                                    "title": "TEST_", "months": 1, "status": "claimed", "claimed_by": ub, "created_at": now_iso()})
-        await ent(ub, order_id=f"cs_TEST_own_{tag}", subscription_id=f"sub_TEST_{tag}", gift_days=gift_days(1) + 10,
+        await ent(ub, order_id=f"cs_TEST_own_{tag}", subscription_id=f"sub_TEST_{tag}", gift_seconds=gift_seconds(1) + 10 * 86400,
                   gift_codes=[code, "other"])
         r1 = await payments.end_access(sb)
         e = await get_ent(ub)
         g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})
-        out["B_banked_gift"] = {"first": r1, "gift_days": e.get("gift_days"), "expected_days": 10.0,
+        out["B_banked_gift"] = {"first": r1, "gift_seconds": e.get("gift_seconds"), "expected_seconds": 10 * 86400,
                                 "gift_codes": e.get("gift_codes"), "revoked": e.get("revoked"),
                                 "expires_at": e.get("expires_at"), "gift_status": g.get("status")}
 

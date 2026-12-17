@@ -31,9 +31,16 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: str, email: str) -> str:
-    payload = {"sub": user_id, "email": email, "type": "access",
-               "exp": datetime.now(timezone.utc) + timedelta(days=7)}
+# S!gnT!de: the shortest password for a new or reset password (existing passwords keep working).
+MIN_PASSWORD_LENGTH = 10
+
+
+def create_access_token(user_id: str, email: str, sid: str | None = None) -> str:
+    now = datetime.now(timezone.utc)
+    payload = {"sub": user_id, "email": email, "type": "access", "iat": int(now.timestamp()),
+               "exp": now + timedelta(days=7)}
+    if sid:
+        payload["sid"] = sid  # one signed-in device; revoking it ends this token at once
     return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
@@ -42,6 +49,7 @@ def _public_user(doc: dict) -> dict:
         "user_id": doc["user_id"], "email": doc.get("email"), "name": doc.get("name"),
         "picture": doc.get("picture"), "role": doc.get("role", "player"),
         "auth": doc.get("auth", "password"),
+        "email_verified": bool(doc.get("email_verified") or doc.get("auth") == "google" or doc.get("role") == "admin"),
     }
 
 
@@ -61,15 +69,15 @@ async def register_user(email: str, password: str, name: str):
         raise HTTPException(status_code=400, detail="Email and password are required")
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(status_code=400, detail="Please enter a valid email address")
-    if len(password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise HTTPException(status_code=400, detail=f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
     if await _find_user(email=email):
         raise HTTPException(status_code=400, detail="An account with this email already exists")
     user_id = new_id("user")
     doc = {
         "user_id": user_id, "email": email, "name": name or email.split("@")[0],
         "password_hash": hash_password(password), "role": "player", "auth": "password",
-        "picture": None, "created_at": now_iso(),
+        "picture": None, "created_at": now_iso(), "email_verified": False,
     }
     await db.users.insert_one(doc)
     return _public_user(doc), create_access_token(user_id, email)
@@ -95,7 +103,8 @@ async def login_user(email: str, password: str):
             upsert=True,
         )
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    await db.login_attempts.delete_one({"identifier": identifier})
+    # Soft reset (no hard deletes): the record stays, its count goes back to zero.
+    await db.login_attempts.update_one({"identifier": identifier}, {"$set": {"count": 0, "locked_until": None, "cleared_at": now_iso()}})
     return _public_user(user), create_access_token(user["user_id"], user.get("email") or email)
 
 
@@ -147,13 +156,13 @@ async def get_current_user(request: Request) -> dict:
     try:
         payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
         user = await _find_user(user_id=payload.get("sub"))
-        if user:
+        if user and await _token_live(payload, user):
             return _public_user(user)
     except jwt.InvalidTokenError:
         pass
 
     # 2) try Google session token
-    session = await db.user_sessions.find_one({"session_token": token})
+    session = await db.user_sessions.find_one({"session_token": token, "revoked_at": None})
     if session:
         expires_at = session["expires_at"]
         if isinstance(expires_at, str):
@@ -162,9 +171,34 @@ async def get_current_user(request: Request) -> dict:
             expires_at = expires_at.replace(tzinfo=timezone.utc)
         if expires_at > datetime.now(timezone.utc):
             user = await _find_user(user_id=session["user_id"])
-            if user:
+            if user and not _before_signout_all(session.get("created_at"), user):
                 return _public_user(user)
     raise HTTPException(status_code=401, detail="Invalid or expired session")
+
+
+def _before_signout_all(issued, user: dict) -> bool:
+    """True when the token or session was issued before "sign out everywhere" (or a password reset)."""
+    cut = user.get("tokens_valid_after")
+    if not cut:
+        return False
+    if isinstance(issued, (int, float)):
+        issued = datetime.fromtimestamp(issued, timezone.utc).isoformat()
+    return not issued or issued < cut
+
+
+async def _token_live(payload: dict, user: dict) -> bool:
+    if _before_signout_all(payload.get("iat"), user):
+        return False
+    sid = payload.get("sid")
+    if not sid:
+        return True  # tokens issued before S!gnT!de sessions existed; ended by "sign out everywhere"
+    s = await db.auth_sessions.find_one({"sid": sid}, {"_id": 0, "revoked_at": 1, "last_seen": 1})
+    if not s or s.get("revoked_at"):
+        return False
+    now = datetime.now(timezone.utc)
+    if not s.get("last_seen") or s["last_seen"] < (now - timedelta(minutes=5)).isoformat():
+        await db.auth_sessions.update_one({"sid": sid}, {"$set": {"last_seen": now.isoformat()}})
+    return True
 
 
 async def seed_admin():

@@ -253,6 +253,15 @@ def _relief(w, leader):
     r = w['relief_work']
     day_wage = production.wage(w, spec()['labourer_wage'], 8 * HOUR)
     places = w['stocks']['treasury'].get('money', 0) // day_wage if day_wage else 0
+    month = w['seconds'] // (30 * 86400)
+    if r.get('within_income') and month > 0 and day_wage:
+        # region-settle-9 (proposed): this month's relief work costs no more than last month's treasury income
+        spent = w.setdefault('relief_spent', {})
+        for old in [k for k in spent if int(k) < month]:
+            del spent[old]
+        left = (w.get('treasury_income', {}).get(str(month - 1), 0) * r.get('within_income_permille', 1000) // 1000
+                - spent.get(str(month), 0))
+        places = min(places, max(0, left) // day_wage)
     if places <= 0:
         return
     hungry = sorted((P.food_days_x10(w, h), h) for h, v in w['households'].items()
@@ -265,6 +274,9 @@ def _relief(w, leader):
         if worker and worker != leader:
             w['community_today'][worker] = 'relief'
             hired.append(worker)
+    if hired and r.get('within_income'):
+        spent = w.setdefault('relief_spent', {})
+        spent[str(month)] = spent.get(str(month), 0) + len(hired) * day_wage
     if hired:
         P._record(w, leader, f'hired {len(hired)} hungry people for relief work',
                   f'relief work (region-settle-5, proposed): households with under {r["below_food_days"]} days of food '

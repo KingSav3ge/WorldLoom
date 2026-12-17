@@ -3,8 +3,9 @@
 A working list for engine and gameplay success. Rewritten 1 December 2026 so
 that each agent has one section holding everything it owns. Brought up to date
 on 2 December 2026, after WorldWard 3.5.9.1 was released to main, with the
-user's decision to build regions first. Background:
-`LIVING_WORLD_DESIGN.md`.
+user's decision to build regions first. Brought up to date again on 14 December 2026
+(edition 3.5.9.10) with the user's direction to stabilise and the batch order below.
+Background: `LIVING_WORLD_DESIGN.md`.
 
 | Agent | Owns |
 | --- | --- |
@@ -19,7 +20,7 @@ user's decision to build regions first. Background:
 | Priority | Meaning |
 | --- | --- |
 | P0 | Needed for Rise to be playable on the living world |
-| P1 | Needed for Alpha (5.0) |
+| P1 | Needed for Alpha (5.x; the 3.x and 4.x editions are Pre-Alpha, user, 13 Dec 2026) |
 | P2 | Depth after Alpha |
 
 **Ground rules for all agents**
@@ -41,7 +42,44 @@ community work (C1.4, C4.1), stats, skills and traits (C2.1 to C2.3, stat list
 waiting for U1), decimal precision (C1.1), a labour market (C3.2), and cooked meals
 (C3.14).
 
-**Order of work** (user, 2 Dec 2026: **regions first**). Every later question
+**Current order of work (user, 4 and 13 Dec 2026): stabilise, in batches.** The
+regions-first order of 2 December is finished as far as R5 (the duchy, carriers,
+migration, founding and Rise on the living duchy are built) and is kept below as
+history. Since 4 December the direction is: stop adding systems and make what
+exists work together, judged by one good first half-hour of Rise. Since 13 December
+the work goes out in batches:
+
+- Each batch is a group of fixes plus 2 additions. Batch 1 is edition 4.0, each
+  later batch the next 4.x, and a quick hotfix to a 4.x edition is 4.x.x. All of
+  4.x is Pre-Alpha; Alpha starts at 5.x.
+- The 25-year duchy run (bar B, `data/release_bar.json`) is a health check on
+  whether the systems work together, not a block on releases. It runs in stages:
+  5 years, examined, on to year 15, examined, then to 20 and to 25.
+- The Windows installer is released when it is fully working and in step with the
+  apps and the website, including one sign-in across Windows, phone, web and the
+  T!DEMarch website.
+- The demo will be a set campaign made once the systems are finished.
+- Characters (user, 13 Dec 2026): a character's personality is fixed within one
+  game; invented characters' backstories and traits can change between
+  playthroughs; only historically represented characters are locked to their
+  personalities. Their entries could persist across playthroughs (an idea the
+  user is open to, not yet a rule).
+- Time in dated starts such as 1415 (user, 13 Dec 2026): speech uses the Rise rule
+  (2 seconds a word); actions take time by size, major ones more seconds than
+  minor ones. The sizes and their seconds are not yet chosen.
+
+| Batch | Edition | Fixes | The 2 additions |
+| --- | --- | --- | --- |
+| 1 | 4.0 | Alpha numbering in the documents; this list; the phone app's three asks (Places list, readable scene titles, separate Timeline, Personal and People entries); clock times on conversations; relationship standing in the people data; the duchy carrier fix and the landless-families rule when ready. For Emergent: show the time of day; the studio site describes the real game | Settlements run side by side (C1.9); one page of promises to Emergent with a test (C7.3) |
+| 2 | 4.1 | Clock in dated starts (after the user picks action times); for Emergent: waitlist privacy wording, phone read-me | A first-half-hour check before each release; "Why did that happen?" on each result |
+| 3 | 4.2 | What the first-half-hour check finds | Household and People on the phone; one sign-in everywhere |
+| 4 to 7 | 4.3 to 4.6 | Follow-up fixes; the installer once sign-in is linked; hourly living-world time | Backer claim link; Kickstarter tie-in; try before you sign up; play on without AI turns; devlog; icon and press page; people data in the living-duchy Rise |
+
+The order after batch 2 is a proposal for the user to change. The larger unbuilt
+parts of this list (C2.4 to C2.11, C3.1, C3.3 to C3.9, C4.2 to C4.7, C5.2 to C5.7)
+wait until the duchy is stable.
+
+**Earlier order of work, kept as history** (user, 2 Dec 2026: **regions first**). Every later question
 (how many settlements to test, what each can produce, trade between them, titles
 and the de-facto leader) needs a region for it to happen in. So the single
 settlement stops being the base of the simulation: the region comes first, and
@@ -129,7 +167,7 @@ unlimited land and an abstract trader. From R1 on, results come from regions.
 | C1.6 | **Geography and space.** A map with places, distances, terrain, rivers, woods, fields and pasture with real areas; travel by distance and road tier. | Named places with fixed walk times. **R1 built (profile `region-1`, 2 Dec 2026):** a region of 1 km² cells with terrain, rivers, meres and seven land covers with real areas; distances and travel come at R4 | P0 |
 | C1.7 | **Seasons, weather and climate.** A calendar and daily weather driving growth, grazing, spoilage, travel, illness and fuel; bad years. Figures come from ChatGPT (G1.17). | Fixed grazing season; scenario harvest percent. **R1 built (`region-1`):** a calendar, daily temperature, rain and soil water, six kinds of year from good to drought, and a growth index driving regrowth and wildlife; placeholder figures until G1.17. Crops, spoilage, travel, illness and fuel join at R3 | P0 |
 | C1.8 | **Regions.** Several settlements, roads, migration, market towns and trade routes. Adopted rules (user, 2 Dec 2026): each region has a cap on settlements set by its size; the map starts under the cap, leaving room for the player's grant; other people or the player may found more settlements over time; settlements produce different goods and trade with each other; the first settlement to be 2 size levels bigger than every other becomes the region's de-facto leader. Needs from the user: the caps by region size and the size levels (U7). | One settlement and an abstract trader. **R1 built (`region-1`):** the empty region in four candidate sizes, waiting for the user's choice (U7); settlements join at R3. **R2 built** (what each size supports, the founding rule). **The first duchy built (2 Dec 2026, `data/duchies/first-duchy.json`, `duchy.py`):** mixed country, rivers and meres, plants, animals, resources, animal trails, 2 towns, 3 large villages, 5 small villages, 12 hamlets and a central city site. **R3 built, provisional (`region-settle-1`, 2 Dec 2026):** a settlement lives on the land within 3 km; wood, stone, reed, hay and wild food come from the region; harvests follow its weather (adopted by the user 2 Dec 2026: fully, 40% to 140%); the plots-2 farm pays only from its own purse (adopted the same day). **R4 begun, provisional (2 Dec 2026):** the whole duchy runs at once (a year in about 7 minutes); roads by the easiest ground; the leader rule; trade by carriers on the roads (`carrier-1`, adopted by the user 2 Dec 2026). **Detail by distance and the player's grant built (2 Dec 2026), both adopted by the user:** daily summary when far away (`set_focus`, C1.5); any lawful site for the grant (`region_grant.py`). **Adopted and built 2 Dec 2026 (`region-settle-2`):** straw as thatch, moving wood prices with need-based felling, migration of hungry households and young adults; seasonal farm hiring in `plots-2`. Empty-region contract proposed (`EMPTY_REGION_CONTRACT.md`). Not yet: travel time, new settlements during play | P0 |
-| C1.9 | **Speed.** A town of 1,200 people for a simulated year in about 10 s. | About 60 s for one town on its own. 2 Dec 2026: duchy settlements run side by side (about 2.3x faster), field look-up 32% faster for a town; results identical. Next: detail by distance (C1.5) | P0 |
+| C1.9 | **Speed.** A town of 1,200 people for a simulated year in about 10 s. | About 60 s for one town on its own. 2 Dec 2026: duchy settlements run side by side (about 2.3x faster), field look-up 32% faster for a town; results identical. Next: detail by distance (C1.5). **14 Dec 2026 (batch 1, `side_by_side.py`, `duchy_years.py --workers`):** the whole duchy with carriers and migration runs side by side with identical results; on 4 cores a duchy year fell from 480 s to 214 s (year 1) and from 517 s to 270 s (year 2). Under a minute is not reached: the City holds a third of the people and cannot be split, and days when people move bring every settlement home. Not yet tried on Windows | P0 |
 | C1.10 | **Data tools.** One validator for all data files, a balance report, a scenario runner with saved baselines. Used to check and merge ChatGPT's data. | Stress tool and per-file checks. The decision-kind bug was fixed in 3.5.9.2 (explicit kinds); `plots-1`'s decisions now name their kinds too (2 Dec 2026). Region tools: `stress_region_settlement.py`, `stress_duchy.py` | P1 |
 | C1.11 | **Module structure.** Split `people.py`, with clear interfaces between modules. | About 1,000 lines; modules reach into internals | P1 |
 
@@ -220,7 +258,7 @@ unlimited land and an abstract trader. From R1 on, results come from regions.
 | --- | --- | --- |
 | C7.1 | Keep the local WorldLoom app (`WorldWard/`) playable and in step with each engine release. | P0 |
 | C7.2 | Hand finished work to the conductor chat for joining and release (the conductor joins, versions and releases all four repositories, with the user's approval). Released so far: the living-world engine in 3.5.9, cooked meals and the adopted wages in 3.5.9.1 (on main). The next release is 3.5.9.2, or 3.6.0 for a bigger step; the coordinator decides. Each thread works on its own branch from the latest `main`, pushes only that branch, and doesn't change `VERSION.json` or open pull requests. Before a branch is called ready: the whole suite passes, release pins are refreshed and verified, and stress results are reported for 1 and 3 years and for the famine case (`--harvest 40 --no-trader`). | P0 |
-| C7.3 | Publish the engine APIs Emergent needs: interpretation, what-happened, household, people, map, market and council data. Started: people's stats, skills and traits (`abilities.describe`) and unit settings (`measures.py`). Published 11 December 2026: the household sheet `fulcrum-household-1` (health, stats and skills, ledger, animals) for both Rise games, speaker labels on the first Rise's receipts, and the latest provision (`docs/engine/RISE_WORLD_API.md`). | P0 |
+| C7.3 | Publish the engine APIs Emergent needs: interpretation, what-happened, household, people, map, market and council data. Started: people's stats, skills and traits (`abilities.describe`) and unit settings (`measures.py`). Published 11 December 2026: the household sheet `fulcrum-household-1` (health, stats and skills, ledger, animals) for both Rise games, speaker labels on the first Rise's receipts, and the latest provision (`docs/engine/RISE_WORLD_API.md`). Published 13 December 2026: the people view `fulcrum-people-1` (who the founder knows, when and how they met, what the founder knows of them with words kept apart from deeds, deals and debts) for the first Rise and the dated starts; relationship in the first Rise is the standing number `rise-standing-1` (adopted 13 December 2026, shown only), and not available elsewhere. | P0 |
 | C7.4 | Check and merge ChatGPT's data and content into the engine and catalogue. | P1 |
 
 ---

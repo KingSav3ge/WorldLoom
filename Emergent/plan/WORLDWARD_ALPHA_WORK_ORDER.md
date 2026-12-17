@@ -1,7 +1,7 @@
-# WorldWard Alpha work order for the web app (Emergent)
+# WorldLoom Alpha work order for the web app (Emergent)
 
-Written 1 December 2026 by Claude for Emergent. WorldWard is at 3.5.7 Pre-Alpha;
-the 5.0 Alpha needs the twelve criteria in WorldWard `docs/ALPHA_4_0_ACCEPTANCE.json`
+Written 1 December 2026 by Claude for Emergent. WorldLoom (then named WorldWard) is at 3.5.7 Pre-Alpha;
+the 5.0 Alpha needs the twelve criteria in WorldLoom `docs/ALPHA_4_0_ACCEPTANCE.json`
 (A4-G01 to G12). Engine rules come only from the Fulcrum Engine and the user; this
 app presents them, narrates committed results and runs the business side.
 
@@ -19,7 +19,7 @@ report path in `memory/PRD.md`; Claude reviews it and brings it into `main`.
 ## 1. Rise rules `rise-needs-3` (engine 3.5.8 and later)
 
 The engine adds a new opt-in Rise needs profile, `rise-needs-3`. The full rules
-are in WorldWard `docs/engine/NEEDS_AND_RELIEF_RULES.md`.
+are in WorldLoom `docs/engine/NEEDS_AND_RELIEF_RULES.md`.
 
 - **Forage** (`forage`): 1 hour at the clearing, allowed while hungry, from a
   finite wild store.
@@ -123,8 +123,8 @@ engine returns.
 
 ## Licensing and player terms (added 9 December 2026)
 
-WorldWard is now proprietary: all rights reserved by Ian Brent Cameron, trading
-as T!DEMARCH Studios. On main, see `LICENSE`, `THIRD_PARTY_NOTICES.md` and
+WorldLoom is now proprietary: all rights reserved by Ian Brent Cameron, trading
+as T!DEMarch Studios. On main, see `LICENSE`, `THIRD_PARTY_NOTICES.md` and
 `docs/legal/LICENSING.md`. For the web app:
 
 1. **Credits page.**

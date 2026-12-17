@@ -1,0 +1,21 @@
+{
+  "schema": "fulcrum-carry-data-1",
+  "note": "Carrying a saved game between devices (runtime/save_carry.py). Ian's rule of 16 December 2026 is recorded in docs/engine/LIVING_WORLD_DESIGN.md, 'Games between devices'. The engine never sees an account or a network: the apps move the file.",
+  "clash": {
+    "newest_by": "saved_at",
+    "newest_by_note": "ADOPTED by Ian on 16 December 2026, 9:10 PM Halifax (decision card, \"Real date last saved\"): the newest copy is the one with the latest real date and time of its last save. His rule of 16 December 2026: 'Newest dated save takes precedence'. The engine also understands 'progress' (furthest along in game time), which he did not choose.",
+    "second_saves_per_playthrough": 3,
+    "second_saves_note": "ADOPTED by Ian on 16 December 2026, 9:25 PM Halifax (decision card, option 1 of 3, \"Up to 3\"): one playthrough may keep up to 3 second saves. null would mean no limit.",
+    "continued_copy_is_taken": true,
+    "continued_copy_note": "CLAUDE'S READING, for Ian to review: when one copy is simply the other played further (nothing in the shorter copy is missing from the longer one) there is no clash, so the longer copy is taken and no second save is offered. Set false to decide every difference by the rule above."
+  },
+  "limits": {
+    "note": "Protection against damaged or hostile files, not game rules. Claude's numbers.",
+    "history_kept": 200,
+    "history_note": "How many earlier saves of a game its identity remembers, to recognise a copy that is merely behind. Older ones are forgotten; two copies whose common point has been forgotten are treated as a clash, which is the safe side (a second save is offered).",
+    "max_parts": 64,
+    "max_part_bytes": 536870912,
+    "max_total_bytes": 1073741824,
+    "max_name_chars": 100
+  }
+}

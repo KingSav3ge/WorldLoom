@@ -246,6 +246,8 @@ def _abroad(rw, hub, spec):
             continue  # carrier-2: grain bought in the duchy feeds the duchy
         if m in stay_home:
             continue  # carrier-4b (proposed): cheap, bulky goods are not carried beyond the duchy
+        if m in (spec.get('town_goods') or {}).get('goods', []):
+            continue  # carrier-7 (user, 16 December 2026): town goods are carried to the villages, not abroad
         if m in (spec.get('draught') or {}).get('bring_from_abroad', {}):
             continue  # carrier-6: beasts brought to sell at markets are not sold back abroad
         q = stock[m] - (food_keep.get(m, 0) if is_food else 0)
@@ -421,6 +423,21 @@ def _cart_room(rw, c, spec, sid):
     return out
 
 
+def _level(rw, sid):
+    return next((s['level'] for s in rw['region']['settlements'] if s['id'] == sid), None)
+
+
+def _town_room(rw, c, town, hub):
+    """carrier-7: {good: quantity} the cart will still take on in a town: up to cart_visits visits' worth for the
+    people of the smaller places on its round, less what it already holds."""
+    served = 0
+    for sid in rw['trade']['circuits'].get(hub, []):
+        if _level(rw, sid) not in town['buy_in_levels'] and sid in rw['places']:
+            served += sum(1 for p in rw['places'][sid]['world']['people'].values() if p['alive'])
+    return {m: max(0, served * q * town['cart_visits'] - c['stock'].get(m, 0))
+            for m, q in town['per_person_per_visit'].items()}
+
+
 def redraw(rw):
     """Draw the circuits again after levels change or a settlement is founded (region-settle-4). A settlement
     that has become a hub gets a carrier with an empty cart and purse; every carrier keeps what it holds."""
@@ -463,10 +480,16 @@ def advance(rw, days, after_day=None):
             _abroad(rw, hub, spec)
             order += [(s, hub) for s in members]
         carried_by = dict((s, hub) for s, hub in order)
+        import region_growth
+        region_growth.set_market_tax(rw)  # the day's market tax is known before the day is lived
         for sid in sorted(rw['places'], key=lambda s: ([o for o, _ in order].index(s) if s in carried_by else 10 ** 6, s)):
             rs = rw['places'][sid]
             w = rs['world']
             hub = carried_by.get(sid)
+            if spec.get('quick_calls') or spec.get('draught'):
+                # carrier-6: the carrier may call on other days than the usual trader's, or stand idle without a
+                # team; either way no outside trader with a purse of its own comes in its place
+                w['carriers_only'] = True
             if w.pop('carrier_called', None):  # rise-world-2: the carrier called at its hour on this place's own clock
                 hub = None
             if hub:
@@ -483,6 +506,14 @@ def advance(rw, days, after_day=None):
                     w['carrier_buys_up_to'] = limit
                 if spec.get('settlement_toll'):
                     w['carrier_toll_percent'] = spec['settlement_toll']['percent']
+                town = spec.get('town_goods')
+                if town:  # carrier-7 (user, 16 December 2026): bought in towns, sold in the villages
+                    if _level(rw, sid) in town['buy_in_levels']:
+                        w['carrier_town_buys'] = {'room': _town_room(rw, c, town, hub),
+                                                  'pay_percent': town['pay_percent']}
+                    else:
+                        w['carrier_town_sells'] = {'goods': list(town['goods']), 'percent': town['sell_percent'],
+                                                   'ale_days': town['ale_days']}
                 brought = dict(w['carrier_in'])
                 for m, q in c['stock'].items():
                     _add(c['ledger']['to_settlements'], m, q)
@@ -492,6 +523,8 @@ def advance(rw, days, after_day=None):
             w.pop('carrier_sells_percent', None)
             w.pop('carrier_buys_up_to', None)
             w.pop('carrier_toll_percent', None)
+            w.pop('carrier_town_buys', None)
+            w.pop('carrier_town_sells', None)
             if hub:
                 c = rw['trade']['carriers'][hub]
                 back = w.pop('carrier_out', None)

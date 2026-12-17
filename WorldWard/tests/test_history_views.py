@@ -347,5 +347,57 @@ class ChronicleRetrievalTests(unittest.TestCase):
                 build_chronicle([], **kwargs)
 
 
+class ChronicleAreaScopeTests(unittest.TestCase):
+    """Timeline, Personal, People and Places each show their own entries for one character."""
+
+    def records(self):
+        return [
+            {"id": "deed", "kind": "settlement_observation", "actor_ids": ["alice"], "text": "You raise a shelter.",
+             "recorded_at": 1, "place_ids": ["place:clearing"], "place_relation": "at"},
+            {"id": "told", "kind": "evidence_received", "actor_ids": ["bob"], "recipient": "alice", "speaker": "bob",
+             "text": "I am Bob.", "received_at": 2},
+            {"id": "shared", "kind": "settlement_observation", "actor_ids": ["alice", "bob"],
+             "text": "Bob offers grain. You have not accepted.", "recorded_at": 3},
+            {"id": "seen", "kind": "evidence_received", "actor_ids": ["alice"], "recipient": "alice",
+             "text": "You stand in a clearing.", "received_at": 4, "place_ids": ["place:clearing"], "place_relation": "about"},
+            {"id": "place:clearing", "kind": "place", "title": "The clearing", "name": "The clearing",
+             "text": "You stand in a clearing.", "place_ids": ["place:clearing"], "recorded_at": 1,
+             "last_recorded_at": 4, "here": True, "record_count": 2, "source_refs": ["deed", "seen"], "status": "here"}]
+
+    def ids(self, area, **kwargs):
+        return [row["id"] for row in build_chronicle(self.records(), scope=SCOPE, area=area, **kwargs)["entries"]]
+
+    def test_each_area_has_its_own_entries(self):
+        self.assertEqual(self.ids("timeline"), ["deed", "told", "shared", "seen"])
+        self.assertEqual(self.ids("personal"), ["deed", "shared"])
+        self.assertEqual(self.ids("biographies"), ["told", "shared"])
+        self.assertEqual(self.ids("places"), ["place:clearing"])
+        self.assertEqual(len({tuple(self.ids(area)) for area in ("timeline", "personal", "biographies", "places")}), 4)
+
+    def test_a_place_entry_keeps_the_common_shape_and_lists_its_records(self):
+        entry = build_chronicle(self.records(), scope=SCOPE, area="places")["entries"][0]
+        timeline = build_chronicle(self.records(), scope=SCOPE)["entries"][0]
+        self.assertLessEqual(set(timeline), set(entry) | {"interpretation"})
+        self.assertEqual((entry["kind"], entry["title"], entry["here"], entry["record_count"]), ("place", "The clearing", True, 2))
+        self.assertEqual(entry["source_refs"], ["deed", "seen"])
+        self.assertEqual(self.ids("timeline", entity_id="place:clearing"), ["deed", "seen"])
+
+    def test_being_told_about_someone_is_not_the_hearers_own_record(self):
+        told = build_chronicle(self.records(), scope=SCOPE, area="biographies")["entries"][0]
+        self.assertEqual((told["id"], told["areas"]), ("told", ["biographies", "timeline"]))
+
+    def test_without_a_named_character_the_earlier_rule_is_unchanged(self):
+        scope = {key: value for key, value in SCOPE.items() if key != "actor_id"}
+        result = build_chronicle(self.records()[:4], scope=scope, area="biographies")
+        self.assertEqual([row["id"] for row in result["entries"]], ["deed", "told", "shared", "seen"])
+        self.assertEqual(result["datasets"]["personal"]["count"], 0)
+
+    def test_place_relation_is_validated_and_unknown_areas_still_fail(self):
+        with self.assertRaises(ValueError):
+            build_chronicle([{"id": "x", "text": "t", "place_relation": "near"}], scope=SCOPE)
+        with self.assertRaises(ValueError):
+            build_chronicle([], scope=SCOPE, area="rooms")
+
+
 if __name__ == "__main__":
     unittest.main()

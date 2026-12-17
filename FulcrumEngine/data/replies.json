@@ -1,0 +1,183 @@
+{
+  "schema": "fulcrum-replies-data-1",
+  "note": "Prewritten replies for the people of the first Rise when the player speaks to them (runtime/replies.py). The user's rule, 15 December 2026: \"For now, the prewritten responses will speak for Oren and Elin\". A reply is words only: it shows the person heard, and it decides nothing, moves nothing and answers no question. Later rule changes are a new profile, never an edit of this one once it is released.",
+  "profiles": {
+    "rise-replies-1": {
+      "id": "rise-replies-1",
+      "source_ref": "adopted-user-rule:rise-replies-1:2026-12-15",
+      "summary": "When you speak to Steward Elin or Oren, one of their prewritten lines shows they heard you. The line is picked by one replayable draw. It answers no question and changes nothing.",
+      "wording_note": "CLAUDE'S, for the user to review: the wording of every line below, and the number of lines (3 each). Each line is given equal weight.",
+      "time_note": "CLAUDE'S READING, for the user to review: the reply adds no time. Under clock-1 only the speaker's own words are counted (2 seconds a word), as before.",
+      "lines": {
+        "elin": [
+          {
+            "text": "Elin hears you out and gives a small nod.",
+            "weight": 1
+          },
+          {
+            "text": "Elin listens until you have finished.",
+            "weight": 1
+          },
+          {
+            "text": "Elin listens, and waits to hear what you will ask of her.",
+            "weight": 1
+          }
+        ],
+        "oren": [
+          {
+            "text": "Oren listens and gives a short nod.",
+            "weight": 1
+          },
+          {
+            "text": "Oren hears you out without a word.",
+            "weight": 1
+          },
+          {
+            "text": "Oren looks at you, listens, and nods once.",
+            "weight": 1
+          }
+        ]
+      },
+      "kind_note": "Each line is recorded as the person's deed (what they did), not as words they said, because no line quotes them."
+    },
+    "rise-replies-2": {
+      "id": "rise-replies-2",
+      "source_ref": "adopted-user-rule:rise-replies-2:2026-12-15",
+      "summary": "When you speak to Steward Elin or Oren, the reply has up to three parts: a line that shows they heard you (one replayable draw); their prewritten line on the first topic spotted in your words, if any; and one pointer to what that person can do for you now, if anything. It changes nothing and takes no time.",
+      "wording_note": "CLAUDE'S, for the user to review: the wording of every line, the 3 heard-lines each, the 6 topics, the words that count as each topic, the order topics are tried in (the first one found is answered, one topic a reply), and which pointer is given when. Topic lines only restate what that person's own actions already say or the adopted rules they act by, so they hold whatever the state of the game.",
+      "time_note": "CLAUDE'S READING, for the user to review: the reply adds no time. Under clock-1 only the speaker's own words are counted (2 seconds a word), as before.",
+      "lines": {
+        "elin": [
+          {
+            "text": "Elin hears you out and gives a small nod.",
+            "weight": 1
+          },
+          {
+            "text": "Elin listens until you have finished.",
+            "weight": 1
+          },
+          {
+            "text": "Elin listens, and waits to hear what you will ask of her.",
+            "weight": 1
+          }
+        ],
+        "oren": [
+          {
+            "text": "Oren listens and gives a short nod.",
+            "weight": 1
+          },
+          {
+            "text": "Oren hears you out without a word.",
+            "weight": 1
+          },
+          {
+            "text": "Oren looks at you, listens, and nods once.",
+            "weight": 1
+          }
+        ]
+      },
+      "kind_note": "Each line is recorded as the person's deed (what they did), not as words they said, because no line quotes them.",
+      "choice_note": "ADOPTED by the user on 15 December 2026, 12:25 PM Halifax: \"A + B + C\" on the card offering A (show they heard you), B (heard you, plus what to ask) and C (answer by topic). All three are combined here.",
+      "topic_order": [
+        "grant",
+        "food",
+        "footpath",
+        "work",
+        "moving",
+        "repair"
+      ],
+      "topics": {
+        "grant": [
+          "grant",
+          "permission",
+          "settle",
+          "settling",
+          "found",
+          "founding",
+          "camp",
+          "clearing",
+          "dwelling",
+          "land"
+        ],
+        "food": [
+          "food",
+          "grain",
+          "hungry",
+          "hunger",
+          "eat",
+          "relief",
+          "starving",
+          "meal",
+          "portion",
+          "portions",
+          "store",
+          "stores"
+        ],
+        "footpath": [
+          "footpath",
+          "path",
+          "upkeep",
+          "ford"
+        ],
+        "work": [
+          "work",
+          "labour",
+          "labor",
+          "job",
+          "help",
+          "hire",
+          "owe",
+          "debt"
+        ],
+        "moving": [
+          "move",
+          "moving",
+          "join",
+          "come",
+          "neighbour",
+          "neighbor"
+        ],
+        "repair": [
+          "repair",
+          "repairing",
+          "shelter",
+          "mend",
+          "mending",
+          "roof"
+        ]
+      },
+      "topic_lines": {
+        "elin": {
+          "grant": "Elin says the clearing can be had on a limited grant: a camp and a temporary dwelling, with the seasonal footpath kept open.",
+          "food": "Elin says the commons store gives relief only after a household has gone short, and that relief is owed back as footpath upkeep.",
+          "footpath": "Elin says the seasonal footpath at the clearing must stay open, and that relief grain is repaid by working on it.",
+          "work": "Elin says the only work she asks of anyone is footpath upkeep owed for relief.",
+          "moving": "Elin says whether a neighbour moves to a new camp is that neighbour's own choice.",
+          "repair": "Elin says the repair is Oren's own business."
+        },
+        "oren": {
+          "grant": "Oren says the clearing is Steward Elin's to grant, not his.",
+          "food": "Oren says his grain is his own, though he may offer some for work if he sees a neighbour go short.",
+          "footpath": "Oren says the footpath is Steward Elin's concern.",
+          "work": "Oren says that when he offers grain, he wants it paid in work on his repair.",
+          "moving": "Oren says he will not think of moving while his repair is unfinished.",
+          "repair": "Oren says the repair is his own work, a few hours of it each day."
+        }
+      },
+      "pointers": {
+        "elin": {
+          "ask_grant": "You could ask her about founding permission.",
+          "accept_grant": "Her offer of a grant stands, if you wish to accept it.",
+          "owed_upkeep": "You still owe her footpath upkeep at the clearing.",
+          "ask_relief": "Your household has gone short: you could ask her for relief."
+        },
+        "oren": {
+          "hear_offer": "He has an offer to put to you.",
+          "owed_work": "You still owe him work on his repair.",
+          "ask_move": "You could talk to him about moving to your camp."
+        }
+      },
+      "pointer_note": "Which pointer is given (runtime/replies.py): Elin: no grant asked yet -> ask_grant; grant offered and not accepted -> accept_grant; upkeep owed -> owed_upkeep; the household's latest meal was short and not yet relieved -> ask_relief. Oren: an offer of his is waiting -> hear_offer; work owed to him -> owed_work; a camp is founded and no move agreed -> ask_move. The first that applies, or none. A pointer promises nothing: the answer still comes from the person's own action."
+    }
+  }
+}

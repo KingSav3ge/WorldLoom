@@ -105,6 +105,37 @@ class ScenePlayTests(unittest.TestCase):
         self.assertEqual(state['elapsed_time']['seconds'], 0)
         self.assertFalse(view['capabilities']['action_resolution'])
 
+    def chronicle(self, area, actor):
+        return self.call(f'/api/chronicle/{self.key}?area={area}&limit=100&actor_id={actor}')['entries']
+
+    def test_places_are_only_those_the_character_has_records_about_and_tabs_differ(self):
+        view = self.create()
+        actor = view['actor_id']
+        self.assertEqual(view['scene']['title'], 'Embarkation quay')
+        self.assertEqual(set(view['scene']['description']), {'value', 'evidence_id', 'at'})
+        # The received directions name a passage and a desk, but the character has no record of them yet.
+        self.assertEqual([row['title'] for row in self.chronicle('places', actor)], ['Embarkation quay'])
+        self.assertNotIn('Receiving desk', json.dumps(view['places']))
+        new = {area: [row['id'] for row in self.chronicle(area, actor)] for area in ('timeline', 'personal', 'biographies')}
+        self.assertEqual((len(new['timeline']), len(new['personal']), new['biographies']), (5, 3, []))
+        self.act('look-quay'); self.act('quay-shortcut'); self.act('quay-passage')
+        places = self.chronicle('places', actor)
+        self.assertEqual([(row['title'], row['here']) for row in places], [('Embarkation quay', False), ('Covered passage', True)])
+        # The blocked gate was tried from the quay: it is a quay record and opens no new place.
+        quay = places[0]
+        self.assertIn('outcome:action-' + str(view['revision'] + 1), quay['source_refs'])
+        self.assertEqual(self.view()['places']['here'], 'passage')
+        timeline = {row['id']: row for row in self.chronicle('timeline', actor)}
+        self.assertTrue(set(quay['source_refs']) <= set(timeline))
+        self.assertTrue(all(timeline[key]['place_ids'] == ['place:quay'] for key in quay['source_refs']))
+
+    def test_unplaced_start_has_one_description_shape_and_no_places(self):
+        view = self.create(opening=None)
+        self.assertEqual(view['scene']['description'],
+            {'value': 'No character-observed scene record is available.', 'evidence_id': None, 'at': None})
+        self.assertEqual(view['places']['places'], [])
+        self.assertFalse(view['places']['available'])
+
     def test_actual_play_arc_conserves_dispatch_and_can_continue_after_delivery(self):
         view = self.create()
         actor = view['actor_id']

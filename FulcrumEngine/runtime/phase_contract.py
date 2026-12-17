@@ -52,8 +52,8 @@ def _starts(world, actor):
             rules = native._rules(world.s, 'work', actor)
         except (AssertionError, KeyError, TypeError, ValueError):
             return []
-        from settlement_runtime import ACTIONS
-        for action, title, description in ACTIONS:
+        from settlement_runtime import actions_for
+        for action, title, description in actions_for(world.s):
             if action in ('build', 'delegate', 'resume'):
                 rows.append({'kind': 'work', 'action_id': action, 'title': title,
                              'description': description, 'source_refs': [rules['source_ref']]})

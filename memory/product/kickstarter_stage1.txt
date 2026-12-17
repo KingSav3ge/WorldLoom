@@ -1,0 +1,429 @@
+WorldLoom Kickstarter Stage 1 handoff
+ Dec 11, 2026 · Ian
+
+
+
+Summary and decisions for Ian
+Stage 1 asks for CA$15,000 over 30 days and promises a playable demo of The Rise of... You
+in June 2027. One AI-narrated turn uses about 7,000 tokens and costs about a tenth of a
+US cent on the cheapest current Claude model, or about 2 US cents on a mid-range one.
+Included AI use is affordable if the basic allowance runs on the small model.
+
+The campaign should promise turns, not tokens. A turn is one thing the player writes and
+the narrated answer. Backers understand turns, and the studio stays free to change AI
+models as prices move.
+
+Four decisions are open:
+
+    Token allowance: decided by Ian on 11 December 2026. Every buyer gets 400 turns a
+    month, and Alpha Access backers get 1,200 plus 30 premium-narrator turns a month in
+    year one.
+    Extra packs: the full ladder below was approved by Ian on 11 December 2026.
+    Account linking: Ian confirmed the emailed personal claim link on 11 December 2026,
+    with email matching as backup.
+    Campaign launch date. The demo date is June 2027; the launch date is not set.
+
+The last section is the finished handoff for Chrome Claude. It uses the 400 and 1,200 turn
+allowances and the claim link.
+
+
+What one turn costs
+One turn is about 6,500 tokens in and 550 tokens out, roughly 7,000 in total. It is two AI
+calls: one reads the player's words into an attempt for the engine, and one writes about
+250 words of story from the engine's result. The engine's own data for a turn is small.
+Measured on the current Rise game, the household view is about 700 characters and a
+played action's record is about 1,200. Most of the input is standing instructions and recent
+story, which is an estimate until narration is built and measured.
+
+Prices are US dollars, read from each provider's price page on 11 December 2026. A
+session is 40 turns (about an hour). A month is 300 turns for light play, 1,000 for regular
+play and 3,000 for heavy play.
+
+
+
+                                                                                              1 / 10
+Model                      Price per million   One       One       Light    Regular   Heavy
+                           tokens, in / out    turn      session   month    month     month
+
+GPT-6 Luna                 $0.05 / $0.25       $0.0005   $0.02     $0.14    $0.46     $1.39
+
+Claude Haiku 5.5           $0.10 / $0.50       $0.0009   $0.04     $0.28    $0.93     $2.78
+
+Gemini 3.5 Flash-Lite      $0.30 / $2.50       $0.0033   $0.13     $1.00    $3.33     $9.98
+
+GPT-6.1 Terra              $0.50 / $2.50       $0.0046   $0.19     $1.39    $4.63     $13.88
+
+Haiku 5.5 reads, Sonnet    mixed               $0.0119   $0.47     $3.56    $11.85    $35.55
+5.5 narrates
+
+Gemini 3.8 Flash (price    $1.50 / $7.50       $0.0139   $0.56     $4.16    $13.88    $41.63
+from 1 January 2027)
+
+Claude Sonnet 5.5          $2 / $10            $0.0185   $0.74     $5.55    $18.50    $55.50
+
+GPT-6.2 Sol                $2 / $10            $0.0185   $0.74     $5.55    $18.50    $55.50
+
+Claude Opus 5.5            $4 / $20            $0.037    $1.48     $11.10   $37.00    $111.00
+
+Claude Fable 5.2           $8 / $40            $0.074    $2.96     $22.20   $74.00    $222.00
+
+
+Three things follow from the table.
+
+ • A small model makes included play nearly free: a regular month costs under US$1 per
+    player on Haiku 5.5.
+ • A mid-range narrator costs 13 to 20 times more. It works as a paid or limited extra, not
+    as the free allowance.
+ • Spoken narration costs far more than text. ElevenLabs charges US$0.04 per 1,000
+    characters on its fastest voices, so one narrated turn of about 1,400 characters is
+    about US$0.056, and 1,000 voiced turns is about US$56. Voice should be sold
+    separately and left out of Stage 1 promises.
+
+These figures leave out prompt caching, which can cut the input cost of repeated
+instructions by 90% or more on Claude models. Real costs should come in lower once it is
+used.
+
+
+Allowance options for the tiers
+Ian chose 400 standard turns a month for every buyer and 1,200 standard plus 30 premium
+turns a month for Alpha Access backers in year one (11 December 2026). At full use that
+costs US$0.37 and US$1.47 a month per backer, or US$4.44 and US$17.59 a year. The table
+
+
+
+
+                                                                                                2 / 10
+shows the options that were considered. A standard turn uses the small model (Haiku 5.5
+today). A premium turn uses the richer narrator (Haiku 5.5 reads, Sonnet 5.5 narrates).
+Costs are US dollars per backer per month if the backer uses every turn.
+
+
+ Option        Basic, every month       Boosted, year one      Basic cost    Boosted cost
+                                                               at full use   at full use
+
+ A. Lean       200 standard turns       600 standard turns     $0.19         $0.56
+               (about 1.4 million
+               tokens)
+
+ B.            300 standard turns       1,000 standard + 30    $0.28         $1.29
+ Balanced      (about 2.1 million       premium turns
+               tokens)
+
+ C.            600 standard turns       2,000 standard +       $0.56         $3.04
+ Generous      (about 4.2 million       100 premium turns
+               tokens)
+
+ D. Own        100 standard turns       300 standard turns     $0.09         $0.28
+ key
+
+
+Option D adds a setting where players enter their own AI key and play without limits at
+their own cost. It can also be added to A, B or C later.
+
+What each option means against the pledge, after Kickstarter's fees of roughly 8 to 10%:
+
+ • A CA$20 pledge leaves about US$13. Basic use at 400 turns costs up to US$4.44 a
+    year, so a backer who uses every turn every month uses up the pledge in about three
+    years.
+ • A CA$45 pledge leaves about US$29. Boosted use at 1,200 standard and 30 premium
+    turns costs up to US$17.59 in year one, about 60% of the pledge.
+ • Most backers will use much less than the full allowance. How much less is unknown
+    until Alpha backers play, so the allowance should be checked against real use during
+    Alpha.
+
+The basic allowance has no end date, so its wording matters. The handoff says the
+allowance lasts as long as the AI service runs, and that the game stays fully playable with
+no AI turns left, because the engine reads plain commands itself.
+
+
+
+
+                                                                                              3 / 10
+Extra packs
+Packs are bought in the app and never expire. Prices are Canadian dollars. Small
+purchases lose about 30 cents plus 3% to card fees, so very small packs lose most of their
+price to fees.
+
+
+ Pack                  Price     Per        Bonus over the smallest   Studio keeps
+                                 dollar     pack
+
+ 1,000 standard        CA$5      200        none                      about CA$3.25
+ turns                                                                (65%)
+
+ 2,500 standard        CA$10     250        25% more                  about CA$6.15
+ turns                                                                (62%)
+
+ 6,000 standard        CA$20     300        50% more                  about CA$11.35
+ turns                                                                (57%)
+
+ 14,000 standard       CA$40     350        75% more                  about CA$20.35
+ turns                                                                (51%)
+
+ 160 premium turns     CA$8      20         none                      about CA$4.80
+                                                                      (60%)
+
+ 350 premium turns     CA$15     23         17% more                  about CA$8.45
+                                                                      (56%)
+
+ 800 premium turns     CA$30     27         33% more                  about CA$15.55
+                                                                      (52%)
+
+ 1,450 premium         CA$50     29         45% more                  about CA$24.15
+ turns                                                                (48%)
+
+ 50 voiced             CA$10     5          none                      about CA$5.50
+ narrations                                                           (55%)
+
+ 120 voiced            CA$20     6          20% more                  about CA$9.70
+ narrations                                                           (48%)
+
+ 260 voiced            CA$40     6.5        30% more                  about CA$18.10
+ narrations                                                           (45%)
+
+
+Voiced narration comes later and is not part of Stage 1.
+
+
+
+
+                                                                                        4 / 10
+Ian set the CA$10 standard, CA$15 premium and CA$20 voiced packs on 11 December
+2026. Ian approved the full ladder the same day. Every step up gives more per dollar, and
+every pack keeps at least 45% after AI use and card fees. Sales tax is not included in the
+figures. Purchases go through Stripe and likely PayPal, which fits the direct card sales
+these margins assume. The exact Stripe and PayPal fees for Canada have not been looked
+up.
+
+
+Linking backers to app accounts
+The smoothest method is a personal claim link: each backer gets one email with one
+button, and pressing it attaches their pledge to their WorldLoom account. Matching by
+pledge email runs alongside it as a backup, and the code inside the link can be typed by
+hand as a last resort.
+
+
+ Method                           What the backer does         Where it goes wrong
+
+ Personal claim link              Presses the button in the    Email lands in spam; fixed
+ (recommended)                    email, then signs in or      by resending
+                                  creates an account with
+                                  any email
+
+ Email matching                   Signs up with the same       Many people use a
+                                  email used on Kickstarter;   different email for games
+                                  the pledge attaches by       than for Kickstarter, and
+                                  itself                       then nothing attaches
+
+ Typed redeem code                Copies a code from the       Typing mistakes, and one
+                                  email into the app           more step
+
+ Pledge manager keys              Answers a survey, then       A second website and a
+ (Kickstarter's own Pledge        receives a key there         second sign-in before
+ Manager, or BackerKit)                                        reaching the game;
+                                                               BackerKit adds its own fees
+
+
+How the claim link works from end to end:
+
+ 1. The campaign ends and Kickstarter's backer report is exported: name, email, tier.
+ 2. The report is loaded into a backer list on the WorldLoom account server. Each pledge
+    gets a one-time code and its entitlements: monthly turns, Alpha access, credits name,
+    and any personal reward.
+
+
+
+
+                                                                                             5 / 10
+ 3. Each backer is emailed their claim link. The same link is posted to them through a
+    Kickstarter message, so it reaches people whose email has changed.
+ 4. The backer presses the link and signs in or creates an account. The pledge attaches to
+    that account and the code is used up.
+ 5. A backer who signs up alone with their Kickstarter email, and confirms that email,
+    gets the pledge attached without the link.
+ 6. The app signs in and reads the entitlements. Turns refill monthly, and Alpha backers
+    see the Alpha download.
+
+Three rules keep it tidy. One pledge attaches to one account. An unclaimed link can be
+forwarded, which lets a backer gift a pledge. A claimed pledge moves only when support
+re-issues it.
+
+Alpha builds follow from the same sign-in. A signed-in Alpha backer downloads the
+current installer from their account page, and the app tells them when a newer build
+exists. Emailed Google Drive links work for the first few testers, but a link can be
+forwarded to anyone and Drive limits downloads of a popular large file.
+
+The account server, sign-in and claim page are app work. They need to exist before the
+first Alpha build goes to backers, and the engine needs no change for them.
+
+
+Handoff for Chrome Claude
+Everything from here to the next heading is the text to give Chrome Claude.
+
+Task. Set up my open Kickstarter draft as the Stage 1 campaign for WorldLoom, using the
+details below. Change only the campaign content: title, subtitle, goal, duration, story
+sections, reward tiers and estimated delivery dates. Keep my account details and
+settings. Show me each section before saving. Do not launch or submit anything.
+
+What WorldLoom is. A story-driven simulation where you lead a character and household
+through a living medieval world. You write what your character does in your own words. A
+real game engine, the Fulcrum Engine, tracks food, goods, people, families, jobs and
+villages, and it alone decides what happens. AI only reads the player's words and narrates
+the result. It never decides outcomes. WorldLoom is by T!DEMARCH Studios.
+
+Campaign basics
+
+
+ Field                   Value
+
+ Title                   WorldLoom: A World Played as a Story
+
+
+
+                                                                                           6 / 10
+ Field                   Value
+
+ Subtitle                Write what your character does; the engine
+                         decides what really happens.
+
+ Category                Video Games (second: Mobile)
+
+ Location and currency   Saint John, New Brunswick; CAD
+
+ Funding goal            CA$15,000, all-or-nothing
+
+ Duration                30 days
+
+ What it funds           A playable demo of The Rise of... You: one grounded
+                         medieval start, the household and economy loop,
+                         and free-text play with the engine deciding
+                         outcomes
+
+ Demo delivery           June 2027
+
+ Platform                Windows first
+
+ Retail price later      CA$29.99 for the full game
+
+
+Stage framing, stated plainly. This campaign funds the demo and first slice, not the whole
+game. Once the demo is delivered, a larger Stage 2 campaign funds full production. Keep
+promises small and deliverable.
+
+Reward tiers. Each tier includes the ones below it.
+
+
+ Price       Tier          Limit   Adds                               Estimated delivery
+ (CA$)
+
+ 10          Early         none    The demo; name in backer           June 2027
+             Supporter             credits
+
+ 20          Founding      none    Permanent access to the full       Demo June 2027; full
+             Player                game at launch; 400 AI-            game after Stage 2
+                                   narrated turns every month
+
+
+
+
+                                                                                             7 / 10
+ Price           Tier          Limit   Adds                               Estimated delivery
+ (CA$)
+
+ 45              Alpha         none    Early Alpha builds before the      Alpha builds ahead of
+                 Access                demo; 1,200 AI-narrated turns      June 2027
+                                       and 30 premium-narrator
+                                       turns every month for the first
+                                       year after AI narration
+                                       launches
+
+ 90              Storyteller   40      A human-written story from         With the full game
+                                       your idea, in the launch library
+
+ 200             Living        15      You as a named character in a      With the full game
+                 Legend                campaign
+
+ 400             Portrait &    8       A commissioned portrait, and       With the full game
+                 Place                 you name a settlement, inn or
+                                       landmark
+
+
+How to describe AI turns. A turn is one thing you write and the narrated answer. Say
+turns, never tokens. The monthly allowance lasts as long as the AI narration service runs.
+The game stays fully playable with no turns left, because the engine reads plain
+commands itself. Extra turns can be bought in the app in small packs. Do not print pack
+prices on the campaign page.
+
+How backers receive rewards. After the campaign, each backer gets an email with a
+personal claim link. Pressing it attaches the pledge to their WorldLoom account. Alpha
+backers then download builds from their account page. The Windows installer is not yet
+code-signed, so Windows may show a warning on first run; say so honestly in the risks
+section.
+
+Public commitments. The page must not contradict these.
+
+ • The engine decides every outcome. AI only narrates, and the game works with no AI
+      calls.
+ • AI narration is not live yet. When it is, it is tested, budgeted and bound to engine
+      results.
+ • Saves never train any AI model.
+ • Marketplace: creators keep 80%, and 20% covers costs.
+ • Existing saves keep working across updates.
+
+
+
+                                                                                                  8 / 10
+Story sections, in this order
+
+ 1. The hook: AI story games drift, and this one has a real engine underneath.
+ 2. What makes it different: the world decides outcomes, and attempts can fail.
+ 3. What the money funds: the demo, this stage only, in specific and honest terms.
+ 4. The staged plan: Stage 1 demo in June 2027, then Stage 2 for the full game.
+ 5. Who is building it and why, kept brief.
+ 6. Reward tiers and how AI turns work.
+ 7. Risks: a small studio, an unsigned installer during Alpha, and AI narration still to be
+    built.
+
+Tone. Confident, honest and a little personal. No overpromising. Keep everything about
+the game. Do not mention personal finances, debts or living costs anywhere.
+
+
+Assumptions and sources
+The prices are looked up; the usage figures are Claude's estimates for Ian to review.
+
+ • Tokens per turn (6,500 in, 550 out) is an estimate. No AI narration is wired into
+    WorldLoom yet, so nothing has been measured. Only the engine's data sizes were
+    measured. The estimate should be replaced with real counts from the first Alpha
+    builds before the numbers are printed on a campaign page.
+ • Turns per session (40) and per month (300, 1,000, 3,000) are estimates.
+ • The exchange rate used is CA$1.40 to US$1.00, an assumption that was not looked up.
+ • Card fees of about 30 cents plus 3% and Kickstarter fees of about 8 to 10% are typical
+    figures, not quotes.
+ • Ian chose the tier allowances on 11 December 2026. Ian set the pack prices the same
+    day.
+ • OpenAI's page lists some models at two rates; the lower-priced block was used for
+    Luna and Terra and should be rechecked before relying on those two rows.
+ • Gemini 3.8 Flash is half the listed price until 31 December 2026; the table uses the
+    January 2027 price.
+ • Newer Claude models count about 30% more tokens for the same text than older
+    ones. The estimate already allows for that.
+
+Sources, all read on 11 December 2026:
+
+ • Claude API pricing
+
+
+
+                                                                                              9 / 10
+• OpenAI API pricing
+• Gemini API pricing
+• ElevenLabs API pricing
+• Kickstarter Pledge Manager, found in search but not read in detail
+• Fulcrum Engine: docs/engine/RISE_WORLD_API.md and
+  docs/engine/FREE_TEXT_ENGINE_DESIGN.md , release 3.5.9.8
+
+
+
+
+                                                                       10 / 10
+

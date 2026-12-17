@@ -39,6 +39,29 @@ class DailySummaryTest(unittest.TestCase):
                 self.assertTrue(a // 2 <= b <= a * 2, (m, a, b))
         self.assertEqual(sum(not p['alive'] for p in summ['people'].values()) > 5, False)
 
+    def test_a_trade_makes_a_batch_for_each_hour_of_a_summarised_working_day(self):
+        # found 16 December 2026: a summarised block of several hours made one hour's batch
+        import production
+        results = {}
+        for mode in ('full', 'daily_summary'):
+            w = copy.deepcopy(self.w)
+            if mode != 'full':
+                w['detail'] = mode
+            hid = next(h for h in sorted(w['households']) if people.living(w, h))
+            for q in people.living(w, hid):
+                w['people'][q]['job'] = 'weaver'
+            if not any(b['type'] == 'weaving_shed' for b in w['layout']['buildings'].values()):
+                key = next(iter(w['layout']['buildings']))
+                w['layout']['buildings']['test-shed'] = dict(w['layout']['buildings'][key], type='weaving_shed')
+            people._produce(w, hid, 'yarn', 200_000)
+            people._produce(w, hid, 'barley', 500_000)
+            before = w['production'].get('cloth', 0)
+            people.advance(w, 5 * DAY)
+            results[mode] = w['production'].get('cloth', 0) - before
+            self.assertEqual(production.HOUR, 3600)
+        self.assertGreater(results['full'], 0)
+        self.assertTrue(results['full'] * 7 // 10 <= results['daily_summary'] <= results['full'] * 13 // 10, results)
+
     def test_far_settlements_are_summarised_near_ones_not(self):
         r = region.generate('ds-r', 'hundred', kind='vale')
         n = r['side_cells']

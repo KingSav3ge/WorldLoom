@@ -365,3 +365,12 @@ Built as option 1 each, provisionally, so the verbs can be played; each is one l
   card the user chose.
 - **E3: eat at the next mealtime.** At home the founder eats with the household at its next
   mealtime; away from home they eat from what they carried, at once.
+
+## freetext-3: more words for the rule-based reader (17 December 2026, opt-in)
+
+Asked for by the designer on 17 December 2026 ("Yes"). `freetext-3` is `freetext-2` plus word lists for
+move, take, give, trade, make, work and promise (`data/freetext.json`, `parser.more_verbs`; the lists are
+Claude's, for his review). The lists are tried only on a clause in which the reader finds no other verb and
+no everyday phrase. These verbs stay unsimulated: the reader recognises the attempt and the engine answers
+that it cannot be played yet (or, for move, to choose a place on the map). `freetext-1` and `freetext-2`
+are unchanged. The living-duchy profile `rise-world-3` selects it.

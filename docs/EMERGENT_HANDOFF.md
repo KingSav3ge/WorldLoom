@@ -1,7 +1,7 @@
 # Handoff for directed App development in Emergent
 
 Written 28 November 2026 for continuing WorldWard App development in Emergent.
-WorldWard is a T!DEMARCH Studios product powered by Fulcrum Engine; IRGS is the
+WorldWard is a T!DEMarch Studios product powered by Fulcrum Engine; IRGS is the
 internal initiative and remains in technical paths, schemas and saves.
 
 ## Where the code is

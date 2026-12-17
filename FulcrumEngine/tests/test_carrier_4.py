@@ -138,3 +138,48 @@ class ReliefWorkTest(unittest.TestCase):
 
     def test_earlier_profiles_have_no_relief_work(self):
         self.assertNotIn('relief_work', RS.data()['profiles']['region-settle-4'])
+
+    def test_relief_within_last_months_income(self):
+        """region-settle-9 (proposed 14 December 2026): a month's relief work costs no more than the treasury took in
+        the month before."""
+        import community
+        import people
+        import production
+        if not hasattr(Carrier4Test, 'rw'):
+            Carrier4Test.setUpClass()
+        rw = copy.deepcopy(Carrier4Test.rw)
+        w = rw['places']['a']['world']
+        w['relief_work'] = dict(w['relief_work'], within_income=True)
+        leader = w['governance'].get('leader') or next(
+            q for q, v in sorted(w['people'].items()) if v['alive'] and v['need'] in ('adult', 'adult_heavy'))
+        hungry = [h for h in sorted(w['households']) if w['households'][h]['auto'] and people.living(w, h)
+                  and community._candidate(w, h) and leader not in people.living(w, h)][:4]
+        for hid in hungry:
+            for m in list(w['stocks'][hid]):
+                if materials.data()['materials'].get(m, {}).get('food'):
+                    people._consume(w, hid, m, w['stocks'][hid][m])
+        wage = production.wage(w, 'labourer', 8 * 3600)
+        people._produce(w, 'treasury', 'money', 100 * wage)
+        w['seconds'] = 30 * 86400 + 6 * 3600  # the second month
+        w['treasury_income'] = {'0': 2 * wage}  # last month's income pays two labourers for a day
+        w['community_today'] = {}
+        community._relief(w, leader)
+        self.assertEqual(sum(1 for v in w['community_today'].values() if v == 'relief'), 2)
+        w['community_today'] = {}
+        community._relief(w, leader)  # the month's allowance is spent
+        self.assertEqual(sum(1 for v in w['community_today'].values() if v == 'relief'), 0)
+        self.assertNotIn('within_income', RS.data()['profiles']['region-settle-8']['relief_work'])
+
+    def test_treasury_income_is_counted_only_under_the_rule(self):
+        import people
+        if not hasattr(Carrier4Test, 'rw'):
+            Carrier4Test.setUpClass()
+        rw = copy.deepcopy(Carrier4Test.rw)
+        w = rw['places']['a']['world']
+        hid = next(h for h in sorted(w['households']) if people.living(w, h))
+        people._produce(w, hid, 'money', 10)
+        people._pay(w, hid, 'treasury', 3, 'test due')
+        self.assertNotIn('treasury_income', w)
+        w['relief_work'] = dict(w['relief_work'], within_income=True)
+        people._pay(w, hid, 'treasury', 3, 'test due')
+        self.assertEqual(sum(w['treasury_income'].values()), 3)

@@ -11,7 +11,7 @@ WorldWard host) work.
 - Both apps now show "Coming soon" for Places and do not call the engine for it.
 - Request: add an actor-scoped `places` area (places the character has received records
   about), with the same entry shape as the other areas. When it exists, remove `places`
-  from `COMING_SOON` in `Emergent/frontend/src/pages/Chronicle.jsx` and in
+  from `COMING_SOON` in `frontend/src/pages/Chronicle.jsx` and in
   `mobile/app/chronicle/[cid].tsx`.
 
 ## 2. Readable scene titles

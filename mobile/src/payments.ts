@@ -26,8 +26,18 @@ export async function openHosted(path: string, body: Record<string, unknown> = {
 export const giftUrl = (code: string) => `${BACKEND_URL}/gift/${code}`;
 export const storyUrl = (shareId: string) => `${BACKEND_URL}/api/s/${shareId}`;
 
-export const shareLink = (url: string, title: string) =>
-  Share.share(Platform.OS === "ios" ? { url, message: title } : { message: `${title}\n${url}`, title });
+// Never throws: browsers without navigator.share get the link copied instead; a cancelled share is fine.
+// Returns true when the link was copied, so the caller can say so.
+export async function shareLink(url: string, title: string): Promise<boolean> {
+  try {
+    if (Platform.OS === "web" && typeof navigator !== "undefined" && !(navigator as any).share) {
+      await navigator.clipboard?.writeText(url);
+      return true;
+    }
+    await Share.share(Platform.OS === "ios" ? { url, message: title } : { message: `${title}\n${url}`, title });
+  } catch { /* share sheet dismissed or unsupported */ }
+  return false;
+}
 
 export const money = (n?: number | null, c = "usd") => `$${(n ?? 0).toFixed(2)}${c && c !== "usd" ? ` ${c.toUpperCase()}` : ""}`;
 export const day = (iso?: string | number | null) => (iso ? new Date(typeof iso === "number" ? iso * 1000 : iso).toLocaleDateString() : "");

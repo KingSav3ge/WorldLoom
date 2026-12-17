@@ -30,7 +30,7 @@ export const AdminPayments = ({ items }) => {
             <select value={data.assignments[i.id] || ""} className="h-9 bg-tome border border-line px-2 text-parchment" data-testid={`admin-assign-select-${i.id}`}
               onChange={(e) => run(() => api.put(`/admin/store/${i.id}/creator`, { creator_user_id: e.target.value || null }), "Creator assignment saved")}>
               <option value="">No creator (100% to the studio)</option>
-              {data.creators.map((c) => <option key={c.user_id} value={c.user_id}>{c.name || c.email}{c.charges_enabled ? "" : " (onboarding)"}</option>)}
+              {data.creators.map((c) => <option key={c.user_id} value={c.user_id}>{`${c.name || c.email}${c.charges_enabled ? "" : " (onboarding)"}`}</option>)}
             </select>
           </li>
         ))}

@@ -23,7 +23,7 @@ def running_build():
             version = None
     except (OSError, ValueError, KeyError, TypeError):
         version = None
-    return {'schema_version': 1, 'edition': version, 'classification': 'pre_alpha' if version and version.startswith('3.') else 'unclassified',
+    return {'schema_version': 1, 'edition': version, 'classification': 'pre_alpha' if version and version.startswith(('3.', '4.')) else 'unclassified',
             'app_manifest_sha256': fingerprint(app / 'release.json'),
             'host_source_sha256': fingerprint(app / 'server.py'),
             'engine_manifest_sha256': fingerprint(ENGINE_ROOT / 'release.json'),

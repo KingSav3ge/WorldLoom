@@ -14,7 +14,7 @@ button{border-radius:1px;font-weight:400;min-height:44px}
 .quiet:hover:not(:disabled),.icon-button:hover{background:var(--panel-raised);border-color:var(--bronze)}
 input,select,textarea,pre{color:var(--ink);border:1px solid var(--line);border-radius:1px;background:var(--panel);font-family:var(--interface-font)}
 input,select{min-height:44px}input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
-a{color:var(--accent)}.eyebrow,.rail-label{font:10px/1.6 var(--mono-font);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+a{color:var(--accent)}.eyebrow,.rail-label{font:10px/1.6 var(--mono-font);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}.eyebrow.brand-line{text-transform:none}
 .note{color:var(--muted);font-size:12px;line-height:1.65}.panel,.record-card,.library-campaign{border-radius:1px;border-color:var(--line);background:var(--panel)}
 .text-link{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 0;border:0;background:transparent;color:var(--muted);font-size:12px;text-align:left}
 .text-link:hover{color:var(--accent)}

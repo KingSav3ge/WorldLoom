@@ -29,3 +29,32 @@ User: "Start building a mobile app for WorldLoom"
 
 ## Integrations
 - Reuse the existing backend's auth and AI narration as it already works in the web app.
+
+## Round 3: Claude's hand-offs (user-provided)
+User shared: https://github.com/KingSav3ge/WorldLoom/tree/claude/project-thread-nfzr8m/handoffs/emergent
+The whole folder is copied locally to /app/memory/product/handoffs_emergent/. Start with its README.md and work through the rows in the order it gives.
+- First, finish Round 2: re-run each bug's repro steps and the full app test (not done yet).
+- The engine copy in this workspace is 3.5.9.9. The hand-offs expect the released 4.2.0 engine from `main` of the public repo (https://github.com/KingSav3ge/WorldLoom, tarball: https://github.com/KingSav3ge/WorldLoom/archive/refs/heads/main.tar.gz).
+- Follow the README rules: the engine alone decides outcomes, no secrets in the repo, and where a rule isn't settled, ask (the builder asks E1, who asks Ian).
+- Apply each work order to BOTH the web app (Emergent/frontend) and the phone app (/app/mobile) where it shows something to players.
+- Anything that needs engine building goes as a note in Emergent/plan/ for Claude (user's standing rule).
+
+## S!gnT!de: priority (user decision)
+- User: "Kickstarter goes live at the end of January. I would like S!gnT!de (new spelling) to be built across the Web App, Mobile App, and Website as a singular sign-in protocol."
+- Kickstarter page: https://www.kickstarter.com/projects/worldloom/worldloom-a-world-played-as-a-story
+- The spelling is now **S!gnT!de** (the hand-offs say SignT!de). Use S!gnT!de everywhere players see it.
+- One account across the web app, the phone app and the studio website. Plan: handoffs_emergent/batch-3/ONE_SIGN_IN_PLAN.md.
+- Priority: S!gnT!de and everything that depends on it (backer claim link, saved games following the account) must be ready before the end of January.
+- User: "Website is in the repo, being built by Emergent as well. Same for the Web App". Find the studio website code in the repo and build S!gnT!de into it alongside the web app and the phone app.
+
+## Kickstarter Stage 1 hand-off (user upload, Ian's decisions of 11 Dec 2026)
+Full text: /app/memory/product/kickstarter_stage1.txt (PDF: kickstarter_stage1.pdf). Use it for backer entitlements, turn allowances, packs and the claim link. Settled:
+- Tiers (CA$): 10 Early Supporter (demo, credits name); 20 Founding Player (full game at launch, 400 AI-narrated turns a month); 45 Alpha Access (Alpha builds, 1,200 standard + 30 premium turns a month in year one after narration launches); 90 Storyteller (limit 40); 200 Living Legend (limit 15); 400 Portrait & Place (limit 8). Each tier includes the ones below it.
+- Every buyer gets 400 standard turns a month. Turns refill monthly. Players see "turns", never "tokens". The game stays playable with no turns left.
+- Pack ladder (one-off, never expires, Stripe): standard 1,000/CA$5, 2,500/CA$10, 6,000/CA$20, 14,000/CA$40; premium 160/CA$8, 350/CA$15, 800/CA$30, 1,450/CA$50. Voiced packs come later (not Stage 1).
+- Backer linking: an emailed personal claim link (one-time code), email matching on a confirmed Kickstarter email as backup, and the code can be typed by hand. One pledge attaches to one account. An unclaimed link can be forwarded. A claimed pledge moves only when support re-issues it. Import from Kickstarter's backer report (name, email, tier).
+- Alpha backers download the current installer from their account page, and the app says when a newer build exists.
+- Standard turn = small model (Claude Haiku 5.5). Premium turn = Haiku 5.5 reads, Claude Sonnet 5.5 narrates.
+- Not settled: the campaign launch date (user says the end of January).
+- Backer import, user decision: "admin page but have b". There is an admin page in the web app where Ian uploads the Kickstarter backer report, sends and resends claim emails, and re-issues pledges. There is also a one-time manual way (a script the builder/E1 can run) as a fallback.
+- Defaults (the user said to proceed with best judgment): site URLs come from settings; the default sender, shown as "T!DEMarch Studios"; a 10-character minimum for new passwords; account deletion keeps payment and tax records detached; "T!DEMarch Studios" in legal pages; S!gnT!de always in mixed case.
