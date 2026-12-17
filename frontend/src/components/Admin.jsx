@@ -51,11 +51,22 @@ export default function Admin() {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const activeToken = token;
     sessionStorage.removeItem(TOKEN_KEY);
     setToken("");
     setSignups(null);
+    setPressMessages(null);
     setPassword("");
+    if (activeToken) {
+      try {
+        await axios.post(`${API}/admin/logout`, {}, {
+          headers: { Authorization: `Bearer ${activeToken}` },
+        });
+      } catch {
+        // Local logout remains effective if the server session has already expired.
+      }
+    }
   };
 
   const exportCsv = async () => {
