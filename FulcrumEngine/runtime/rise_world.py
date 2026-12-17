@@ -519,6 +519,14 @@ def act(game, text, request_id, interpretation=None, confirmed=False):
     return rec
 
 
+def read_words(game, text, **reader):
+    """Ask the Claude reader (claude_reader.read) for a reading of the founder's words, as the founder
+    perceives the place they are in. Returns a claude_reader.Reading; nothing in the game changes. Pass
+    `reading.interpretation` to the 'act' command, or nothing when it is None (the rule-based parser reads)."""
+    import claude_reader
+    return claude_reader.read(_world_at(game), _pid_at(game), text, **reader)
+
+
 def _pid_at(game):
     pl = game['player']
     return pl['pid'] if pl['at'] == pl['sid'] else pl.get('visitor_pid')

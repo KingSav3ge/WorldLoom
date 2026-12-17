@@ -395,7 +395,8 @@ def start_idle_watch(server, seconds, poll=2.0):
 def make_server(port=8765, folder=None, *, reference_library=None, reference_error=None,
                 reference_config=None, reference_manifest=None, reference_manifest_pin=None,
                 reference_cache=None, solo_configuration=None, operator_config_path=None,
-                device_link=None, link_config_path=None):
+                device_link=None, link_config_path=None,
+                rise_reader=None, rise_reader_config_path=None):
     references = HistoricalReferences(config=reference_config, manifest=reference_manifest,
         manifest_pin=reference_manifest_pin, cache=reference_cache,
         library=reference_library, error=reference_error)
@@ -428,7 +429,13 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
     from intent_bridge import IntentService
     intents = IntentService(store)
     from living_rise import LivingRiseService
-    living = LivingRiseService(store)
+    if rise_reader_config_path is not None and rise_reader is None:
+        try:
+            from operator_setup import load_reader_configuration
+            rise_reader = load_reader_configuration(rise_reader_config_path, store.folder)
+        except (ValueError, TypeError, OSError):
+            rise_reader = None  # an invalid profile leaves the Engine's own parser reading, as before
+    living = LivingRiseService(store, rise_reader)
     token = secrets.token_urlsafe(32)
     from build_identity import running_build
     build = running_build()
@@ -836,6 +843,7 @@ if __name__ == '__main__':
     parser.add_argument('--check-operator-config', action='store_true')
     parser.add_argument('--link-config', type=Path, default=os.environ.get('WORLDLOOM_LINK_CONFIG'),
                         help="settings for 'Link this computer'; leave unset to keep account linking off")
+    parser.add_argument('--rise-reader-config', type=Path, default=os.environ.get('IRGS_RISE_READER_CONFIG'))
     parser.add_argument('--exit-when-idle', type=int, metavar='SECONDS',
                         help='stop when no WorldLoom page has made a request for this long (30-86400)')
     args = parser.parse_args()
@@ -855,7 +863,8 @@ if __name__ == '__main__':
     from catalog_paths import verify_catalog
     verify_catalog()
     server = make_server(args.port, reference_config=args.reference_config, operator_config_path=args.operator_config,
-                         link_config_path=args.link_config)
+                         link_config_path=args.link_config,
+                         rise_reader_config_path=args.rise_reader_config)
     print(f'IRGS ready at http://127.0.0.1:{server.server_port}', flush=True)
     if args.exit_when_idle is not None:
         if not 30 <= args.exit_when_idle <= 86400:

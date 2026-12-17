@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "4.1.0",
+  "development_edition": "4.1.1",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "3ebf361c436bb31c583e1acca68709ecff86003b3029c98004f4d24726fa18fe"
+      "sha256": "4cb9b65fc94801ca90a11a5e79f60521d16c20a77d0e21bf3fe09567f79488cc"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 8835,
-      "sha256": "faeb81e09f8ac7afc63ad25e6ca2562416c5bd42482e2e51b3fcaf00c5cdf7d1"
+      "bytes": 8578,
+      "sha256": "41f313367be6ab73ecd5b272362a597e7679c6a3aaff29178d319ee312df8abc"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1139,6 +1139,11 @@
       "sha256": "fe84694926471ed4ec8c44564d567432c5a4b51441ef762dcbe284e66841cb49"
     },
     {
+      "path": "FulcrumEngine/data/claude_reader.json",
+      "bytes": 2976,
+      "sha256": "da92eac9084c273c078b19ecc0472dc922b6889c622d6fcf8be04f24e7243237"
+    },
+    {
       "path": "FulcrumEngine/data/clock.json",
       "bytes": 5117,
       "sha256": "c65632abe5d44a77d883121983fc8f9ad8f2f2501edde40f8b393cd585f98f1f"
@@ -1560,8 +1565,8 @@
     },
     {
       "path": "FulcrumEngine/release.json",
-      "bytes": 52718,
-      "sha256": "0724074d791eea837445cbe3f38e9f00fbb1342ea14c72f40628926b91415751"
+      "bytes": 53020,
+      "sha256": "104094dab543314322f5d1eb8a6331c9c88b08f121bf31e213848fd2ab0be5e6"
     },
     {
       "path": "FulcrumEngine/runtime/abilities.py",
@@ -1607,6 +1612,16 @@
       "path": "FulcrumEngine/runtime/chronicle_view.py",
       "bytes": 1517,
       "sha256": "3cbd0e3440c1e76e5308146d54efa27c9673f3a279bafe7e180cb0850173bd2e"
+    },
+    {
+      "path": "FulcrumEngine/runtime/claude_proposals.py",
+      "bytes": 9797,
+      "sha256": "6dfcc1a96cff3cfde7bc72bdfa600746767cc09811465206542b3ca04d69277b"
+    },
+    {
+      "path": "FulcrumEngine/runtime/claude_reader.py",
+      "bytes": 14362,
+      "sha256": "2f5af40c2098253788651b972429006f6ea41c34c133f78b179b71869ea95901"
     },
     {
       "path": "FulcrumEngine/runtime/clock.py",
@@ -1980,8 +1995,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/rise_world.py",
-      "bytes": 40331,
-      "sha256": "8e80804261e3b8b6b3ae69ff3fdd525eb3e2f585e76656ec50c60afeaff24c13"
+      "bytes": 40793,
+      "sha256": "04b3f51551a374beac470714fd80fa72170deba9b19dc72139c85ee3f5f5363c"
     },
     {
       "path": "FulcrumEngine/runtime/routine_format.py",
@@ -2152,6 +2167,16 @@
       "path": "FulcrumEngine/tests/test_chronicle_view.py",
       "bytes": 1524,
       "sha256": "7c4b432664ab9b3c90cf21e78d92ba890200400ad733107559c1d00d7177c603"
+    },
+    {
+      "path": "FulcrumEngine/tests/test_claude_proposals.py",
+      "bytes": 13776,
+      "sha256": "91b60199ef79640a03caaf6ddb89412d555b02accc82ae8160d16ce98018c4f8"
+    },
+    {
+      "path": "FulcrumEngine/tests/test_claude_reader.py",
+      "bytes": 13471,
+      "sha256": "60c8d69b4aa32ae591457befd60988770d4687684ecbf5dac3936d8bb587825e"
     },
     {
       "path": "FulcrumEngine/tests/test_clock.py",
@@ -2701,7 +2726,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "769db3f75d36a6c8dd21448cfef90b9fb41a1484efc1be641dc71bd2d99322fb"
+      "sha256": "0a6acc29270a64cf06c8f2f2438841d434a3fee639cf8678eead65c1c3a893b8"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -2720,8 +2745,8 @@
     },
     {
       "path": "WorldWard/OPERATOR_SETUP.md",
-      "bytes": 4836,
-      "sha256": "a149a4fdcb83a8aaa99e18e824a7be1ce93053d111a05b8034a8c69429522099"
+      "bytes": 7065,
+      "sha256": "ffd6609d2ad31e71e80b768f089323c80837013e7ccf3d9c0396b6effa5b1f9a"
     },
     {
       "path": "WorldWard/PROCESS_BRIDGE.md",
@@ -2760,8 +2785,8 @@
     },
     {
       "path": "WorldWard/assistance.py",
-      "bytes": 18345,
-      "sha256": "0b59e923e69c91ab75cdad4b8a7b537aee1ab1993f5ecd9ef1b112862bc5e735"
+      "bytes": 18350,
+      "sha256": "ebd18806cbc2d76b13c2feac8a4fc0ef0084cd98be63021f636d6b652936ade2"
     },
     {
       "path": "WorldWard/build_identity.py",
@@ -2860,8 +2885,8 @@
     },
     {
       "path": "WorldWard/living_rise.py",
-      "bytes": 15961,
-      "sha256": "1c962839492ba7c003c58e67c379dbbc25e8f4fc73a163afd9a44e55408ae547"
+      "bytes": 17450,
+      "sha256": "2c3bfb7a2804515b1bfb1940192e930dd89ff445143c0873c00a6c31b2218a96"
     },
     {
       "path": "WorldWard/local_presentation.py",
@@ -2875,8 +2900,8 @@
     },
     {
       "path": "WorldWard/operator_setup.py",
-      "bytes": 6559,
-      "sha256": "5cd1201c637849a5114d8f6320025c886821b6066cdccfb39c2e6d7ec37c79e8"
+      "bytes": 9968,
+      "sha256": "4fac3ec169348cea0c9aba2f27c09059ab8cda2271e11da579322f23edba2b37"
     },
     {
       "path": "WorldWard/process_bridge.py",
@@ -2890,8 +2915,8 @@
     },
     {
       "path": "WorldWard/release.json",
-      "bytes": 11263,
-      "sha256": "c09b0409966ced3a6a8d5bc2228b1a62810713cac810840e35b202ca85e478fa"
+      "bytes": 11482,
+      "sha256": "1c5bc83c4320b9bf55ee8826bced1bc355d39cf70f5b130694e7fc78ee136f8f"
     },
     {
       "path": "WorldWard/responses/README.md",
@@ -2905,8 +2930,8 @@
     },
     {
       "path": "WorldWard/server.py",
-      "bytes": 55637,
-      "sha256": "00ca212af04e2ddcf85abbbde43e6a81a8d5db5d62255e8be33c1257f4eafe4f"
+      "bytes": 56287,
+      "sha256": "26c11ccb58c881d41477640b6ab034c0bad88b498d4a7c49319c33bff0e26a5a"
     },
     {
       "path": "WorldWard/start_preview.py",
@@ -3194,9 +3219,19 @@
       "sha256": "eeeac9ed5907a2b8cac8810e129dbb83e02217d12897e8a509377df368238e8d"
     },
     {
+      "path": "WorldWard/tests/test_living_rise_reader.py",
+      "bytes": 7460,
+      "sha256": "cb32fcb8c36be5aeb056e974404b1a5227ed51ad62af2e5105d620d0234a7212"
+    },
+    {
       "path": "WorldWard/tests/test_operator_setup.py",
       "bytes": 13662,
       "sha256": "7da0b1e9cf68b55d36e005a9d607ad174475507edfa4778c2fdde618fa6e15a8"
+    },
+    {
+      "path": "WorldWard/tests/test_operator_setup_claude.py",
+      "bytes": 5308,
+      "sha256": "b4c576a1cc00e9905f219af1fbfee958c6f0e707b38da38a4318ab109d24c716"
     },
     {
       "path": "WorldWard/tests/test_phase_start.py",
@@ -5400,8 +5435,8 @@
     },
     {
       "path": "docs/VERSION_POLICY.md",
-      "bytes": 3204,
-      "sha256": "d971b10ace794996bc6dbc67991ef2cac390742f4de1ac46bd965753f0f8926b"
+      "bytes": 3188,
+      "sha256": "296021d69a58ed17fb82d0ad7a25d2244ee8ea3e6a7491c9abfa5aab919b271e"
     },
     {
       "path": "docs/WORLDLOOM_RENAME_HANDOFF.md",
@@ -5447,6 +5482,11 @@
       "path": "docs/engine/CENTURY_STARTS_IMPLEMENTATION.md",
       "bytes": 7368,
       "sha256": "4a27f030dacc959c963fd834d63f3311357fcae0fa585ec5e5a98f9fd19b95c9"
+    },
+    {
+      "path": "docs/engine/CLAUDE_ADAPTER_REVIEW.md",
+      "bytes": 6300,
+      "sha256": "02493c6072b2d2c61523551a5a6774b14e45b9b9d8dc4a567a5b0c1697cf6fb7"
     },
     {
       "path": "docs/engine/COMMUNICATION_CAPABILITY_API.md",
@@ -5571,7 +5611,7 @@
     {
       "path": "docs/engine/NEEDS_LIST.md",
       "bytes": 42545,
-      "sha256": "b48f8f15153ee78d25ba078cf85494f1d180a1396464b6d7f530f40548fd1460"
+      "sha256": "ce3c1da161144ebcade64782d97f54598e681c4fbbe63962a32e372ac5590642"
     },
     {
       "path": "docs/engine/OFFER_AND_DRAFT_EXTENSION.md",
@@ -5630,8 +5670,8 @@
     },
     {
       "path": "docs/engine/RISE_WORLD_API.md",
-      "bytes": 52742,
-      "sha256": "6540fe72e880480d879e5808b76d6e9d11e4c29f46d694ea68ebf6c5ab6757db"
+      "bytes": 53031,
+      "sha256": "40a24c5a8bfde491b7dd62d071210539896fe0e24b2f4e98243481906730c8a9"
     },
     {
       "path": "docs/engine/SHARED_SYSTEMS_API.md",
@@ -5827,6 +5867,11 @@
       "path": "docs/releases/CHANGES_4_1.md",
       "bytes": 5282,
       "sha256": "8197907d106d68ef27758a7936fd56207555abb9638f449fa6ac00f7155f8b21"
+    },
+    {
+      "path": "docs/releases/CHANGES_4_1_1.md",
+      "bytes": 2225,
+      "sha256": "52716968487b22ed52db2f9df3135af2ddbb9bb2a396e5856c7aa56d015c7791"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",

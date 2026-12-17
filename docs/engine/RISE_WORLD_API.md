@@ -67,6 +67,10 @@ The player's words are an attempt. The app may send its interpreter's reading as
 rule-based parser reads the text. The engine reviews the reading against what the founder can see and own,
 then plays it.
 
+`read_words(game, text, budget=..., model=...)` (16 December 2026, optional) asks the engine's Claude reader
+for that reading and returns a `Reading`: pass its `interpretation` to `act`, or nothing when it is `None`.
+It never changes the game. See `docs/engine/CLAUDE_ADAPTER_REVIEW.md`.
+
 `receipt['result']` for `act`:
 
 | `status` | `committed` | Meaning | What the app shows |

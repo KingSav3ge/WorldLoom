@@ -135,7 +135,7 @@ class SoloService:
         if route is None:  # Existing explicitly injected hosts retain their contract.
             return True, 'explicit_host_configuration'
         from operator_setup import credential_available
-        if not credential_available():
+        if not credential_available(route):
             return False, 'credential_unavailable'
         try:
             from ai_usage import usage_snapshot
