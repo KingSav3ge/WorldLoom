@@ -92,10 +92,10 @@ class WaitlistEntry(BaseModel):
 
 
 class PressContact(BaseModel):
-    name: str
-    outlet: str = ""
+    name: str = Field(min_length=1, max_length=120)
+    outlet: str = Field(default="", max_length=160)
     email: str
-    message: str
+    message: str = Field(min_length=1, max_length=5000)
 
     @field_validator("email")
     @classmethod
@@ -239,6 +239,12 @@ async def admin_login(input: AdminLogin):
     token = secrets.token_urlsafe(32)
     admin_sessions[token] = datetime.now(timezone.utc).timestamp() + ADMIN_SESSION_TTL_SECONDS
     return {"token": token, "expires_in": ADMIN_SESSION_TTL_SECONDS}
+
+
+@api_router.post("/admin/logout", status_code=204)
+async def admin_logout(token: str = Depends(require_admin)):
+    admin_sessions.pop(token, None)
+    return None
 
 
 @api_router.get("/admin/signups")
