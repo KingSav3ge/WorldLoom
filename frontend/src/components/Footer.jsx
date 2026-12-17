@@ -29,6 +29,7 @@ export const Footer = () => (
         <a href="/#waitlist" className="text-slate-400 hover:text-gold transition-colors duration-300">Waitlist</a>
         <a href="/devlog" className="text-slate-400 hover:text-gold transition-colors duration-300">Devlog</a>
         <a href="/press" className="text-slate-400 hover:text-gold transition-colors duration-300">Press</a>
+        <a href="/privacy" className="text-slate-400 hover:text-gold transition-colors duration-300">Privacy</a>
         <a
           href={site.WORLDLOOM_SITE_URL}
           target="_blank"
