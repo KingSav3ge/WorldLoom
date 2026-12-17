@@ -2,7 +2,7 @@ from email_transport import build_email_message, html_to_text
 
 
 def test_html_to_text_extracts_readable_content():
-    assert html_to_text("<h1>Hello</h1><p>World <strong>today</strong></p>") == "Hello\n\nWorld \ntoday"
+    assert html_to_text("<h1>Hello</h1><p>World <strong>today</strong></p>") == "Hello\n\nWorld today"
 
 
 def test_message_contains_text_and_html_alternatives():
