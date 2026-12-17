@@ -18,7 +18,7 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 from starlette.middleware.cors import CORSMiddleware
 
 from emailer import EMAIL_FROM_NAME, send_email
-from email_preferences import append_unsubscribe_token, hash_unsubscribe_token, issue_unsubscribe_token, revoke_unsubscribe_tokens, unsubscribe_lookup
+from email_preferences import append_unsubscribe_token, apply_unsubscribe, issue_unsubscribe_token, update_existing_opt_in
 from security_helpers import safe_csv_cell, session_is_valid
 
 ROOT_DIR = Path(__file__).parent
@@ -204,8 +204,7 @@ async def join_waitlist(input: WaitlistCreate):
     if existing:
         # A checked box is an explicit opt-in, including for an existing waitlist member.
         # An unchecked box never silently changes an existing preference.
-        if input.devlog_updates:
-            await db.waitlist.update_one({"email": input.email}, {"$set": {"devlog_updates": True}})
+        await update_existing_opt_in(db.waitlist, input.email, input.devlog_updates)
         # Do not disclose whether an address is registered or return its passcode.
         return {"already_registered": True, "message": "If this address is already registered, use the Weaver Pass from your original confirmation. Contact the studio through the press page if you need help.",
                 "count": await db.waitlist.count_documents({})}
@@ -270,12 +269,7 @@ async def unsubscribe_devlog(input: dict):
     token = str(input.get("token") or "").strip()
     if not token or len(token) > 200:
         raise HTTPException(400, "Invalid unsubscribe link")
-    token_hash = hash_unsubscribe_token(token)
-    result = await db.waitlist.update_one(
-        unsubscribe_lookup(token_hash),
-        revoke_unsubscribe_tokens(),
-    )
-    if result.matched_count == 0:
+    if not await apply_unsubscribe(db.waitlist, token):
         raise HTTPException(404, "This unsubscribe link is invalid or has already been used")
     return {"ok": True, "message": "You have been unsubscribed from devlog email updates."}
 
