@@ -19,7 +19,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from emailer import EMAIL_FROM_NAME, send_email
 from email_preferences import append_unsubscribe_token, apply_unsubscribe, issue_unsubscribe_token, update_existing_opt_in
-from security_helpers import safe_csv_cell, session_is_valid
+from security_helpers import hash_admin_token, safe_csv_cell, session_is_valid
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -31,7 +31,7 @@ db = client[os.environ['DB_NAME']]
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 SITE_URL = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
 ADMIN_SESSION_TTL_SECONDS = max(300, int(os.environ.get("ADMIN_SESSION_TTL_SECONDS", "3600")))
-admin_sessions: dict[str, float] = {}
+
 
 INDEXES: dict[str, list[IndexModel]] = {
     "waitlist": [
@@ -43,6 +43,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("email", ASCENDING)], name="email"),
         IndexModel([("created_at", DESCENDING)], name="created_at_desc"),
+    ],
+    "admin_sessions": [
+        IndexModel([("token_hash", ASCENDING)], name="token_hash_unique", unique=True),
+        IndexModel([("expires_at", ASCENDING)], name="expires_at_ttl", expireAfterSeconds=0),
     ],
 }
 
@@ -122,10 +126,15 @@ class AdminLogin(BaseModel):
     password: str
 
 
-def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
-    expires_at = admin_sessions.get(cred.credentials)
-    if not session_is_valid(expires_at, datetime.now(timezone.utc).timestamp()):
-        admin_sessions.pop(cred.credentials, None)
+async def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
+    now = datetime.now(timezone.utc)
+    token_hash = hash_admin_token(cred.credentials)
+    session = await db.admin_sessions.find_one({"token_hash": token_hash}, {"_id": 0, "expires_at": 1})
+    expires_at = session.get("expires_at") if session else None
+    if expires_at and expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if not expires_at or not session_is_valid(expires_at.timestamp(), now.timestamp()):
+        await db.admin_sessions.delete_one({"token_hash": token_hash})
         raise HTTPException(401, "Unauthorized")
     return cred.credentials
 
@@ -293,13 +302,19 @@ async def admin_login(input: AdminLogin):
     if not ADMIN_PASSWORD or not secrets.compare_digest(input.password, ADMIN_PASSWORD):
         raise HTTPException(401, "Invalid password")
     token = secrets.token_urlsafe(32)
-    admin_sessions[token] = datetime.now(timezone.utc).timestamp() + ADMIN_SESSION_TTL_SECONDS
+    now = datetime.now(timezone.utc)
+    expires_at = now.timestamp() + ADMIN_SESSION_TTL_SECONDS
+    await db.admin_sessions.insert_one({
+        "token_hash": hash_admin_token(token),
+        "created_at": now,
+        "expires_at": datetime.fromtimestamp(expires_at, tz=timezone.utc),
+    })
     return {"token": token, "expires_in": ADMIN_SESSION_TTL_SECONDS}
 
 
 @api_router.post("/admin/logout", status_code=204)
 async def admin_logout(token: str = Depends(require_admin)):
-    admin_sessions.pop(token, None)
+    await db.admin_sessions.delete_one({"token_hash": hash_admin_token(token)})
     return None
 
 
