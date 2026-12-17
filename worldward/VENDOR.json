@@ -630,7 +630,7 @@
  "omitted": "Historical Grand Archive, reference documents and images, tests, evidence, saves",
  "product": "WorldLoom",
  "schema_version": 1,
- "source_commit": "8d9a0ace7c132fd6d9cb5c9194f6d3b9abcf7925",
+ "source_commit": "3f007d18d7b97dfffe617606e8cc214f29c2f9af",
  "source_repository": "KingSav3ge/WorldLoom",
  "version": "4.2.0"
 }
