@@ -34,10 +34,22 @@ From /app/memory/product/requirements.md: Build a landing page for T!DEMARCH Stu
 - API: health, waitlist join, duplicate handling, invalid email rejection, count — all pass
 - E2E screenshots: hero (1366/768/375), GM prompt interaction, waitlist signup → passcode, footer, realms, manifesto
 
+## Implemented — Round 2 (2026-12-17)
+- T!DEMARCH Studios logo integrated: navbar, footer, favicon (dark edges cropped, served from /public/tidemarch-logo.webp + favicon.png)
+- Nav CTA renamed to "Access the Loom"; nav link "Engine" anchors to showcase
+- Engine Showcase section (#fulcrum): differentiator copy ("real engine under the hood, not just A.I. instructions and the internet") + 14-system tracking grid (people, settlements, animals, finances, relationships, resources, dialogue, inventory, persistent worlds, knowledge, causality, probability, dice/combat, personalities)
+- Welcome email on every NEW waitlist signup via Emergent managed email (EMERGENT_EMAIL_KEY): cinematic dark HTML with Weaver passcode, CTA to SITE_URL/#waitlist; email_sent flag stored + shown on success card
+- Private owner dashboard at /admin: passcode login (ADMIN_PASSWORD in backend/.env, bearer token session), signups table (email/path/passcode/email-sent/time), CSV export via GET /api/admin/export
+- SITE_URL added to backend/.env for email links
+
+## Verified — Round 2 (2026-12-17)
+- Admin login (wrong pass rejected, correct pass returns token), signups list, CSV export — all pass
+- Waitlist signup → welcome email sent (email_sent: true, resend sandbox delivered@resend.dev)
+- Engine showcase renders (14 cards + more tile), logo in nav, "ACCESS THE LOOM" CTA — screenshot confirmed
+
 ## Backlog
 - P0: Replace WORLDLOOM_SITE_URL placeholder with real URL when provided
-- P1: Waitlist admin view / export of signups
-- P1: Email confirmation on signup (Emergent managed email)
+- P1: Owner chooses own admin passcode (currently tidekeeper-9K2M7X test value)
 - P2: Real ambient soundscape for the hero sound toggle
 - P2: SEO meta/OG/sitemap setup (farm-seo-setup skill)
 - P2: Additional studio projects section as they are announced
