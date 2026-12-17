@@ -218,6 +218,45 @@ async def join_waitlist(input: WaitlistCreate):
             "count": await db.waitlist.count_documents({})}
 
 
+@api_router.get("/devlog/feed.xml")
+async def devlog_feed():
+    if not SITE_URL.startswith("https://"):
+        raise HTTPException(503, "The public SITE_URL is not configured")
+    from datetime import datetime
+    from email.utils import format_datetime
+    from xml.sax.saxutils import escape
+    from fastapi.responses import Response
+
+    items = []
+    for post in sorted(DEVLOG_POSTS, key=lambda item: item["date"], reverse=True):
+        if post.get("status") != "published":
+            continue
+        published = datetime.fromisoformat(post["date"]).replace(tzinfo=timezone.utc)
+        post_url = f"{SITE_URL}/devlog/{post['slug']}"
+        items.append(
+            "<item>"
+            f"<title>{escape(post['title'])}</title>"
+            f"<link>{escape(post_url)}</link>"
+            f"<guid isPermaLink=\"true\">{escape(post_url)}</guid>"
+            f"<pubDate>{format_datetime(published, usegmt=True)}</pubDate>"
+            f"<description>{escape(post['summary'])}</description>"
+            "</item>"
+        )
+
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss version="2.0"><channel>'
+        f"<title>{escape(EMAIL_FROM_NAME)} — WorldLoom Devlog</title>"
+        f"<link>{escape(SITE_URL)}</link>"
+        "<description>Release notes and development updates from T!DEMarch Studios.</description>"
+        "<language>en-ca</language>"
+        + "".join(items)
+        + "</channel></rss>"
+    )
+    return Response(content=xml, media_type="application/rss+xml",
+                    headers={"Cache-Control": "public, max-age=900"})
+
+
 @api_router.get("/waitlist/count")
 async def waitlist_count():
     return {"count": await db.waitlist.count_documents({})}
