@@ -15,6 +15,7 @@ import Admin from "./components/Admin";
 import DevlogList from "./pages/DevlogList";
 import DevlogPost from "./pages/DevlogPost";
 import Press from "./pages/Press";
+import Privacy from "./pages/Privacy";
 import Unsubscribe from "./pages/Unsubscribe";
 
 function Landing() {
@@ -73,6 +74,7 @@ function App() {
         <Route path="/devlog" element={<DevlogList />} />
         <Route path="/devlog/:slug" element={<DevlogPost />} />
         <Route path="/press" element={<Press />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/unsubscribe" element={<Unsubscribe />} />
       </Routes>
     </BrowserRouter>
