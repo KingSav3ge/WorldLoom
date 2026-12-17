@@ -1,7 +1,7 @@
 """Standard-library helpers for constructing outbound studio email."""
 import hashlib
 from email.message import EmailMessage
-from email.utils import formataddr, make_msgid
+from email.utils import formataddr
 from html.parser import HTMLParser
 
 
@@ -41,7 +41,7 @@ def build_email_message(
     if idempotency_key:
         digest = hashlib.sha256(idempotency_key.encode("utf-8")).hexdigest()[:24]
         domain = from_email.rsplit("@", 1)[-1]
-        message["Message-ID"] = make_msgid(idstring=digest, domain=domain)
+        message["Message-ID"] = f"<{digest}@{domain}>"
     message.set_content(html_to_text(html) or "Please view this email in an HTML-capable email client.")
     message.add_alternative(html, subtype="html")
     return message
