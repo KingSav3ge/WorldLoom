@@ -112,7 +112,16 @@ def opening_options(state):
              'durations': {'observation_seconds': 20, 'walking_seconds': 45,
                            'shortcut_attempt_seconds': 30, 'delivery_seconds': 10,
                            **({'contact_request_seconds': 15} if pack['id'] == 'quay-contact-decision-v1' else {})},
-             'clock_profiles': clock_profiles(pack)} for pack in packs]
+             'clock_profiles': clock_profiles(pack),
+             'retinue_profiles': retinue_profiles(state)} for pack in packs]
+
+
+def retinue_profiles(state):
+    """The optional retinue rule profiles this dated start can be started with (none where the campaign
+    supplies no retinue)."""
+    import retinue
+    entry = state.get('historical_start', {}).get('entry_id') or state.get('binding', {}).get('entry_id')
+    return retinue.profiles_for() if retinue.campaign(entry) else []
 
 
 def clock_profiles(pack):
@@ -145,6 +154,8 @@ def _clock_rules(character):
 def initialize_opening(world, character, actor_id, reference, *, options=None):
     opening_id = character.get('opening_id')
     day_clock = _clock_rules(character)
+    import retinue
+    retinue_profile = retinue.choice(character, world.s)
     if opening_id in (None, ''):
         return world
     historical_person = character.get('kind') == 'existing'
@@ -232,6 +243,9 @@ def initialize_opening(world, character, actor_id, reference, *, options=None):
     result.s['elapsed_time'] = {'axis': pack['elapsed_axis'], 'seconds': 0, 'source_ref': source}
     if day_clock:
         result.s['day_clock'] = day_clock
+    if retinue_profile:
+        # Opt-in retinue rules (retinue-1): the campaign's retinues, their people and their coin.
+        retinue.install(result, apply, actor_id, retinue_profile, set(pack['places']))
     # The setup explicitly gives this character ongoing inspection of the
     # object in their custody; a place name alone grants no inventory access.
     if not historical_person:

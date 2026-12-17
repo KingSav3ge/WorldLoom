@@ -1,0 +1,70 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-view-words-1",
+ "status": "Added 17 December 2026 for the phone's Household and People screens (batch 3, task M). Every wording here is Claude's, kept for the user to review. None of it is a rule: the words label values the engine already publishes, and no result reads them.",
+ "source_ref": "docs/engine/APP_CONTRACT.md",
+ "note": "Readable words for the fixed code values in the household sheet (fulcrum-household-1) and the people data (fulcrum-people-1). Each code field keeps its code unchanged and gains a sibling field ending in _text. A code with no entry here is shown with its underscores turned to spaces, so a new code can never show as a blank.",
+ "profile": "view-words-1",
+ "words": {
+  "kind": {
+   "footpath_upkeep": "Footpath upkeep",
+   "labour": "Work owed",
+   "grant": "Grant",
+   "move_to_camp": "Move to your camp",
+   "offer": "Offer",
+   "credit": "Credit with the carrier",
+   "wages_owed_by_us": "Wages we owe",
+   "wages_owed_to_us": "Wages owed to us"
+  },
+  "status": {
+   "open": "Open",
+   "offered": "Offered",
+   "accepted": "Accepted",
+   "declined": "Declined",
+   "discharged": "Worked off",
+   "settled": "Settled",
+   "settled_late": "Settled late",
+   "lapsed": "Lapsed",
+   "agreed": "Agreed",
+   "transit": "On the way",
+   "arrived": "Arrived",
+   "withdrawn": "Withdrawn",
+   "superseded": "Replaced",
+   "fulfilled": "Fulfilled",
+   "active": "Active",
+   "bad": "Unpaid"
+  },
+  "ledger_direction": {
+   "in": "Came in",
+   "out": "Went out",
+   "used": "Used"
+  },
+  "obligation_direction": {
+   "you_owe": "You owe",
+   "they_offered": "They offered",
+   "you_offered": "You offered",
+   "granted_to_you": "Granted to you",
+   "they_agreed": "They agreed"
+  },
+  "right": {
+   "camp": "Camp",
+   "temporary_dwelling": "Temporary dwelling"
+  },
+  "standing_event": {
+   "lent_grain": "Lent you grain",
+   "debt_done_on_time": "Work owed done on time",
+   "debt_done_late": "Work owed done late",
+   "deal_lapsed": "Promised work not done in time",
+   "upkeep_overdue": "Footpath upkeep found overdue"
+  },
+  "first_met_how": {
+   "introduced": "Introduced at the start",
+   "household": "Your household",
+   "told": "Spoke to you",
+   "seen": "Seen by you",
+   "reported": "Named in a report",
+   "spoke_to": "You spoke to them",
+   "known": "Known from a record"
+  }
+ }
+}

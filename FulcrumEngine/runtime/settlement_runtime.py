@@ -31,7 +31,16 @@ ACTIONS = [
     ('forage', 'Forage at the clearing', 'One hour of work, possible while hungry: find one portion in the finite wild store.'),
     ('accept_deal', 'Accept Oren\u2019s offer', 'At the commons with Oren: take his grain now and owe the agreed hours of work on his repair.'),
     ('decline_deal', 'Decline Oren\u2019s offer', 'Nothing changes hands; Oren may offer again later.'),
-    ('oren_work', 'Work on Oren\u2019s repair', 'At the commons while you owe Oren work; up to one hour, which also advances his repair.')]
+    ('oren_work', 'Work on Oren\u2019s repair', 'At the commons while you owe Oren work; up to one hour, which also advances his repair.'),
+    # Opt-in reviewed profile rise-needs-4.
+    ('pack_food', 'Pack food', 'At your stores; fill your pack with free grain portions, up to a day\u2019s meals, never the protected seed.')]
+
+
+def actions_for(s):
+    """The action list (id, title, description) in the words this game was started with: the plain
+    descriptions of an opted-in wording profile (wording.py), otherwise the list as it always was."""
+    import wording
+    return wording.actions(s, ACTIONS)
 
 
 def household_of(s, actor):
@@ -199,6 +208,32 @@ def _oren_on(s):
     return _needs_on(s) and 'oren_routine' in s
 
 
+def _pack_on(s):
+    return _needs_on(s) and 'pack_grain_limit' in s['needs_rules']
+
+
+def pack_of(s, actor):
+    """The account of what `actor` carries (rule rise-needs-4), or None when they carry no pack."""
+    account = 'pack:' + actor
+    return account if _pack_on(s) and account in s['stocks'] else None
+
+
+def _move_own(s, key, source, to, quantity):
+    """Move grain between a household's stores and its founder's pack. Nothing is made or used up."""
+    assert type(quantity) is int and 0 < quantity <= s['stocks'][source].get('grain', 0) and key not in s['relief_transfers']
+    s['stocks'][source]['grain'] -= quantity
+    s['stocks'][to]['grain'] = s['stocks'][to].get('grain', 0) + quantity
+    s['relief_transfers'][key] = {'material': 'grain', 'quantity': quantity, 'from': source, 'to': to,
+        'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': s['needs_rules']['source_ref']}
+
+
+def _receiving(s, actor, household, site):
+    """Where grain handed to `actor` goes: the household stores when they are where the actor stands
+    (and always without the pack rule, as before it), otherwise the actor's pack."""
+    pack = pack_of(s, actor)
+    return household if pack is None or s['stock_accounts'][household]['site'] == site else pack
+
+
 def _current_deal(s):
     """Oren keeps at most one live deal with the founder household."""
     live = [(k, d) for k, d in s.get('oren_deals', {}).items() if d['status'] in ('offered', 'open', 'lapsed')]
@@ -303,15 +338,21 @@ def _start(s, household, worker, *, resume=False):
 
 
 def inspect_local(s, actor, at, key):
+    import wording
+    words = wording.of(s)  # opt-in plain wording; None keeps every sentence below as it always was
     site = location(s, actor)
     messages = []
     for project in s['projects'].values():
-        if project['site'] == site:
+        if project['site'] == site and words:
+            messages.append(wording.work_line(words, s['actors'][project['worker']]['name'], project['kind'],
+                                              project['status'], project['worked'], project['duration']))
+        elif project['site'] == site:
             messages.append(f"{s['actors'][project['worker']]['name']}'s {project['kind']} project is {project['status']} ({project['worked']}/{project['duration']} seconds worked).")
     if site == 'clearing' and 'camp' in s['settlements']:
         members = sum(len(s['households'][h]['members']) for h in s['settlements']['camp']['households'])
         places = sum(a['places'] for a in s['assets'].values() if a['site'] == site)
-        messages.append(f'The camp has {members} residents and {places} completed shelter places. Shelter shortage: {max(0, members-places)}.')
+        messages.append(wording.camp_line(words, members, places) if words else
+                        f'The camp has {members} residents and {places} completed shelter places. Shelter shortage: {max(0, members-places)}.')
     if _needs_on(s) and actor in s['needs']:
         # Only the actor's own household members who are here are described.
         household = household_of(s, actor)
@@ -322,6 +363,9 @@ def inspect_local(s, actor, at, key):
             state = [w for w, on in (('hungry', need['hungry']), ('tired', need['worked_since_rest'] >= limit)) if on]
             messages.append(f"{s['actors'][member]['name']}: {' and '.join(state) if state else 'fed and rested'} "
                             f"({need['worked_since_rest'] // 60} of {limit // 60} work minutes since rest).")
+        pack = pack_of(s, actor)
+        if pack and s['stocks'][pack].get('grain', 0):
+            messages.append(f"Your pack holds {s['stocks'][pack]['grain']} grain portion(s).")
         obligation = _open_obligation(s, household)
         if obligation:
             left = max(0, obligation['owed_seconds'] - obligation['discharged_seconds'])
@@ -445,6 +489,13 @@ def _advance(s, seconds, *, causal_at=None):
                 present = [a for a in household['members'] if location(s, a) == s['stock_accounts'][h]['site']]
                 fed = set(present[:delivered // model['grain_per_person']])
                 for member in household['members']:
+                    # Rule rise-needs-4: whoever the stores did not feed eats from their own pack.
+                    pack = pack_of(s, member)
+                    if member not in fed and pack and s['stocks'][pack].get('grain', 0) >= model['grain_per_person']:
+                        _consume(s, pack, 'grain', model['grain_per_person'], f'provision:{end}:{h}:pack:{member}', 'meal from the pack')
+                        fed.add(member)
+                        delivered += model['grain_per_person']
+                for member in household['members']:
                     s['needs'][member]['hungry'] = member not in fed
                     if member not in fed:
                         for project in s['projects'].values():
@@ -526,6 +577,12 @@ def operate_settlement_action(core, s, at, p):
                 _worker_free(s, member); s['actors'][member]['current']['location'] = destination
             s['stock_accounts'][household]['site'] = destination
         message = 'You arrive at the ' + destination + '.'
+        pack = pack_of(s, actor)
+        if pack and s['stock_accounts'][household]['site'] == destination and s['stocks'][pack].get('grain', 0):
+            carried = s['stocks'][pack]['grain']
+            _move_own(s, key + ':unpack', pack, household, carried)
+            reason['facts']['unpacked'] = carried
+            message += f' You put the {carried} grain portion(s) you carried into your stores.'
     elif action == 'found':
         assert site == 'clearing', 'you must be at the clearing'
         assert 'camp' not in s['settlements'], 'your camp is already established'
@@ -608,20 +665,48 @@ def operate_settlement_action(core, s, at, p):
     elif action == 'feed_household':
         assert _needs_on(s), 'the reviewed needs profile is required'
         model = s['settlement_model']
-        assert s['stock_accounts'][household]['site'] == site, 'your household stores must be here'
+        pack = pack_of(s, actor)
         hungry = [a for a in s['households'][household]['members']
                   if location(s, a) == site and s['needs'][a]['hungry']]
-        count = min(len(hungry), max(0, _free(s, household, 'grain')) // model['grain_per_person'])
-        assert count >= 1, 'a hungry member and free grain are required'
-        for member in hungry[:count]:
-            _consume(s, household, 'grain', model['grain_per_person'], f'feed:{key}:{member}', 'eating after a shortfall')
-            s['needs'][member]['hungry'] = False
-        names = ', '.join(s['actors'][a]['name'] for a in hungry[:count])
-        unfed = len(hungry) - count
-        reason = because('fed', eaters=count, each=model['grain_per_person'], unfed=unfed,
+        if pack and s['stock_accounts'][household]['site'] != site:
+            # Rule rise-needs-4: away from the stores, those here eat from the founder's pack.
+            count = min(len(hungry), s['stocks'][pack].get('grain', 0) // model['grain_per_person'])
+            assert count >= 1, 'a hungry member and grain in your pack are required'
+            for member in hungry[:count]:
+                _consume(s, pack, 'grain', model['grain_per_person'], f'feed:{key}:{member}', 'eating from the pack after a shortfall')
+                s['needs'][member]['hungry'] = False
+            names = ', '.join(s['actors'][a]['name'] for a in hungry[:count])
+            unfed = len(hungry) - count
+            reason = because('fed.pack', eaters=count, each=model['grain_per_person'], unfed=unfed, pack_left=s['stocks'][pack]['grain'])
+            message = (f'{names} eat from your pack. {s["stocks"][pack]["grain"]} portion(s) are left in it.'
+                       + (f' {unfed} remain hungry; the pack is empty.' if unfed else ''))
+        else:
+            assert s['stock_accounts'][household]['site'] == site, 'your household stores must be here'
+            count = min(len(hungry), max(0, _free(s, household, 'grain')) // model['grain_per_person'])
+            assert count >= 1, 'a hungry member and free grain are required'
+            for member in hungry[:count]:
+                _consume(s, household, 'grain', model['grain_per_person'], f'feed:{key}:{member}', 'eating after a shortfall')
+                s['needs'][member]['hungry'] = False
+            names = ', '.join(s['actors'][a]['name'] for a in hungry[:count])
+            unfed = len(hungry) - count
+            reason = because('fed', eaters=count, each=model['grain_per_person'], unfed=unfed,
+                             seed=s['households'][household]['seed_reserve'], free_left=max(0, _free(s, household, 'grain')))
+            message = (f'{names} eat from the household stores. The protected seed grain is untouched.'
+                       + (f' {unfed} remain hungry; no free grain is left.' if unfed else ''))
+    elif action == 'pack_food':
+        assert _pack_on(s), 'the reviewed rise-needs-4 profile is required'
+        pack = pack_of(s, actor)
+        assert pack and s['stock_accounts'][household]['site'] == site, 'your household stores must be here'
+        limit = s['needs_rules']['pack_grain_limit']
+        room = limit - s['stocks'][pack].get('grain', 0)
+        assert room > 0, 'your pack is full'
+        taken = min(room, max(0, _free(s, household, 'grain')))
+        assert taken >= 1, 'your stores hold no free grain to pack'
+        _move_own(s, key, household, pack, taken)
+        reason = because('packed', taken=taken, limit=limit, pack=s['stocks'][pack]['grain'],
                          seed=s['households'][household]['seed_reserve'], free_left=max(0, _free(s, household, 'grain')))
-        message = (f'{names} eat from the household stores. The protected seed grain is untouched.'
-                   + (f' {unfed} remain hungry; no free grain is left.' if unfed else ''))
+        message = (f'You pack {taken} grain portion(s). Your pack holds {s["stocks"][pack]["grain"]} of the {limit} it can take. '
+                   'The protected seed grain is untouched.')
     elif action == 'rest':
         assert _needs_on(s), 'the reviewed needs profile is required'
         _worker_free(s, actor)
@@ -678,15 +763,18 @@ def operate_settlement_action(core, s, at, p):
         else:
             members = len(s['households'][household]['members'])
             grain = min(rules['relief_grain_per_member'] * members, store)
+            into = _receiving(s, actor, household, site)
             s['stocks']['steward-store']['grain'] -= grain
-            s['stocks'][household]['grain'] = s['stocks'][household].get('grain', 0) + grain
+            s['stocks'][into]['grain'] = s['stocks'][into].get('grain', 0) + grain
             s['relief_transfers'][key] = {'material': 'grain', 'quantity': grain, 'from': 'steward-store',
-                'to': household, 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
+                'to': into, 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
             owed = -(-grain // 2) * rules['upkeep_seconds_per_two_grain']
             s['relief_obligations'][key] = {'debtor': household, 'creditor': 'steward', 'kind': 'footpath_upkeep',
                 'grain': grain, 'owed_seconds': owed, 'discharged_seconds': 0, 'status': 'open',
                 'shortfall': latest_key, 'created_at': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
-            message = [did('elin', f'Elin lends {grain} grain portions from the commons store, and you carry them to your household stores.'),
+            message = [did('elin', f'Elin lends {grain} grain portions from the commons store, and you carry them to your household stores.'
+                                   if into == household else
+                                   f'Elin lends {grain} grain portions from the commons store, and you put them in your pack.'),
                        said('elin', f'You owe {owed // 3600} hour(s) of footpath upkeep at the clearing. She will give no further relief until it is done.')]
             reason = because('relief.given', 'elin', short=latest['deficit'], members=members, grain=grain,
                              per_member=rules['relief_grain_per_member'], owed_hours=owed // 3600,
@@ -790,16 +878,18 @@ def operate_settlement_action(core, s, at, p):
             message = 'You decline Oren\u2019s offer. Nothing changes hands.'
         else:
             assert _free(s, 'oren-home', 'grain') >= deal['grain'], 'Oren no longer has the grain to spare'
+            into = _receiving(s, actor, household, site)
             s['stocks']['oren-home']['grain'] -= deal['grain']
-            s['stocks'][household]['grain'] = s['stocks'][household].get('grain', 0) + deal['grain']
+            s['stocks'][into]['grain'] = s['stocks'][into].get('grain', 0) + deal['grain']
             s['relief_transfers'][key] = {'material': 'grain', 'quantity': deal['grain'], 'from': 'oren-home',
-                'to': household, 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': deal['source_ref']}
+                'to': into, 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': deal['source_ref']}
             deal['status'] = 'open'
             deal['accepted_at'] = s['elapsed_time']['seconds']
             deal['due_at'] = deal['accepted_at'] + s['needs_rules']['deal_due_seconds']
             reason = because('deal.accepted', grain=deal['grain'], hours=deal['labour_seconds'] // 3600,
                              due_hours=s['needs_rules']['deal_due_seconds'] // 3600)
-            message = ['You accept.', did('oren', f"Oren gives you {deal['grain']} grain portions, and you carry them to your stores."),
+            message = ['You accept.', did('oren', f"Oren gives you {deal['grain']} grain portions, and you carry them to your stores." if into == household else
+                                               f"Oren gives you {deal['grain']} grain portions, and you put them in your pack."),
                        said('oren', f"You owe him {deal['labour_seconds'] // 3600} hours of work on his repair within a day.")]
     elif action == 'oren_work':
         assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
@@ -829,7 +919,12 @@ def operate_settlement_action(core, s, at, p):
     elif action == 'wait_hour':
         delta = _advance(s, 3600, causal_at=at)
         reason = because('waited.full' if delta == 3600 else 'waited.stopped_early', minutes=delta // 60, seconds=delta)
-        message = f'{delta} elapsed seconds pass. You retain control at this process boundary.'
+        import clock, wording
+        if wording.of(s):
+            now = clock.settlement_stamp(s, s['elapsed_time']['seconds'])
+            message = wording.waited(wording.of(s), delta, 3600, now['text'] if now else None)
+        else:
+            message = f'{delta} elapsed seconds pass. You retain control at this process boundary.'
     else:
         message = 'You inspect the local situation.'
         reason = because('looked')
@@ -842,6 +937,8 @@ def validate_settlement(s):
     clock.validate(s)
     import replies
     replies.validate(s)
+    import wording
+    wording.validate(s)
     if 'settlement_model' not in s: return
     assert s['binding']['campaign_profile'] == 'rise'
     assert s['elapsed_time']['axis'] == 'settlement-seconds'
@@ -850,6 +947,13 @@ def validate_settlement(s):
     assert len(all_members) == len(set(all_members)) and set(all_members) <= set(s['actors'])
     assert set(s['stocks']) == set(s['stock_accounts']) and set(s['households']) <= set(s['stocks'])
     for account in set(s['stocks']) - set(s['households']):
+        if account.startswith('pack:'):
+            # Rule rise-needs-4: a pack belongs to its carrier's own household and holds only grain.
+            carrier = s['stock_accounts'][account]['carrier']
+            assert _pack_on(s) and account == 'pack:' + carrier
+            assert carrier in s['households'][s['stock_accounts'][account]['household']]['members']
+            assert set(s['stocks'][account]) == {'grain'} and type(s['stocks'][account]['grain']) is int and s['stocks'][account]['grain'] >= 0
+            continue
         # Only a reviewed institution store may hold stock outside a household.
         assert _needs_on(s) and (account == 'steward-store' or (account == 'wild-store' and _oren_on(s)))
         assert s['stock_accounts'][account]['institution'] in s['organizations']
@@ -928,9 +1032,15 @@ def execute(world, request_id, actor, action, source_ref):
     except (InvalidEvent, AssertionError, KeyError, TypeError, ValueError) as err:
         # The message shown is unchanged. The cause the character could know, if any, travels with the
         # refusal for an app's "why?" (reasons.refusal reads it from the engine check that failed).
-        import reasons
+        # A game with an opted-in wording profile shows that cause in the message itself.
+        import reasons, wording
         refused = InvalidEvent(SAFE_FAILURE)
-        refused.why = reasons.refusal(_refusal_cause(err, refused))
+        why = reasons.refusal(_refusal_cause(err, refused))
+        words = wording.of(world.s)
+        if words:
+            refused = InvalidEvent(wording.refusal(words, ' '.join(why['because']) if why['recorded'] else None))
+            why = reasons.refusal(_refusal_cause(err, refused))
+        refused.why = why
         raise refused from err
     from offline_responses import render_receipt
     return {'event_id': event['id'], 'certificate': certificate,

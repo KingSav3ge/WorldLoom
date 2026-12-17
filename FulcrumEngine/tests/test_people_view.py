@@ -123,7 +123,7 @@ class RisePeopleTests(_NeedsHelpers, unittest.TestCase):
             for o in person['obligations']:
                 self.assertEqual(o['to'], person['id'])
                 if o['id'] in debts:
-                    seen[o['id']] = {k: v for k, v in o.items() if k not in ('direction', 'open')}
+                    seen[o['id']] = {k: v for k, v in o.items() if k not in ('direction', 'direction_text', 'open')}
         self.assertEqual(seen, debts)
         elin = {o['kind']: o for o in people['elin']['obligations']}
         self.assertEqual(elin['grant']['status'], 'accepted')

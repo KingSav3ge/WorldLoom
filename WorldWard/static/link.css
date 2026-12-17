@@ -1,0 +1,11 @@
+.link-main{max-width:640px;margin:0 auto;padding:24px 16px}
+.link-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.link-card p{margin:.6em 0}
+.link-code{font:600 34px/1.2 var(--mono);letter-spacing:.12em;text-align:center;padding:14px;margin:14px 0;
+  background:var(--panel-2);border:1px dashed var(--accent);border-radius:8px;user-select:all}
+.link-address{word-break:break-all;font-family:var(--mono);font-size:13px}
+.link-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.link-actions a.button{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border-radius:6px;
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none}
+.link-problem{color:var(--bad)}
+.link-good{color:var(--good)}

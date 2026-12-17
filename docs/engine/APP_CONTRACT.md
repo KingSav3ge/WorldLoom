@@ -47,7 +47,7 @@ There are three kinds of game. The web and phone apps play the first one today.
 
 | Data set | First Rise (Elin, Oren, the clearing) | Dated starts (1415 and others) | Rise on the living duchy |
 | --- | --- | --- | --- |
-| Household sheet `fulcrum-household-1` | yes | not yet (see the note below) | yes |
+| Household sheet `fulcrum-household-1` | yes | with `retinue-1` (see the note below) | yes |
 | People `fulcrum-people-1` | yes | yes, with fewer records | no (the engine does not yet record whom the founder has met) |
 | Clock `fulcrum-clock-1` | only if the game was started with `clock_profile: "clock-1"` | only if the game was started with `clock_profile: "clock-2"` (see the note below) | always |
 | Receipts with speaker lines | yes | no | no |
@@ -71,9 +71,7 @@ new games, and games already begun keep the rules in their save.
 is to have the household sheet when they are part of someone's household or retinue, when they start a
 household, or when they join one. A character in none of these has no sheet. What a retinue household is
 depends on the campaign, and a member of someone else's retinue sees only what that character knows of it,
-not everything its head owns. This is not built: the dated
-starts keep no households today. When it is built it will use the same `fulcrum-household-1` form, with
-`campaign` saying which game it is, so an app that shows the sheet for the first Rise needs no new screen.
+not everything its head owns. Built on 16 December 2026 as the opt-in profile `retinue-1` (see "Household sheet in dated starts" below): it uses the same `fulcrum-household-1` form, with `campaign` saying which game it is, so an app that shows the sheet for the first Rise needs no new screen.
 
 ## The data sets
 
@@ -102,21 +100,37 @@ result of speaking to Steward Elin or Oren, and a receipt with the same words. W
 nothing is added: no existing field changes. With `"rise-replies-2"` the object also has `parts[]`
 (`kind`, `text`, and `topic` or `pointer`). Details: `RISE_WORLD_API.md`, "Prewritten replies".
 
+**Plain words (added 16 December 2026).** A first Rise started with `"wording_profile": "rise-words-1"`
+keeps every field and shape as it is and changes only words: the descriptions in the action list, the text
+of new results, and the message of a refused attempt, which now gives the reason itself (the same sentence
+as the refusal's `why.because`). Without the setup choice nothing changes. Details: `RISE_WORLD_API.md`,
+"Plain words".
+
 ### Household sheet (`fulcrum-household-1`)
 
 Module `household_view.py`: `settlement_household(state, actor)` in the first Rise (the local host passes it
 on as `view.settlement.household`), `rise_world.household_sheet(game)` in the living duchy.
 
 - Top: `schema`, `campaign` (`rise-settlement` or `rise-world`), `name`, `elapsed_seconds`, `clock` (clock
-  reading or null), `members[]`, `sections`, `ledger`, `animals[]`.
+  reading or null), `members[]`, `sections`, `ledger`, `animals[]`, and `stores` (added 16 December 2026,
+  for 4.1).
 - `members[]`: `id`, `name`, `player`, `here`, `age`, `job`, `needs`, `health`, `stats`, `skills`.
-  - First Rise: `age`, `job`, `health`, `stats`, `skills` are null (no such rules). `needs` is
+  - First Rise: `age`, `job`, `health`, `stats`, `skills` are null (no such rules; `sections.age` and
+    `sections.job` carry the reason for the first two). `needs` is
     `{hungry, tired, soaked, soaked_seconds_left, work_seconds_since_rest, work_seconds_limit}`, or null for
     a member who is not with the founder or in a game without needs rules.
   - Living duchy: `age` and `job` given; `needs` is `{yesterday, days_starving}`; `health` is
     `{state, injuries[]}` with each injury `{where, severity, healing, days_since}`; `stats` and `skills`
     are tables of whole numbers, 0 to 100.
-- `sections`: `health`, `skills`, `ledger`, `animals`, each `{available, note}`.
+- `sections`: `health`, `skills`, `ledger`, `animals`, and (added 16 December 2026, for 4.1) `stores`,
+  `age`, `job`, each `{available, note}`. In the first Rise `age` and `job` are not available, with a note
+  to show beside the empty fields.
+- `stores` (added 16 December 2026, for 4.1): what the household holds. `site`, `site_name`, `founder_here`
+  (all null in the living duchy), `items[]`, `carried[]`.
+  - `items[]`: `material`, `quantity`, `unit`, `text`, `free`, and `set_aside[]`, each `why` (`seed` or
+    `work`), `why_text`, `quantity`, `text`.
+  - `carried[]`: `by`, `by_name`, `here`, `food_limit`, `items[]` (as above). Filled only in a first Rise
+    started with the pack rule `rise-needs-4`; otherwise an empty list.
 - `ledger.money`: `{coins, text}`, or null in the first Rise (no coin).
 - `ledger.debts[]`: always `id`, `kind`, `status`, `to`, `to_name`.
   - First Rise: also `for` (`{material, quantity, unit}`), `owed_seconds`, `done_seconds`, `left_seconds`,
@@ -127,6 +141,37 @@ on as `view.settlement.household`), `rise_world.household_sheet(game)` in the li
   and `text`.
 - `animals[]`: `{kind, count, adults, young}`. Always empty in the first Rise, with
   `sections.animals.available` false.
+
+- **Plain words beside the codes (`view-words-1`, added 17 December 2026 for the phone's Household
+  screen).** `ledger.debts[]` gains `kind_text` and `status_text`, and `ledger.entries[]` gains
+  `direction_text`: the same value as `kind`, `status` and `direction` in words a player can read
+  ("Footpath upkeep", "Worked off", "Came in"). The codes are unchanged. The words come from
+  `data/view_words.json`; a code with no entry there is given with its underscores turned to spaces, never
+  blank. An app should show the `_text` field and keep the code for its own logic. All of the wording is
+  Claude's, listed in that file for the designer to review; changing a wording there is not a change of
+  shape.
+
+### Household sheet in dated starts (`fulcrum-household-1`, since the opt-in profile `retinue-1`)
+
+Module `retinue.py`: `household_sheet(state, actor)`. It returns null when the character is in no retinue and
+keeps no household, or when the game was started without `retinue_profile`. Otherwise it is the same field set
+as above with `campaign` `core`, and these additions (allowed under rule 1):
+
+- `household_kind`: `retinue` or `own`.
+- `keep`: null for an own household; for a retinue member `{organisation, organisation_name, post,
+  year_of_service, wage_farthings_per_day, food, gear, coin_known}` (`coin_known` is null until the character
+  is shown or told).
+- `not_known[]`: plain names of the parts the character does not know, and `not_known_text` ("not known").
+  An app shows these words for those parts and never an empty list as if it were a fact.
+- `members[]` lists the character and only the members they have met. `age`, `needs`, `health` and `stats`
+  are null (no such rules in dated starts); `skills` is given for the character alone.
+- `ledger.debts[]` may hold `kind` `wages` with `owed_farthings` and `owed_text` (wages owed to the character).
+
+The actions are `retinue.options(state, actor)` and `retinue.execute(world, event_id, actor, action, ref)`
+with `action.kind` `retinue_action` and `action.do` one of `ask_to_join`, `wait`, `draw_pay`,
+`start_household`. Each result has `outcome` (`summary`, `lines[]`, `kind`, `status`, `elapsed_seconds`,
+`elapsed_total`, and `clock` and `began_clock` in a clocked game). Opening options list the available
+profiles under `retinue_profiles`.
 
 ### People (`fulcrum-people-1`)
 
@@ -155,6 +200,12 @@ Module `people_view.py`: `people(state, actor)`. The local host passes it on as 
   `fulcrum-people-1`. An app must treat a null here as "not recorded".
 - Since edition 4.0 an obligation's `since_seconds` is always a whole number in the first Rise: agreements
   made by talking (the founding grant, Oren's agreement to move) now carry the time of that talk.
+
+- **Plain words beside the codes (`view-words-1`, added 17 December 2026 for the phone's People screen).**
+  `people[]` gains `first_met_how_text`; each obligation gains `kind_text`, `status_text` and
+  `direction_text`, and a `grant` also gains `rights_text[]` and `suspended_rights_text[]` (one entry for each
+  entry of `rights` and `suspended_rights`, in the same order); each relationship event gains `event_text`
+  ("Lent you grain"). The codes are unchanged, and the rule is the same as for the household sheet above.
 
 ### Receipts with speaker lines (first Rise)
 
@@ -293,13 +344,38 @@ Module `rise_world.py`. Only the local app reaches these today.
     `target`, `instrument`, `hours`, `status`, `reason`, `facts[]`), `said[]`, `hopes[]`, `rules` (which
     free-text rules were in force).
 
+### A saved game between devices (`fulcrum-carry-1`, added 17 December 2026)
+
+Module `save_carry.py`. For any kind of game. The engine knows no account and no network: the app moves the
+file and acts on the answers. The calls are described in RISE_WORLD_API.md ("A saved game between devices").
+
+- **saved-game identity** (`fulcrum-save-identity-1`; from `new_identity`, `stamp`, `received`,
+  `second_save`): `schema`, `playthrough_id`, `game_id`, `copy_id` (32 letters and digits each), `device`
+  (the name the app gave, for showing only), `created_at` (real date and time, UTC, as
+  `2026-12-17T01:08:27Z`), `revision` (how many times this game has been saved with new content; 0 before
+  the first stamp), `saved_at` (the real date and time of the last save, or null before the first stamp),
+  `progress_seconds` (how far the game's own clock has run, if the app said; else null), `content` (the
+  fingerprint of the save the card describes, or null before the first stamp), `history[]` (fingerprints of
+  earlier saves, oldest first), `second_save_of` (null, or `game_id`, `copy_id`, `revision`, `content` of the
+  game it parted from). An app stores the card whole beside the game and hands it back whole.
+- **packed save summary** (`inspect(file)` and the first value of `unpack(file)`): `schema`, `name`, `kind`,
+  `edition` (text the packing app supplied), `packed_at`, `identity` (the card), `parts[]` (`name`, `bytes`).
+- **copy comparison** (`compare(mine, theirs)`): `schema`, `relation` (`same`, `ahead`, `behind`,
+  `different-paths`, `different-games`), `take` (`mine`, `theirs`, or null when there is nothing to choose),
+  `offer_second_save` (true when the copy not taken holds play the other lacks), `decided_by` (`identity`,
+  `fingerprint`, `continuation`, `saved_at`, `progress`, `revision`), `reason` (a sentence for the player),
+  `mine` and `theirs` (each `copy_id`, `device`, `saved_at`, `revision`, `progress_seconds`).
+- **A refused file** is a `CarryError` with `code` (`foreign`, `damaged`, `too_new`, `too_large`), `text`
+  (a sentence for the player) and `detail` (for a log). Nothing is unpacked from a refused file.
+
 ## What is not promised
 
 - **The local host's own wrapping.** `view.settlement`, `view.scene`, the Chronicle areas and the host's
   result envelope are built in the app repository (`WorldWard/rise_campaigns.py`, `gameplay_views.py`,
   `history_views.py`). The engine promises what it hands the host, listed above; the host's own fields
   belong to the app's side.
-- **The inside of a save file.** Apps read views, never the save.
+- **The inside of a save file.** Apps read views, never the save. The packed file of `fulcrum-carry-1` is made and
+  opened only by the engine's calls; its inner layout may change under a new format number.
 - **The wording of sentences.** `text`, `note`, `when` and `question` are the engine's own words and may be
   improved. An app must not search them for meaning; the structured fields carry the facts.
 - **Which ids, materials, jobs or kinds exist.** New materials, verbs, obligation kinds and what-happened

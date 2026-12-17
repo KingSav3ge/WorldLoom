@@ -7,6 +7,9 @@ Claude's, for review. Nothing here uses chance. Tools already wear out under too
 
 custom-2 (the user, 15 December 2026, "Miller's toll and dearer ale"): bakers bring grain to the mill and the miller
 keeps 1 part in 16; ale sells at 0.6 farthings a litre.
+
+custom-3 with carrier-7 (the user, 16 December 2026, "Carriers sell town goods, and B"): carriers buy cloth, leather
+and ale in towns and sell them in the smaller places at 20% more; only families with 90 days of coin buy bread and ale.
 """
 import json
 from functools import lru_cache
@@ -262,6 +265,110 @@ def milling(w, spec):
                           f'custom-2 (user, 15 December 2026): the miller keeps 1 part in {spec["toll_one_in"]} of '
                           f'grain brought to the mill, {materials.display(g, toll)} here', kind='milled', grams=grams,
                           toll=toll, baker=hid)
+
+
+# ---------------------------------------------------------------- the carrier's town goods (carrier-7, custom-3)
+
+def _makes(w, hid, material):
+    import production
+    jobs = {proc['job'] for proc in production.data()['processes'].values() if proc.get('output') == material}
+    return any(w['people'][q]['job'] in jobs for q in _p().living(w, hid))
+
+
+def sell_to_carrier(w, hid, terms):
+    """A household that makes cloth, leather or ale sells the carrier what it has beyond its own needs, while the
+    cart has room. Returns the coin earned."""
+    P = _p()
+    import feasts
+    prof = profile(w) or {}
+    earned = 0
+    for material in sorted(terms['room']):
+        room = terms['room'][material]
+        have = w['stocks'][hid].get(material, 0)
+        if room <= 0 or have <= 0 or not _makes(w, hid, material):
+            continue
+        if 'food' in materials.data()['materials'][material]:
+            keep_days = (prof.get('bought_food') or {}).get('maker_keeps_days', 30)
+            spare_kcal = P.food_kcal(w, hid) - keep_days * P.daily_need(w, hid)
+            spare = min(have - feasts.reserved(w, hid).get(material, 0),
+                        materials.grams_for_kcal(material, max(0, spare_kcal)))
+        else:
+            wear = prof.get('wear') or {}
+            per_year = wear.get('g_per_person_per_year', {}).get(material, 0)
+            spare = have - len(P.living(w, hid)) * per_year * wear.get('buy_up_to_days', 0) // wear.get('year_days', 365)
+        take = min(spare, room)
+        if take <= 0:
+            continue
+        purse = w['stocks']['trader'].get('money', 0)
+        pay = P._price(w, material, take) * terms['pay_percent'] // 100
+        if pay > purse:
+            take = min(take, P._quantity_for(w, material, purse * 100 // terms['pay_percent']))
+            pay = P._price(w, material, take) * terms['pay_percent'] // 100
+        if take <= 0 or pay <= 0 or pay > purse:
+            continue
+        P._move(w, hid, 'trader', material, take, 'sold to the carrier')
+        P._pay(w, 'trader', hid, pay, 'sold to the carrier')
+        P.market_tax(w, hid, pay)
+        terms['room'][material] -= take
+        earned += pay
+        _stat(w, f'sold_to_carrier_{material}', take)
+    return earned
+
+
+def _from_cart(w, hid, material, want, percent, why):
+    P = _p()
+    take = min(want, w['stocks']['trader'].get(material, 0))
+    if take <= 0:
+        return 0
+    purse = w['stocks'][hid].get('money', 0)
+    cost = P._price(w, material, take) * percent // 100
+    if cost > purse:
+        take = min(take, P._quantity_for(w, material, purse * 100 // percent))
+        cost = P._price(w, material, take) * percent // 100
+    if take <= 0 or cost > purse:
+        return 0
+    P._move(w, 'trader', hid, material, take, why)
+    P._pay(w, hid, 'trader', cost, why)
+    _stat(w, f'bought_from_carrier_{material}', take)
+    return take
+
+
+def buy_from_carrier(w, hid, terms):
+    """At the carrier's call in a smaller place: cloth and leather by the wear rule, and a week's ale for a family
+    with the coin."""
+    P = _p()
+    prof = profile(w)
+    if not prof or not prof.get('from_carrier'):
+        return
+    living = P.living(w, hid)
+    stock = w['stocks'][hid]
+    if not living or stock.get('money', 0) <= 0:
+        return
+    wear_spec = prof.get('wear')
+    got = {}
+    if wear_spec and P.food_days_x10(w, hid) >= wear_spec['keep_food_days'] * 10:
+        year = wear_spec['year_days']
+        for material, per_year in wear_spec['g_per_person_per_year'].items():
+            if material not in terms['goods']:
+                continue
+            if stock.get(material, 0) * year >= len(living) * per_year * wear_spec['buy_when_below_days']:
+                continue
+            want = len(living) * per_year * wear_spec['buy_up_to_days'] // year - stock.get(material, 0)
+            got[material] = _from_cart(w, hid, material, want, terms['percent'], f'bought {material} from the carrier')
+    food = prof.get('bought_food')
+    if food and 'ale' in terms['goods']:
+        adults = sum(1 for q in living if w['people'][q]['need'] in food['adult_needs'] and q not in w['away'])
+        daily = adults * food['ale_ml_per_adult_per_day']
+        cost = P._price(w, 'ale', daily) * terms['percent'] // 100 if daily else 0
+        if cost and stock.get('money', 0) >= cost * food['min_coin_days']:
+            want = daily * terms['ale_days'] - stock.get('ale', 0)
+            got['ale'] = _from_cart(w, hid, 'ale', want, terms['percent'], 'bought ale from the carrier')
+    bought = {m: q for m, q in got.items() if q}
+    if bought:
+        P._record(w, living[0], 'bought ' + ', '.join(materials.display(m, q) + ' of ' + m for m, q in sorted(bought.items()))
+                  + ' from the carrier',
+                  f'carrier-7 and custom-3 (user, 16 December 2026): the carrier sells town goods in the smaller '
+                  f'places at {terms["percent"]}% of the published price', kind='bought_from_carrier', goods=bought)
 
 
 def day(w):

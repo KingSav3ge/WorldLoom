@@ -43,7 +43,7 @@ function stashDraft(){const key=draftKey();if(key)writeLocal(key,$('#declaration
 function loadDraft(){const key=draftKey();$('#declaration').value=key?readLocal(key,''):'';transportPending=pendingKey()?readLocal(pendingKey()):null;loadSoloAttempt();}
 function receivedCivilTime(){const civil=current?.start_context?.civil_time||current?.campaign_time?.civil;return civil?.status==='received_initial_checkpoint'&&civil.current_calendar_binding===false?civil:null;}
 function displayTime(){
- if(current?.settlement)return current.settlement.opening_date+' · '+riseElapsedLabel(current.settlement.elapsed_seconds)+' since arrival';
+ if(current?.settlement)return current.settlement.opening_date+' · '+(current.settlement.clock?riseClockLabel(current.settlement.clock):riseElapsedLabel(current.settlement.elapsed_seconds)+' since arrival');
  const civil=receivedCivilTime();if(civil)return `${civil.date} · ${label(civil.calendar)} · ${civil.precision} precision · ${civil.time||'hour unknown'}`;
  const time=current?.campaign_time||{};return [time.date||time.calendar_date||(time.day!==undefined?'Day '+time.day:null),time.time||'time unknown',time.precision&&time.precision!=='exact'?time.precision:null].filter(Boolean).join(' · ');
 }

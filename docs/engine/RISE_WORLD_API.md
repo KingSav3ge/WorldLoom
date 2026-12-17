@@ -158,11 +158,14 @@ meaning would get a new schema name.
 | `campaign` | `rise-world` or `rise-settlement` |
 | `name`, `elapsed_seconds` | the household's name; the game's clock |
 | `members[]` | `id`, `name`, `player`, `here` (with the founder now, or at home in the living duchy), `age`, `job`, `needs`, `health`, `stats`, `skills` |
-| `sections` | `health`, `skills`, `ledger`, `animals`: each `{available, note}`. When `available` is false the campaign's rules have no such thing; show the `note` and not an empty list |
+| `sections` | `health`, `skills`, `ledger`, `animals`, and since 16 December 2026 `stores`, `age`, `job`: each `{available, note}`. When `available` is false the campaign's rules have no such thing; show the `note` and not an empty list |
 | `ledger.money` | `{coins, text}` (farthings and the readable sum), or `null` where the campaign has no coin |
 | `ledger.debts[]` | what the household owes or is owed (below) |
 | `ledger.entries[]` | goods and coin in and out, oldest first, the newest `limit` of them (`limit=0` gives all); `entries_total` counts them all |
 | `animals[]` | `{kind, count, adults, young}` for each kind the household keeps |
+| `stores` (added 16 December 2026) | what the household holds: `site`, `site_name` (where the stores are; `null` in the living duchy, where they are at home), `founder_here` (the founder stands at the stores; `null` in the living duchy), `items[]` and `carried[]` |
+| `stores.items[]` | `{material, quantity, unit, text, set_aside[], free}`: `quantity` is everything of that material the household has in its stores, in whole base units, and `text` the same in words. `set_aside[]` is the part spoken for, each `{why, why_text, quantity, text}` with `why` `seed` or `work`; `free` is the rest |
+| `stores.carried[]` | one entry for each member who carries a pack (the first Rise under `rise-needs-4`; otherwise empty): `{by, by_name, here, food_limit, items[]}`, items as above. What is carried is not counted in `stores.items[]` |
 
 What each game fills in:
 
@@ -171,13 +174,21 @@ What each game fills in:
 | `members[].health` | `{state: well, weak or ill, injuries: [{where, severity, healing, days_since}]}` | `null` (no health rules) |
 | `members[].stats`, `.skills` | the person's stats and skills, 0 to 100 | `null` (no such rules) |
 | `members[].needs` | `{yesterday: fed, underfed..., days_starving}` | for members who are with the founder: `{hungry, tired, soaked, soaked_seconds_left, work_seconds_since_rest, work_seconds_limit}`; `null` for members elsewhere and without a needs profile |
-| `members[].age`, `.job` | given | `null` |
+| `members[].age`, `.job` | given | `null`: the first Rise keeps no ages or jobs, and `sections.age` and `sections.job` say so (`available` false, with a note to show) |
+| `stores` | every material the household has (coin is in `ledger.money`), with the seed store as `set_aside`; `unit` is `g`, `ml` or `piece` | grain, timber and axe, with the protected seed and the inputs of work under way as `set_aside`; `unit` is the campaign's word (`portions`, `prepared bundles`, `serviceable tools`) |
 | `ledger.debts[]` | credit with the carrier (`kind: credit`, `owed_coins`, `owed_text`, `status: open or bad`); wages owed (`wages_owed_by_us`, `wages_owed_to_us`, `owed_barley_g`, `owed_text`) | relief owed to Elin (`kind: footpath_upkeep`) and work owed to Oren (`kind: labour`): `to`, `to_name`, `for` (the grain received), `owed_seconds`, `done_seconds`, `left_seconds`, `status`, `since_seconds`, `due_seconds`. An offer from Oren appears (`status: offered`) only once the founder has heard it |
 | `ledger.entries[]` | `{id, at_seconds, day, direction: in or out, material, quantity, text, with, with_name, why}`; moves between the household's own stores are left out | `{id, at_seconds, direction: in, out or used, material, quantity, unit, with, with_name, why}`: grain lent, foraged and traded, and what the household ate or built with |
 | `animals[]` | the household's herds | always empty, with `sections.animals.available` false |
 
-Stores stay where they were: `household(game)['stock']` in the living duchy and `view.settlement.inventory` in
-the first Rise.
+The older places for stores still work: `household(game)['stock']` in the living duchy and
+`view.settlement.inventory` in the first Rise. New screens should read `stores` from the sheet.
+
+**The pack rule (`rise-needs-4`, 16 December 2026).** A first Rise started with `needs_profile:
+"rise-needs-4"` has one more action, `pack_food` ("Pack food"), and the founder's pack appears in
+`stores.carried[]`. Grain received or eaten from the pack is in `ledger.entries[]` like any other; moves
+between the stores and the pack are not income and are left out. The action is listed in every first Rise
+and refused in games started under earlier rules, like the other rule-bound actions. The rule itself is in
+NEEDS_AND_RELIEF_RULES.md.
 
 ## The first Rise: latest provision and who is speaking (11 December 2026)
 
@@ -222,6 +233,15 @@ grain and setting out for the camp; a household member starting the shelter when
 conditions spoken alongside a deed stay `reported`. Which sentence is a deed and which is speech is the
 engine developer's labelling, not a game rule: it changes no outcome and no wording. Receipts recorded before
 13 December keep the labels they were saved with.
+
+### Plain words beside the codes (`view-words-1`, 17 December 2026)
+
+Fields of the household sheet and the people view whose value is one of a fixed list of codes also carry
+the same value in words, in a sibling field ending in `_text`: `kind_text`, `status_text`,
+`direction_text`, `rights_text[]`, `suspended_rights_text[]`, `event_text`, `first_met_how_text`. The words
+are in `FulcrumEngine/data/view_words.json` (module `view_words.py`). They are labels only: the codes are
+unchanged and no rule reads the words. The wording is Claude's and is kept for the designer to review. The
+full field list is in `APP_CONTRACT.md`.
 
 ## People view (`fulcrum-people-1`, 13 December 2026)
 
@@ -547,3 +567,132 @@ Not covered yet: dated starts (1415 and others), and things that happen in the l
 player's command (a death, a birth, the carrier's news in `what_happened`). Those keep their records in the
 settlement's own decision log, which holds more than one character could know, so publishing them needs a
 rule on what a character may learn of other people's reasons.
+
+## Plain words (first Rise, `rise-words-1`)
+
+Added 16 December 2026 (batch 3 task J). Opt-in: send `"wording_profile": "rise-words-1"` in the setup
+choices when a first Rise is created (beside `clock_profile` and `reply_profile`). The words are copied
+into the review (`wording_setup`) and the save (`wording_rules`). A game started without it can never gain
+them later and reads exactly as before; receipts already stored are never rewritten.
+
+With the profile, shapes and fields are unchanged and only text differs:
+
+- **Refusals say why.** The message of a refused attempt is the reason the character could know, followed
+  by "Nothing changed and no time passed." (for example "You need to be at the clearing. Nothing changed
+  and no time passed."). The reason is the sentence the refusal already carried in `why.because`
+  (`fulcrum-reasons-1`, `data/reasons.json`, `refusals`). A cause the character could not know gives one
+  fixed line that says so. Show the message as it is.
+- **No bare seconds.** Work is described by the time left in hours and minutes ("Oren’s repair is under
+  way (8 hours 25 minutes of work left)."), and letting time pass gives the span and the clock time ("49
+  minutes pass, and then time stops because something has come due. It is now 12:00."). The clock time is
+  only added in a game with a clock.
+- **No engine wording.** Speech is shown as "You say:" and the words; the action list has plain
+  descriptions (`settlement_runtime.actions_for(state)`; the ids and titles are unchanged).
+
+The words live in `data/wording.json` and are read by `runtime/wording.py`. They decide nothing.
+
+## What an app sends to start a first Rise today (edition 4.1, 17 December 2026)
+
+Batch 4 task N. A first Rise plays by the current rules only when the app asks for them at creation.
+Send all four in the setup choices, beside the player's own choices:
+
+    "needs_profile": "rise-needs-4", "clock_profile": "clock-1",
+    "reply_profile": "rise-replies-2", "wording_profile": "rise-words-1"
+
+Each is opt-in and copied into the save, so a game keeps the rules it began with; a game started without
+them, and every earlier save, is unchanged. Nothing new was added to the engine for this.
+
+The local host (the Windows app) does this from edition 4.1: its setup screen asks the host for a new game
+(`"new_game": true` beside `choices` on `/api/rise/preview`) and the host fills in whichever of the four
+the player did not choose (`rise_campaigns.NEW_GAME_PROFILES`; the player may still pick an earlier needs
+set, or none). A request without `new_game` is reviewed exactly as sent. The host's view then carries:
+
+| Field | From |
+| --- | --- |
+| `view.settlement.actions[]` | `settlement_runtime.actions_for(state)`: the plain descriptions under a wording profile, otherwise the list as it always was |
+| `view.settlement.clock` | `clock.of_settlement(state)`: the time now (`fulcrum-clock-1`); null without a clock |
+| `view.settlement.provision.at_clock` | `clock.settlement_stamp(state, at)`: the time of the latest meal; null without a clock |
+| `view.settlement.household` | `household_view.settlement_household(state, actor)`, as before: `stores`, the pack, and the `_text` words |
+
+Every app should read the action list through `actions_for(state)` and never from `ACTIONS` directly.
+
+## A saved game between devices (`fulcrum-carry-1`, 17 December 2026)
+
+Module `runtime/save_carry.py`, settings in `data/save_carry.json`. For every kind of game (the first Rise,
+dated starts, Rise on the living duchy): the engine never reads inside the save it carries.
+
+The rule is Ian's (16 December 2026, LIVING_WORLD_DESIGN.md "Games between devices"): devices sync by hand or
+by a per-device auto-sync setting; the newest dated save takes precedence and the player is offered the other
+copy as a second save. On 16 December 2026 (9:10 PM Halifax) he confirmed that "newest" is the real date and time of the last
+save. The engine's part is below. Accounts, the server, the sync button and the auto-sync setting are the
+apps'. The engine uses no network and no secret.
+
+**A save is a set of named parts**: `{part name: bytes}`, whatever the app keeps for one game. The local host
+keeps a record and, for the living duchy, the engine's game file, so its parts are `record.json` and
+`game.json.gz`. A web app that keeps a game as one stored document has one part. `read_parts(folder or
+{name: path})` and `write_parts(parts, folder)` are helpers for files on disk. Part names use letters, digits,
+dot, dash and underscore.
+
+**The identity card** (`fulcrum-save-identity-1`) is kept by the app beside the game, whole.
+
+| Call | When | Gives |
+|---|---|---|
+| `new_identity(now=None, device='')` | a game is created, or an older save first meets syncing | a new card: its own playthrough, game and copy ids |
+| `stamp(card, parts, saved_at=None, progress_seconds=None)` | at every save (or at least before packing, with the save's real time) | the card with the date, the save count and the save's fingerprint. Stamping unchanged content changes nothing |
+| `received(card, device='')` | a packed game has been unpacked on another device | the same game with a copy id of its own |
+| `second_save(card, existing_second_saves, device=None)` | the player keeps the copy that lost | a card for a game of its own in the same playthrough (new game id, same playthrough id, same date), or `None` when the playthrough is at its limit |
+
+Dates are real time in UTC, whole seconds, from the device's clock unless the app passes one.
+`progress_seconds` is the game's own elapsed seconds (`clock_now(game)['elapsed_seconds']`, or the first
+Rise's elapsed seconds); it is carried and shown, and decides nothing under the adopted rule.
+
+**One checked file.**
+
+- `pack(parts, card, name='', kind='', edition='', packed_at=None)` gives the file's bytes. The card must have
+  been stamped for exactly these parts, so a card cannot travel with a save it does not describe.
+  `pack_file(path, parts, card, ...)` writes it. Suggested file ending: `.worldloom-save` (Claude's choice).
+- `unpack(file bytes)` checks everything and gives `(summary, parts)`. `inspect(file bytes)` runs the same
+  check and gives only the summary. `unpack_file(path)` reads from disk.
+- A file is refused with a `CarryError` (`code`, `text` for the player, `detail` for a log) when it is not a
+  WorldLoom saved game (`foreign`), when any byte of the save or its card is not what the file says it
+  should be (`damaged`), when it was written in a newer format (`too_new`), or when it claims an impossible
+  size (`too_large`). Nothing is taken from a refused file.
+- The check finds damage in transit or storage. It is not a lock: it cannot prove who made a file, and a
+  person who edits a save and packs it again produces a valid file. Who may send a file is the account
+  server's matter.
+
+**Two copies.** `compare(mine, theirs)` takes two stamped cards and changes nothing. `mine` is the copy on
+this device, `theirs` the one that arrived (read its card with `inspect` before deciding to unpack).
+
+| `relation` | Meaning | `take` | `offer_second_save` |
+|---|---|---|---|
+| `same` | both hold the same save | null | false |
+| `ahead` / `behind` | one copy is the other played further | the further one | false |
+| `different-paths` | each holds play the other lacks: a clash | the one saved most recently | true |
+| `different-games` | not the same game (or a game and its second save) | null | false |
+
+What the app does with the answer: on `take: "theirs"` it unpacks the file and replaces its copy (calling
+`received`); on `take: "mine"` it sends its own packed copy the other way; when `offer_second_save` is true
+it first offers the player the copy that is about to be replaced, and on yes stores it under the card from
+`second_save`. `reason` is a sentence for the player; `decided_by` says what settled it.
+
+**Settings (`data/save_carry.json`), and whose they are.**
+
+- `newest_by: "saved_at"`: Ian's choice, 16 December 2026, 9:10 PM Halifax (card "Real date last saved").
+- `second_saves_per_playthrough: 3`: Ian's choice, 16 December 2026, 9:25 PM Halifax (card "Up to 3"). When a
+  playthrough is full the app asks the player which second save to replace, or to let the copy go.
+- `continued_copy_is_taken: true`: Claude's reading, for Ian's review. When one copy is simply the other
+  played further, it is taken whatever the dates say and no second save is offered, because nothing in the
+  shorter copy is missing from the longer one. A device with a wrong clock therefore cannot roll a game back.
+- Two different paths saved in the very same second: the copy saved more often is taken, and if that is equal
+  too, a fixed arbitrary order is used, so both devices always reach the same answer. Claude's.
+- A card remembers its last 200 saves (Claude's number). Two copies whose common point is older than that are
+  treated as a clash, which is the safe side: a second save is offered.
+- Size limits (64 parts, 512 MB a part, 1 GB in all) are protection against bad files. Claude's numbers.
+
+**Older saves.** Nothing in a save changes. A game made before this has no card; `new_identity` gives it one
+the first time it is synced. Two devices that each hold such a game from before syncing existed get two
+different cards, so they are two games and both are kept.
+
+**Not built here.** The engine does not yet stamp or pack by itself when a game is saved: the app calls it.
+The local host and Emergent's server do not call it yet.

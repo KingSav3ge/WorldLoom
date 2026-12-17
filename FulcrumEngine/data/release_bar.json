@@ -1,8 +1,8 @@
 {
  "schema_version": 1,
- "status": "ADOPTED 8 December 2026: the 25-year First Duchy run must meet bar B before every release (the user's choice). The numbers in every bar are Claude's, for review. tools/duchy_bar.py checks a run against all bars and exits 1 when bar B fails.",
- "chosen": "B",
- "recommended": "B",
+ "status": "ADOPTED 8 December 2026: the 25-year First Duchy run must meet bar B before every release (the user's choice). The numbers in every bar are Claude's, for review. tools/duchy_bar.py checks a run against all bars and exits 1 when bar B fails. From 16 December 2026 the chosen bar is D (the user's choice): poverty may exist; the test fails when the poor actually go hungry. The 2% and the 70% are Claude's numbers, for review.",
+ "chosen": "D",
+ "recommended": "D",
  "bars": {
   "A": {
    "label": "Survives: no year with more than 2% of people dying of hunger, and at least as many people at the end as at the start (the assessment's example)",
@@ -30,14 +30,24 @@
    "max_poor_short_percent_any_year": 12,
    "max_coin_fall_percent_any_year": 10,
    "max_coin_growth_percent_whole_run": 50
+  },
+  "D": {
+   "label": "Hard but not fatal, counting hunger: as bar B, but in place of food held at home, poor people eat under 70% of their need on fewer than 2% of days in every year",
+   "max_hunger_deaths_permille_any_year": 10,
+   "max_hunger_deaths_permille_ordinary_year": 2.5,
+   "min_people_end_vs_start_percent": 100,
+   "max_poor_short_percent_any_year": null,
+   "max_coin_fall_percent_any_year": 10,
+   "max_coin_growth_percent_whole_run": 100,
+   "max_poor_hungry_percent_any_year": 2
   }
  },
  "ordinary_year_kinds": [
   "ordinary",
   "good"
  ],
- "note": "Every number here is Claude's, for the user's choice. Hunger deaths are counted per thousand people alive at the end of the year. Coin is the coin held in the settlements (households, treasuries and stores), not the carriers' purses.",
- "chosen_adopted": "user, 8 December 2026, 10:00 PM Halifax: decision 4, option 2 (bar B, \"hard but not fatal\")",
+ "note": "Every number here is Claude's, for the user's choice. Hunger deaths are counted per thousand people alive at the end of the year. Coin is the coin held in the settlements (households, treasuries and stores), not the carriers' purses. A poor person 'went hungry' on a day they ate under 70% of their need (the engine's own 'hungry' or 'starving'); tools/duchy_years.py records it as poor_hungry_percent. Runs made before 16 December 2026 did not record it and cannot be read against bar D.",
+ "chosen_adopted": "user, 16 December 2026, 9:42 AM Halifax: chose \"Days people went hungry\" on the card \"Choose what the duchy test counts as the poor going short\" (The test passes while the poor eat under 70% of their need on fewer than 2% of days in any year), after writing at 9:41 AM: \"Poor people exist. It wouldn't be realistic to just erase poverty.\" Bar D is bar B with that count in place of food held at home. Before this the chosen bar was B (user, 8 December 2026, 10:00 PM Halifax: decision 4, option 2 (bar B, \"hard but not fatal\")).",
  "stages": [
   5,
   15,
@@ -45,5 +55,6 @@
   25
  ],
  "stages_adopted": "user, 13 December 2026, 8:08 PM Halifax: \"the Duchy test will be ran in stages from now on. Ran in a 5 year test, examined and then continued for 10 years, examined and then continued two 5 year increments.\" tools/duchy_years.py --staged runs to the next of these year marks and stops with a report.",
- "use": "user, 13 December 2026, 7:59 PM Halifax: the duchy run \"is used purely for testing reasons, if it keeps failing then things don't work in tandem\". The bar is a health check of how the systems work together, read at each stage; it does not hold a release back."
+ "use": "user, 13 December 2026, 7:59 PM Halifax: the duchy run \"is used purely for testing reasons, if it keeps failing then things don't work in tandem\". The bar is a health check of how the systems work together, read at each stage; it does not hold a release back.",
+ "chosen_adopted_earlier": "user, 8 December 2026, 10:00 PM Halifax: decision 4, option 2 (bar B, \"hard but not fatal\")"
 }

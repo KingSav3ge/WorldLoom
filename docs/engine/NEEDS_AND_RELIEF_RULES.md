@@ -137,6 +137,51 @@ review.
 - Working it off afterwards settles the deal, and he stops holding it against you.
 - Nothing else is inferred: no theft, violence, gossip or price.
 
+## R00 profile `rise-needs-4` (adopted 16 December 2026)
+
+Everything in `rise-needs-3`, plus the pack rule below. Earlier profiles stay
+available unchanged, and a game started under one of them keeps it.
+
+The 4.0 first-half-hour check found Ari going hungry at the commons while the
+camp held 10 spare portions, and grain from Elin or Oren landing in the camp
+stores the instant it was given. The user was shown three options on a decision
+card (carry food in a pack; eat on getting home; an hour's grace to get home)
+and chose **"Carry food in a pack"** on 16 December 2026: food is where someone
+carries it.
+
+### The founder's pack
+
+- The founder has a pack, a conserved account of their own household
+  (`pack:founder`). It starts empty.
+- **Pack food** (`pack_food`): at the household's stores, the founder fills the
+  pack with free grain up to **4 portions** (one person's meals for a day),
+  never the protected seed. At least one portion must be packed. Packing takes
+  no time. *The pack size was proposed on the card and adopted with it.*
+- **Meals.** At each 6-hour meal time the stores feed the members who are with
+  them, as before. Anyone the stores did not feed who carries grain eats one
+  portion from their pack and is not hungry. With an empty pack, away from the
+  stores, they go hungry as before, and a shortfall is recorded.
+- **Feed your household** away from the stores: each hungry member with the
+  founder eats one portion from the founder's pack while it lasts. At the
+  stores it works as before, from the stores.
+- **Grain handed to the founder** (Elin's relief, Oren's deal) goes to the
+  household stores when they are where the founder stands, as before. Anywhere
+  else it goes into the pack, where it can be eaten on the spot.
+- **Walking home.** On arriving where the stores are, everything the founder
+  carries is put into the stores. To carry food again, pack again.
+- Before the camp is founded the household and its stores travel together, so
+  the pack changes nothing then.
+
+Numbers and details *set for the build*, for the user's review:
+
+- Grain handed to the founder is carried even when it takes the pack past 4
+  portions (relief is 4 and a deal 2); the limit of 4 applies only to Pack
+  food.
+- Only the founder carries a pack. Rowan stays with the stores.
+- Packing and unpacking take no time, like eating.
+- Elin's relief rule is unchanged: she lends after a recorded shortfall, even
+  when the camp stores hold grain the founder could not reach.
+
 ## Quay opening `quay-deadline-v1`
 
 A fourth 1415 quay variant, *A dispatch against the hour*. The three existing
@@ -155,6 +200,7 @@ variants are unchanged.
 
 - Crops, general trade, illness, injury or death; rest or needs for the
   steward or Mira beyond the shared provision and hunger rule; any Oren
-  behaviour beyond `rise-needs-3`.
+  behaviour beyond `rise-needs-3`; carrying anything but grain, or a pack for
+  anyone but the founder (`rise-needs-4`).
 - Needs at quay timescales beyond the single deadline.
 - Native Windows, live-provider and Alpha qualification remain open.

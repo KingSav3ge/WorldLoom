@@ -44,6 +44,22 @@ def _alive(w):
     return sum(1 for p in w['people'].values() if p['alive'])
 
 
+def set_market_tax(rw):
+    """region-settle-8 (the user, 13 December 2026): a town or city collects a market tax. Each settlement's world
+    is told its rate, or that it has none. Called at each day's end and, where carriers run, before each day, so
+    that the first day of a region is taxed like every other and settlements run side by side agree with
+    settlements run one at a time (found 16 December 2026)."""
+    taxes = _profile(rw).get('town_taxes')
+    if not taxes:
+        return
+    level = {s['id']: s['level'] for s in rw['region']['settlements']}
+    for sid, rs in rw['places'].items():
+        if level.get(sid) in taxes['levels']:
+            rs['world']['market_tax_percent'] = taxes['market_tax_percent']
+        else:
+            rs['world'].pop('market_tax_percent', None)
+
+
 def end_of_day(rw):
     """Called once a day after every settlement's day (region_settlement.advance_all, region_trade.advance)."""
     prof = _profile(rw)
@@ -54,13 +70,7 @@ def end_of_day(rw):
     if prof.get('hamlet_due') and doy in cal['month_start_day']:
         _hamlet_due(rw, prof['hamlet_due'])
     taxes = prof.get('town_taxes')
-    if taxes:  # region-settle-8 (the user, 13 December 2026): a town or city collects a market tax and a higher due
-        level = {s['id']: s['level'] for s in rw['region']['settlements']}
-        for sid, rs in rw['places'].items():
-            if level.get(sid) in taxes['levels']:
-                rs['world']['market_tax_percent'] = taxes['market_tax_percent']
-            else:
-                rs['world'].pop('market_tax_percent', None)
+    set_market_tax(rw)
     if prof.get('household_due') and doy in cal['month_start_day']:
         _hamlet_due(rw, prof['household_due'], taxes)
     if prof.get('largest_supports') and doy in cal['month_start_day'] and rw['region']['day']:

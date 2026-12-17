@@ -18,12 +18,12 @@ MAX_RECEIVED_RECORDS = 32
 
 def _operation_and_options(world, actor_id):
     if world.s.get('binding', {}).get('campaign_profile') == 'rise':
-        from settlement_runtime import ACTIONS
+        from settlement_runtime import actions_for
         require(actor_id == 'founder', 'actor_denied')
         # Published action descriptions are conditional attempts. Never inspect
         # grants, private stock/projects or feasibility to select a winning menu.
         return RISE_OPERATION, [{'kind': 'settlement_action', 'action_id': key,
-            'title': title, 'description': description} for key, title, description in ACTIONS]
+            'title': title, 'description': description} for key, title, description in actions_for(world.s)]
     return OPERATION, scene_options(world.s, actor_id)
 
 

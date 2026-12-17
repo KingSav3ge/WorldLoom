@@ -83,6 +83,12 @@ def receipt_facts(world, actor, event_id, *, scope=None):
         recipe = 'engine.communication'
         packets = {'engine.speech': {'speaker': result['actor']},
                    'receipt.exact': {'receipt_text': words}}
+        import wording
+        plain = wording.of(world.s)
+        if plain:
+            # Opt-in plain wording: the speaker by name ("You say:"), the words unchanged.
+            exact = wording.speaker_line(plain, world.s, result['actor'], actor) + '\n' + words
+            recipe = None
         if 'terms' in result:
             terms = result['terms']
             terms_text = (str(terms['quantity']) + ' ' + terms['material'] + ' from '
@@ -131,6 +137,11 @@ def receipt_facts(world, actor, event_id, *, scope=None):
 def render_receipt(world, actor, event_id, *, scope=None, variant_seed=0):
     """Render the compatibility Engine library from actual receipt facts."""
     facts = receipt_facts(world, actor, event_id, scope=scope)
+    if facts['recipe'] is None:
+        # A game with an opted-in wording profile: the receipt's own plain text, no library sentence.
+        return {'mode': 'literal_receipt', 'text': facts['literal_text'], 'format': 'plain_text', 'actor_id': actor,
+            'snapshot_id': facts['snapshot_id'], 'library_id': LIBRARY_ID, 'library_version': LIBRARY_VERSION,
+            'variants': {}, 'render_usage': {'provider_calls': 0, 'model_tokens': 0}}
     return _render(actor, facts['snapshot_id'], facts['recipe'], facts['packets'],
                    facts['literal_text'], seed=variant_seed)
 

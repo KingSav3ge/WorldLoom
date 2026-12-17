@@ -2,7 +2,7 @@
   "schema": "fulcrum-first-half-hour-1",
   "note": "The scripted opening played by tools/first_half_hour.py before each release, and the word lists its checks use. Nothing here is a game rule: the script only presses what a player can press and says what a player can say, and the lists only decide what the report calls a fault. The script, the word lists and the split between faults and notes were written by Claude on 14 December 2026 and are the user's to change.",
   "setup": {
-    "note": "The first Rise as a new player meets it: a sibling for company, no grant yet, basic supplies, the adopted needs rules, the adopted clock and the adopted prewritten replies.",
+    "note": "The first Rise as a new player meets it: a sibling for company, no grant yet, basic supplies, the adopted needs rules, the adopted clock, the adopted prewritten replies and the plain wording (rise-words-1, Claude's wording, for the user's review).",
     "campaign_id": "first-half-hour",
     "choices": {
       "template_id": "R00",
@@ -14,9 +14,10 @@
       "company": "sibling",
       "permission": "seek",
       "supplies": "basic",
-      "needs_profile": "rise-needs-3",
+      "needs_profile": "rise-needs-4",
       "clock_profile": "clock-1",
-      "reply_profile": "rise-replies-2"
+      "reply_profile": "rise-replies-2",
+      "wording_profile": "rise-words-1"
     }
   },
   "minutes_of_play": {
@@ -141,6 +142,10 @@
       "why": "Start the work owed to Oren straight away."
     },
     {
+      "do": "wait_hour",
+      "why": "Work the hour for Oren, if the work began."
+    },
+    {
       "do": "walk_clearing",
       "why": "Go back to the camp and its stores."
     },
@@ -148,6 +153,11 @@
       "do": "feed_household",
       "expect": "either",
       "why": "Eat at the camp."
+    },
+    {
+      "do": "pack_food",
+      "expect": "either",
+      "why": "Pack food before leaving the camp again."
     },
     {
       "do": "path_upkeep",

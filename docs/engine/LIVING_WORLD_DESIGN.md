@@ -2538,6 +2538,14 @@ every number Claude's, for review):
 
 **Miller's toll and dearer ale (the user, 15 December 2026, 2:18 PM Halifax).** Stage 1 of the staged duchy test (years 1 to 5, with custom-1) failed the chosen bar B in year 5: the poor were short on 15.9% of days across the duchy and on 40.6% in the City, while 23 of 28 settlements stayed under 12%. Looking at the City's food trades showed why bought bread had not helped: at the published values a kilogram of grain worth about 1 farthing made flour worth about 1.1, and 12.5 farthings of barley made 40 litres of ale worth 12, so millers and brewers ran out of coin and bakers got no flour. On the card "Choose how millers and brewers make a living in towns" the user chose **"Miller's toll and dearer ale"**: "Households bring grain to the mill and the miller keeps 1 part in 16 as pay; ale sells at 0.6 farthings a litre instead of 0.3." The other options were: change prices only (flour 1.5, ale 0.6); leave prices and keep bakers only. Built as `custom-2` = custom-1 with `milling` and `price_permille` (ale 2000); custom-1 is unchanged. A baker under 60 kg of flour takes grain to the mill each morning (its own above 5 days of food, and grain it buys); the miller keeps 1 part in 16 in grain and grinds the rest at the usual 60 kg to 51 kg; a miller grinds 8 hours a day. For now only bakers bring grain, because other households cook grain whole and have no use for flour: whether they should use the mill too is a further choice. 1 in 16 and 0.6 were on the card; 60 kg, 5 days and 8 hours are Claude's numbers, for review.
 
+**Carriers sell town goods (the user, 16 December 2026, 12:25 AM Halifax).** Stage 1 run again with custom-2 still failed bar B (poor short 17.1% in year 5, the City 41.7%; no hunger deaths). Bread and ale now sold (about 160 tonnes of bread and 170,000 litres of ale in the City over 3 years, brewers and millers solvent), but the 355 City households without land paid about twice the cost of grain for them with no new income, and the villages went without cloth on about 777,000 person-days while City weavers had no buyers, because carriers carried food, iron, tools and timber only. On the card "Choose where the City's landless families get their income" the user chose **"Carriers sell town goods, and B"**: "Carriers buy cloth, leather and ale in towns and sell them in villages at 20% more, and only families with 90 days of coin buy bread and ale." The other options were: carriers only; fewer bread buyers only; a smaller City (about 150 landless families instead of 355). Built as `carrier-7` = carrier-6 with `town_goods` (bought from their makers in a town or city at the published price, not sold beyond the duchy, sold in smaller places at 120%; the cart takes on up to two visits' worth for the people of the smaller places on its round: 40 g of cloth, 10 g of leather and 2 litres of ale a person a visit) and `custom-3` = custom-2 with `bought_food.min_coin_days` 90 and `from_carrier` (households buy cloth and leather from the cart by the wear rule, and a family with 90 days' coin buys a litre of ale an adult for each of the 7 days to the next call). carrier-6, custom-1 and custom-2 are unchanged. The 20% and the 90 days were on the card; the carrier paying the full published price, the cart amounts, two visits and 7 days are Claude's numbers, for review. **Fault found and fixed with it:** under region-settle-8 and later the market tax was first told to a settlement at the end of its first day, and settlements run side by side were told later still (at the first day they were brought home), so the two ways of running could differ in a region's first days. The tax is now made known before each day is lived (`region_growth.set_market_tax`), so a region's first day is taxed like any other and both ways agree; a new side-by-side check covers it.
+
+**Fault fixed: trades in summarised settlements made a ninth of their goods (16 December 2026).** A settlement far from the player lives each working day as one block of hours (daily summary). Gathering, farming and the forge already counted the whole block, but a trade worked through a process (baking, brewing, milling, spinning, weaving, tanning, sawing, salting, charcoal) made one hour's batch for the whole block. Found by watching the City's weavers for a week in the staged duchy test: 18 households, 147 working hours counted, about 20 kg of cloth; the same week lived with the fix gave about 199 kg. Every duchy run before this date (all settlements summarised) therefore starved its trades of goods, which is a large part of why craft families were poor and why bread, cloth and ale were scarce. Fixed in production.craft_hour: a block of several hours makes a batch for each hour, stopping when inputs, the stock target or coin run out, exactly as hour-by-hour play does. This is a correction to the summary, not a rule change: a settlement the player is in was always right, and no rule profile's numbers changed. A test compares a weaver's five days both ways.
+
+**What "short" measures (16 December 2026; a question for the user, nothing changed).** The steady-state target and bar B count a household as short on a day when it holds under 5 days of food in the house. Stage 1 with every rule chosen to date (region-settle-10, carrier-7, livestock-3, land-3, start-1, poor-1, custom-3, and the summary fault fixed) gave poor households short on 1.7, 5.7, 9.4, 11.6 and 17.0% of days (the City 38.8% in year 5), so bar B fails in year 5. The yearly files now also record `hungry_percent` and `poor_hungry_percent`: the share of person-days on which a person ate under 70% of their need (the engine's own 'hungry' or 'starving'). On that measure the poor went hungry on 0.0, 0.0, 0.1, 0.1 and 0.3% of days (the City's poor 1.0% in year 5), with 3 hunger deaths in five years. Town families without land buy bread each morning, take relief work, beg and eat at the kitchen: they hold little food at home but eat. The bar still uses the adopted measure; which measure it should use is the user's choice (card of 16 December).
+
+**The duchy test counts hunger, not poverty (the user, 16 December 2026, 9:41 and 9:42 AM Halifax).** On the card "Choose what the duchy test counts as the poor going short" the user wrote "Poor people exist. It wouldn't be realistic to just erase poverty." and chose **"Days people went hungry"**: "The test passes while the poor eat under 70% of their need on fewer than 2% of days in any year". The other options were: keep food held at home (under 5 days of food counts as short); both must pass. Recorded as bar D in data/release_bar.json (bar B with `max_poor_hungry_percent_any_year` 2 in place of the food-at-home limit) and made the chosen bar; bars A, B and C keep their meaning. Standing guidance from this: the rules and the test do not aim to remove poverty. Families living hand to mouth, beggars and people leaving for somewhere better are part of the world; the test fails when the poor actually go hungry, when people die of hunger, or when coin collapses or balloons. The 2% and the 70% are Claude's numbers, for review. The steady-state target adopted earlier (poor short on under 12% of days over 3 years) was worded with the old count; whether it should also change is not decided.
+
 **Names of the settlement rule sets (15 December 2026).** When this work was joined with the travel rule for the 4.x release, two branches had both used the name `region-settle-7`. The travel rule keeps `region-settle-7`. The town due and market tax is `region-settle-8` (region-settle-7 with town taxes, so it includes travel on the road), the unadopted relief limit is `region-settle-9`, and tax by class is `region-settle-10`. The checks made before 15 December under the old names ran without the travel rule. The paragraphs above use the new names.
 
 - Holdings by class: households with a farmer hold poor 1 ha, modest 6 ha, comfortable 12 ha, wealthy 24 ha, as far
@@ -2679,7 +2687,7 @@ the first Rise with its needs rules; the dated starts have no relationship rule 
 the people view (`fulcrum-people-1`, docs/engine/RISE_WORLD_API.md). Any later change to these numbers is a
 new profile (`rise-standing-2`), not an edit.
 
-### Households in dated starts (user's rule, 13 December 2026; NOT built)
+### Households in dated starts (user's rules, 13 and 16 December 2026; built as the opt-in profile `retinue-1`)
 
 Given by the user on 13 December 2026, 8:46 PM Halifax, in reply to the app contract
 (`docs/engine/APP_CONTRACT.md`), which said the dated starts have no household sheet. His words: "Dated
@@ -2796,6 +2804,65 @@ how long an evaluation takes, the travel speeds by means of transit where the en
 organisation (research with sources where it is historical), and what moves the head's or seneschal's answer to yes or no. The sheet itself will be the
 existing `fulcrum-household-1` field set, with the parts the character does not know left out as "not known",
 never shown as empty.
+
+#### The user's choices of 16 December 2026, and what is built (`retinue-1`)
+
+The open details were put to the user as five cards on 16 December 2026. **ADOPTED by the user**, all times
+Halifax:
+
+1. **Wage scales, 8:34 PM: "Match 1415 pay".** In his formula (daily wage in farthings = (skill + gear quality
+   + veterancy) divided by 2) skill counts as skill / 2.5 (so 0 to 40), gear counts 8 a grade, and veterancy
+   counts 2 a year. An archer with skill 60, grade 2 gear and 4 years earns 24 farthings a day (6 pence); a
+   man-at-arms with skill 80, grade 5 gear and 10 years earns 46. The card stated these readings and he chose
+   it without correcting them: gear comes in 5 grades, veterancy is the years served before joining, counted
+   up to 10, and halves round down. The 1415 Crown rates on the card (archer 6 pence, man-at-arms 12 pence a
+   day) were given from the developer's memory and are not yet checked against a source.
+2. **Evaluation, 8:34 PM: "Tested, near misses by chance".** The engine judges by the newcomer's real skill,
+   not the claim. Real skill at or above the need passes. Up to 10 points short passes half the time, on one
+   replayable draw. Lower fails.
+3. **The answer, 8:35 PM: "Coin, a pass and standing".** The seneschal or the head says yes when the treasury
+   holds the whole first-year cost, the evaluation is passed, and the head's standing toward the asker is 0
+   or better. This is the first rule in which standing changes an outcome.
+4. **The sheet, 8:35 PM: "Plus what they see or are told".** By default a retinue member sees their own pay,
+   food, issued gear and duties, and the sheet fills in as the character is shown or told things. The rest
+   reads "not known".
+5. **Starting a household, 8:36 PM: "A roof and 30 days' food".** A dwelling the character owns, rents or was
+   granted, and 30 days' food in hand for every member. No fee.
+
+**Built** (`runtime/retinue.py`, numbers in `data/retinue.json`, tests in `tests/test_retinue.py`). A dated
+start has these rules only when it is started with the character choice `retinue_profile: "retinue-1"` beside
+an opening. Without it nothing changes, and games already saved are untouched.
+
+- A character can ask a member of a retinue who stands in the same place. Asking is an attempt. The request
+  is passed along hand to hand (each hand-on takes the way on foot at 4 km an hour, plus any wait the campaign
+  states), the steward has the newcomer tried and works the sum, the head or seneschal decides, and word
+  comes back. The player is told only what the character lives through: the trial's verdict and the answer.
+- The steward's sum, the evaluation and the answer are each recorded with their numbers and their reason.
+- A member is paid for each whole day served, in farthings, out of the organisation's own coin (conserved:
+  what the company pays, the member holds). What the treasury cannot pay stays owed and shows as a debt.
+  The wage rises by half the first-year wage each year of service.
+- A member, and a character who starts a household, has the household sheet (`fulcrum-household-1`,
+  campaign `core`). A character in neither has none.
+
+**The engine developer's numbers and readings, for the user's review** (none adopted):
+
+- A year is 365 days; a day's food for one member costs the organisation 4 farthings; a day's food in hand
+  is 1,000 grams; an evaluation takes 1 hour; a head's standing toward a stranger is 0.
+- "Skill" in the wage is the real skill in the post's main skill when it was tried, otherwise the declared
+  one. "Gear quality" is the grade of the gear the member serves with. Where a post needs several skills, the
+  worst shortfall decides the evaluation. The answer walks back the way the request went.
+- The 1415 openings carry one **fictional** test company at the quay (an archer to ask, a steward, a
+  captain; 20,000 farthings; the post of archer needs archery 50 and comes with grade 2 gear worth 480
+  farthings). It names no real captain and is there so the rules can be played.
+- A newly made dated-start character has no skills in the engine. The test opening gives them archery 55
+  and 2 years of earlier service. **How dated-start characters get their skills is the user's to choose.**
+- Gear and the organisation's food are counted as costs only: dated starts keep no gear or food stores yet,
+  so no item is handed over. Asking takes time only in a game with the dated-start clock (2 seconds a word).
+
+**Not built, still the user's to choose:** the deed rises (his steps 0.75 to 3.75 are recorded in the data
+file but nothing applies them: what places a deed at each level, whether rises add up, who recognises one,
+whether poor standing lowers pay); means of transit other than walking; the offices for each type, size and
+culture of organisation; household members beyond the character; and leaving or being put out of a retinue.
 
 ### Characters across playthroughs, and the Chronicle's tabs (user, 13 December 2026)
 
@@ -3070,3 +3137,101 @@ hand-over 2 s, a walk 45 s, a shut gate 30 s; asking the worker takes 18 s; five
 are stamped with the time they began; the people data carries times; the deadline still closes the delivery;
 the other dated starts and Henry V's opening take the clock; a game without the profile is unchanged; the
 first Rise refuses `clock-2` and a dated start refuses `clock-1`.
+
+### Plain words in the first Rise (batch 3 task J, 16 December 2026; built as `rise-words-1`)
+
+Why it came up: the first-half-hour check on 4.0 (`FIRST_HALF_HOUR_CHECK.md`) found 15 wording faults:
+five refusals that gave only a general message, five bare counts of seconds or internal names ("0/43200
+seconds worked", "3600 elapsed seconds pass", "founder"), and five pieces of engine wording ("committed
+facts", "Testimony from", "local records", "settlement action", "process boundary").
+
+No rule is changed and none is added. This is wording only: the engine decides every result exactly as
+before, and the same presses give the same stores, work, hunger and clock with the words on or off (tested).
+
+What is built (opt-in profile `rise-words-1`, setup choice `wording_profile`, `data/wording.json`,
+`runtime/wording.py`):
+
+- A refused attempt says the reason the character could know, taken from the reasons data set
+  (`fulcrum-reasons-1`), then "Nothing changed and no time passed." A cause the character could not know
+  (someone else's stores or plans) is still not told; the message says plainly that it cannot be told.
+- Lengths of time are given in hours and whole minutes (rounded down; under a minute says "less than a
+  minute"), never in seconds. Work shows the time left. Letting time pass shows the span and, in a game with
+  a clock, the clock time.
+- Speech is shown as "You say:"; the action list has plain descriptions; the camp line reads "The camp has
+  2 people and shelter for 2."
+- A game started without `wording_profile` is unchanged, and so is every existing save and every stored
+  receipt: the words are only used when a new result is written in a game that chose them.
+
+**All of this wording is Claude's own, not the user's**, kept in `data/wording.json` for the user's review
+(sent to the user as one list on 16 December 2026). The existing reason sentences in `data/reasons.json`
+(also Claude's, flagged on 14 December 2026) are reused unchanged as the refusal reasons.
+
+**Checked.** `tests/test_wording.py` (10 tests). First-half-hour check with the profile: 6 faults, down from
+21; all 15 wording faults are gone and the 6 left are the stores, meals and household-sheet faults of task K.
+
+Not covered: the words of results that the check did not flag (for example "Inputs are reserved", "No
+departure or labor agreement is made", "work minutes since rest"), the dated starts, and Rise on the living
+duchy.
+
+## One sign-in across the apps (the designer's choice, 16 December 2026)
+
+Not an engine rule: the engine never sees an account. Recorded here so the choice is kept with the others.
+
+- **Chosen by the designer on 16 December 2026, 8:41 PM Halifax, in his words:** "Email & Password sign in
+  with a forgot password tick and google sign--in". The same on the web app and the phone app.
+- **Chosen by the designer on 16 December 2026, 8:46 PM Halifax (card):** the Windows app is linked to the
+  account once, at the first start, and then plays offline.
+- Games between devices. **Ian's rule, 16 December 2026, 8:49 PM Halifax, in his words:** "Online devices sync if you manually sync or
+enable auto-sync on devices that are turned on, your offline devices or devices that are turned off or
+don't have the setting enabled won't sync. Bypassing the clash of which offline copy wins further by
+date-reading. Newest dated save takes precedence, can offer the player to make a second save for the
+playthrough to follow a different path another time."
+  My reading, for Ian to correct: games do follow the account. Each device has a "Sync now" button and an
+  auto-sync setting that is off until the player turns it on. A device that is offline, switched off, or has
+  auto-sync off is left alone. When two copies of the same game differ, the one saved most recently (by the
+  real date and time of the save) becomes the game, and the player is offered the other copy as a second
+  save, to follow that path another time. Nothing is ever thrown away without that offer.
+  The plan and the work order for the app builder are outside this repository.
+- **Chosen by the designer on 16 December 2026, 9:10 PM Halifax (decision card, option 1 of 2, "Real date last saved"):**
+  the "newest" copy is the one with the latest real date and time of its last save, not the one furthest
+  along in game time.
+- **The engine's part, built 17 December 2026 (batch 4 task O, `fulcrum-carry-1`, `runtime/save_carry.py`,
+  `data/save_carry.json`):** a saved game packs into one checked file and unpacks on another device with
+  nothing lost; a damaged file or a file that is not ours is refused; every game carries an identity card
+  (playthrough, game, copy, date of last save) so two copies can be told apart; the newest dated copy is
+  taken and the other is offered as a second save, which becomes a game of its own in the same playthrough.
+  Accounts, the server, the "Sync now" button and the auto-sync setting are the apps' and are not built.
+  Mine, for Ian to review:
+  - when one copy is simply the other played further, it is taken whatever the dates say and no second save
+    is offered, because nothing would be lost (so a device with a wrong clock cannot roll a game back);
+  - two different paths saved in the very same second: the one saved more often is taken;
+  - a game remembers its last 200 saves for this; older than that is treated as a clash;
+  - the file ending `.worldloom-save`.
+- **Chosen by the designer on 16 December 2026, 9:25 PM Halifax (decision card, option 1 of 3, "Up to 3"):**
+  one playthrough may keep up to 3 second saves. When it is full, the player is asked which second save to
+  replace, or to let the losing copy go. Ordinary separate games are not limited.
+
+## Stores, meals and the household sheet (16 December 2026, batch 3 task K, edition 4.1)
+
+**Rule adopted by the user, 16 December 2026 (decision card, option 1 of 3, "Carry food in a pack").**
+In the first Rise, food is where someone carries it. The founder packs up to 4 grain portions at the
+stores (a day's meals; the number was on the card), eats from the pack when away at a meal time, receives
+grain into the pack when it is handed over away from the stores, and puts everything away on walking home.
+The options not chosen were "Eat on getting home" (hungry and unable to work until back, then eats at once)
+and "An hour to get home" (no hunger if home within 1 hour of the meal). The rule is the new opt-in profile
+`rise-needs-4`; `rise-needs-1` to `rise-needs-3` and every game started under them are unchanged. Full text:
+NEEDS_AND_RELIEF_RULES.md, "R00 profile `rise-needs-4`".
+
+Details set for the build, Claude's, for the user's review: handed-over grain may take the pack past 4
+portions (the limit applies to packing); only the founder has a pack; packing and unpacking take no time;
+Elin still lends after any recorded shortfall, even when the camp holds grain the founder could not reach.
+
+**Household sheet (`fulcrum-household-1`, additions only).** The sheet now has `stores`: where the
+household's stores are, what they hold, what part is set aside (seed, work under way) and what is free,
+and what the founder carries. Age and job in the first Rise stay empty because that campaign keeps no such
+record; the sheet now says so in `sections.age` and `sections.job` instead of leaving a bare blank. No age
+or job was invented.
+
+**What the check shows.** `tools/first_half_hour.py` now plays `rise-needs-4`. The three results that
+disagreed with the stores, the missing stores section and the two unexplained empty fields are gone: 21
+faults on 4.0, 15 now, all 15 being the wording faults of task J.

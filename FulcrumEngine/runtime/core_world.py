@@ -17,6 +17,7 @@ CORE_OPS.add('execute_player_scene_action')
 CORE_OPS.add('execute_settlement_action')
 CORE_OPS.add('continue_player_process')
 CORE_OPS.add('execute_local_communication')
+CORE_OPS.add('execute_retinue_action')  # opt-in retinue rules in dated starts (retinue.py)
 CORE_OPS.update(ENTITY_OPS)
 SUPPORTED_OPS=CORE_OPS|set(ALIASES)|GENRE_OPS
 
@@ -57,6 +58,8 @@ class CoreWorld:
         validate_processes(s)
         from communication_runtime import validate as validate_communication
         validate_communication(s)
+        from retinue import validate as validate_retinue
+        validate_retinue(s)
         ids=[e['id'] for e in s['journal']]
         assert len(ids)==len(set(ids)) and set(ids)==set(s['processed'])
         assert all(s['processed'][e['id']]==digest(e) for e in s['journal'])
@@ -110,6 +113,9 @@ class CoreWorld:
         if op=='execute_settlement_action':
             from settlement_runtime import operate_settlement_action
             return operate_settlement_action(self,s,at,p)
+        if op=='execute_retinue_action':
+            from retinue import operate
+            return operate(self,s,at,p)
         if op=='execute_player_scene_action':
             from scene_actions import operate_scene_action
             return operate_scene_action(self,s,at,p)

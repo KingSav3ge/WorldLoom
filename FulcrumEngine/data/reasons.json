@@ -72,7 +72,11 @@
       "lines": [
         "You were not in the middle of work or travel.",
         "Your household is settled at the camp, so you went alone and the stores stayed.",
-        "The walk takes {minutes} minutes. Anything due in that time happened on the way."
+        "The walk takes {minutes} minutes. Anything due in that time happened on the way.",
+        {
+          "when": "unpacked",
+          "text": "You arrived where your stores are, so the {unpacked} grain portion(s) you carried went into them."
+        }
       ]
     },
     "walk.finished": {
@@ -168,6 +172,25 @@
           "text": "There was not enough free grain for everyone: {unfed} went without."
         },
         "Free grain left afterwards: {free_left} portion(s)."
+      ]
+    },
+    "fed.pack": {
+      "decided": "rule",
+      "lines": [
+        "Your stores were not here, so {eaters} hungry member(s) of your household ate from your pack, {each} portion(s) each.",
+        {
+          "when": "unfed",
+          "text": "The pack did not hold enough for everyone: {unfed} went without."
+        },
+        "Left in the pack afterwards: {pack_left} portion(s)."
+      ]
+    },
+    "packed": {
+      "decided": "you",
+      "lines": [
+        "You were at your stores, and a pack takes up to {limit} portions, a day's meals.",
+        "You took {taken} portion(s) of free grain; the {seed} portion(s) kept as seed are never packed.",
+        "Your pack now holds {pack}. Free grain left in the stores: {free_left} portion(s)."
       ]
     },
     "rested.sheltered": {
@@ -380,6 +403,10 @@
     "the reviewed rise-needs-3 profile is required": "This game was started without the rules this action belongs to.",
     "your household stores must be here": "Your household stores are not here.",
     "a hungry member and free grain are required": "Nobody here is hungry, or your stores hold no free grain.",
+    "a hungry member and grain in your pack are required": "Your stores are not here, and nobody here is hungry or your pack is empty.",
+    "your pack is full": "Your pack is already full.",
+    "your stores hold no free grain to pack": "Your stores hold no free grain to pack; the seed is never packed.",
+    "the reviewed rise-needs-4 profile is required": "This game was started without the rules this action belongs to.",
     "the footpath upkeep is at the clearing": "The footpath upkeep is done at the clearing.",
     "no footpath upkeep is owed": "You owe no footpath upkeep.",
     "all owed upkeep is already scheduled": "All the upkeep you owe is already being worked.",

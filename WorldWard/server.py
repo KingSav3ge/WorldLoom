@@ -394,7 +394,8 @@ def start_idle_watch(server, seconds, poll=2.0):
 
 def make_server(port=8765, folder=None, *, reference_library=None, reference_error=None,
                 reference_config=None, reference_manifest=None, reference_manifest_pin=None,
-                reference_cache=None, solo_configuration=None, operator_config_path=None):
+                reference_cache=None, solo_configuration=None, operator_config_path=None,
+                device_link=None, link_config_path=None):
     references = HistoricalReferences(config=reference_config, manifest=reference_manifest,
         manifest_pin=reference_manifest_pin, cache=reference_cache,
         library=reference_library, error=reference_error)
@@ -431,6 +432,13 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
     token = secrets.token_urlsafe(32)
     from build_identity import running_build
     build = running_build()
+    # 'Link this computer' (device_link.py). With no settings this is switched off and changes nothing.
+    from device_link import DeviceLink, link_from_path
+    if device_link is not None and link_config_path is not None:
+        raise ValueError('Choose one account-link configuration')
+    link = device_link or (link_from_path(link_config_path, store.folder, edition=build.get('edition'))
+                           if link_config_path is not None else DeviceLink(None))
+    link.recheck_in_background()
 
     class Handler(BaseHTTPRequestHandler):
         def handle_one_request(self):
@@ -471,6 +479,9 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
             mode=query.get('mode',['player'])[0]
             if path == '/api/session/ping':
                 return self.reply(200, {'ok': True})
+            if path == '/api/link/status':
+                link.recheck_in_background()
+                return self.reply(200, link.status())
             try:
                 if path == '/api/creator/drafts/options':
                     self.creator(mode)
@@ -655,6 +666,8 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                 files.update({'/living-rise': ('living-rise.html', 'text/html'),
                     '/living-rise.js': ('living-rise.js', 'text/javascript'),
                     '/living-rise.css': ('living-rise.css', 'text/css')})
+                files.update({'/link': ('link.html', 'text/html'), '/link.js': ('link.js', 'text/javascript'),
+                    '/link.css': ('link.css', 'text/css'), '/link-gate.js': ('link-gate.js', 'text/javascript')})
                 files.update({'/creator.js': ('creator.js', 'text/javascript'), '/communications.js': ('communications.js', 'text/javascript'), '/intents.js': ('intents.js', 'text/javascript'), '/preview.js': ('preview.js', 'text/javascript'),
                     '/preview.css': ('preview.css', 'text/css'), '/fonts.css': ('fonts.css', 'text/css'),
                     '/historical-landscape.jpg': ('historical-landscape.jpg', 'image/jpeg')})
@@ -699,6 +712,14 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                     if path == '/api/ai/accept' and result.get('status') == 'unavailable':
                         return self.reply(422, {**result, 'error': result['message']})
                     return self.reply(200, result)
+                if path in ('/api/link/start', '/api/link/check', '/api/link/cancel', '/api/link/forget',
+                            '/api/link/recheck_now'):
+                    # The account server is asked outside the store lock, and no save is touched.
+                    if set(data) - {'mode'}:
+                        raise ValueError('Linking takes no details from the page')
+                    return self.reply(200, getattr(link, path.rsplit('/', 1)[1])())
+                if path in ('/api/living-rise/create', '/api/rise/create', '/api/create', '/api/fork'):
+                    link.require_for_new_game()
                 if path in ('/api/living-rise/create', '/api/living-rise/command'):
                     # Long waits run outside the shared store lock; the service keeps its own lock and
                     # writes its records through the store.
@@ -715,7 +736,13 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         result = preview(data['draft'], data['options_digest'])
                     elif path == '/api/rise/preview':
                         from settlement_setup import preview
-                        result=preview(data.get('choices'))
+                        # A new game asked for by this app's setup screen gets the current rule sets
+                        # filled in; a plain request is reviewed exactly as sent.
+                        if data.get('new_game') is True:
+                            from rise_campaigns import new_game_choices
+                            result=preview(new_game_choices(data.get('choices')))
+                        else:
+                            result=preview(data.get('choices'))
                     elif path == '/api/rise/create':
                         from rise_campaigns import create
                         result=create(store,data)
@@ -807,6 +834,8 @@ if __name__ == '__main__':
     parser.add_argument('--reference-config', type=Path, default=ROOT / 'cache/reference_sources.json')
     parser.add_argument('--operator-config', type=Path, default=os.environ.get('IRGS_OPERATOR_CONFIG'))
     parser.add_argument('--check-operator-config', action='store_true')
+    parser.add_argument('--link-config', type=Path, default=os.environ.get('WORLDLOOM_LINK_CONFIG'),
+                        help="settings for 'Link this computer'; leave unset to keep account linking off")
     parser.add_argument('--exit-when-idle', type=int, metavar='SECONDS',
                         help='stop when no WorldLoom page has made a request for this long (30-86400)')
     args = parser.parse_args()
@@ -825,7 +854,8 @@ if __name__ == '__main__':
     verify_app()
     from catalog_paths import verify_catalog
     verify_catalog()
-    server = make_server(args.port, reference_config=args.reference_config, operator_config_path=args.operator_config)
+    server = make_server(args.port, reference_config=args.reference_config, operator_config_path=args.operator_config,
+                         link_config_path=args.link_config)
     print(f'IRGS ready at http://127.0.0.1:{server.server_port}', flush=True)
     if args.exit_when_idle is not None:
         if not 30 <= args.exit_when_idle <= 86400:
