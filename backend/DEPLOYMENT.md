@@ -14,8 +14,16 @@ Set these values in the backend hosting provider's secret/environment configurat
 | `ADMIN_SESSION_TTL_SECONDS` | Optional; defaults to 3600 seconds (minimum enforced: 300 seconds). |
 | `SITE_URL` | Canonical public website origin, e.g. `https://tidemarch.com`; used in email links. |
 | `CORS_ORIGINS` | Required comma-separated list of exact frontend origins, e.g. `https://tidemarch.com,https://www.tidemarch.com`. Do not use `*`. |
-| `EMERGENT_EMAIL_KEY` | Required if welcome emails and devlog mailouts are expected to work. Store as a secret. |
-| `INTEGRATION_PROXY_URL` | Optional email integration endpoint override. |
+| `EMAIL_PROVIDER` | Optional: `auto` (default), `smtp`, `emergent`, or `disabled`. `auto` selects SMTP when `SMTP_HOST` is configured; otherwise it uses the legacy integration if its key is present. |
+| `SMTP_HOST` | Optional SMTP hostname. When set with `EMAIL_PROVIDER=auto`, SMTP is preferred and Emergent is not called. |
+| `SMTP_PORT` | Optional SMTP port; defaults to `587`. |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` | Optional SMTP authentication credentials. Store the password as a secret. |
+| `SMTP_FROM_EMAIL` | Required sender address when using SMTP. |
+| `SMTP_REPLY_TO` | Optional reply-to address for SMTP messages. |
+| `SMTP_USE_SSL` | Optional `true` for implicit TLS (commonly port 465); defaults to `false`. |
+| `SMTP_STARTTLS` | Optional `true` to upgrade SMTP with STARTTLS (commonly port 587); defaults to `true`. |
+| `EMERGENT_EMAIL_KEY` | Optional legacy provider key. Used only when `EMAIL_PROVIDER=emergent`, or when `auto` is selected and no SMTP host is configured. |
+| `INTEGRATION_PROXY_URL` | Optional endpoint override for the legacy email integration only. |
 
 The backend intentionally does not default to wildcard CORS. If `CORS_ORIGINS` is omitted, browser requests from another origin will be blocked. Configure the exact production origin(s) before launch.
 
@@ -56,3 +64,10 @@ Build the frontend with the production backend URL. Do not expose backend secret
 ## Admin session storage
 
 Admin bearer tokens are never stored in plaintext in MongoDB. The backend stores only SHA-256 hashes, checks the expiry timestamp on every authenticated request, and uses a MongoDB TTL index to clean up expired session records. Configure database access controls and backups as part of the production setup.
+
+
+## Email provider selection
+
+The backend supports direct SMTP using Python's standard library; no additional SMTP SDK or paid Emergent integration is required. To avoid Emergent email credits, configure `SMTP_HOST`, `SMTP_FROM_EMAIL`, and the appropriate TLS/authentication settings, then set `EMAIL_PROVIDER=smtp`. This explicitly disables fallback to the Emergent integration.
+
+With `EMAIL_PROVIDER=auto`, SMTP is selected whenever `SMTP_HOST` is present; otherwise the legacy provider may be used if `EMERGENT_EMAIL_KEY` is configured. SMTP does not guarantee provider-side idempotency; the backend uses deterministic Message-ID values, but the SMTP host may still deliver a duplicate if a retry occurs. Verify sender-domain SPF, DKIM, and DMARC with the chosen mail host.
