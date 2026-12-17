@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import logging
 import os
 import re
@@ -66,6 +67,7 @@ ROLE_NAMES = {"archivist": "Archivist", "catalyst": "Catalyst", "weft-walker": "
 class WaitlistCreate(BaseModel):
     email: str
     role: str = "weft-walker"
+    devlog_updates: bool = False
 
     @field_validator("email")
     @classmethod
@@ -88,6 +90,7 @@ class WaitlistEntry(BaseModel):
     role: str
     passcode: str = Field(default_factory=lambda: f"WVR-{uuid.uuid4().hex[:6].upper()}")
     email_sent: bool = False
+    devlog_updates: bool = False
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -201,7 +204,7 @@ async def join_waitlist(input: WaitlistCreate):
         # Do not disclose whether an address is registered or return its passcode.
         return {"already_registered": True, "message": "If this address is already registered, use the Weaver Pass from your original confirmation. Contact the studio through the press page if you need help.",
                 "count": await db.waitlist.count_documents({})}
-    entry = WaitlistEntry(email=input.email, role=input.role)
+    entry = WaitlistEntry(email=input.email, role=input.role, devlog_updates=input.devlog_updates)
     await db.waitlist.insert_one(entry.model_dump())
     email_sent = False
     try:
@@ -255,6 +258,21 @@ async def devlog_feed():
     )
     return Response(content=xml, media_type="application/rss+xml",
                     headers={"Cache-Control": "public, max-age=900"})
+
+
+@api_router.post("/devlog/unsubscribe")
+async def unsubscribe_devlog(input: dict):
+    token = str(input.get("token") or "").strip()
+    if not token or len(token) > 200:
+        raise HTTPException(400, "Invalid unsubscribe link")
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    result = await db.waitlist.update_one(
+        {"unsubscribe_token_hash": token_hash},
+        {"$set": {"devlog_updates": False}, "$unset": {"unsubscribe_token_hash": ""}},
+    )
+    if result.matched_count == 0:
+        raise HTTPException(404, "This unsubscribe link is invalid or has already been used")
+    return {"ok": True, "message": "You have been unsubscribed from devlog email updates."}
 
 
 @api_router.get("/waitlist/count")
@@ -344,11 +362,11 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
     sent_marker = await db.devlog_sends.find_one({"slug": latest["slug"]}, {"_id": 0})
     if sent_marker:
         raise HTTPException(409, "Already sent for this post")
-    subscribers = await db.waitlist.find({"email_sent": True}, {"_id": 0}).to_list(5000)
+    subscribers = await db.waitlist.find({"email_sent": True, "devlog_updates": True}, {"_id": 0}).to_list(5000)
     if not subscribers:
         raise HTTPException(404, "No subscribers with confirmed email")
     subject = f"WorldLoom devlog: {latest['title']}"
-    html = (
+    html_template = (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#06070B;padding:32px 16px">'
         '<tr><td align="center">'
         '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#0A0D14;border:1px solid #2a2416;border-radius:16px">'
@@ -372,6 +390,16 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
     sent = 0
     for sub in subscribers:
         try:
+            raw_token = secrets.token_urlsafe(32)
+            token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+            await db.waitlist.update_one({"id": sub["id"]}, {"$set": {"unsubscribe_token_hash": token_hash}})
+            unsubscribe_url = f"{SITE_URL}/unsubscribe?token={raw_token}"
+            html = html_template.replace(
+                '</table></td></tr></table>',
+                f'<tr><td style="padding:0 40px 24px;font-family:Arial,sans-serif;font-size:11px;color:#94A3B8">'
+                f'<a href="{escape(unsubscribe_url, quote=True)}" style="color:#F5C451">Unsubscribe from devlog emails</a>'
+                '</td></tr></table></td></tr></table>',
+            )
             await send_email(to=[sub["email"]], subject=subject, html=html,
                              idempotency_key=f"devlog-{latest['slug']}-{sub['id']}")
             sent += 1
