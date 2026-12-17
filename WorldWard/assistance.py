@@ -99,8 +99,8 @@ class SoloService:
         available, reason = self.readiness()
         if record is not None:
             if record['state'].get('binding', {}).get('campaign_profile') == 'rise':
-                from settlement_runtime import ACTIONS
-                supported = actor == 'founder' and bool(ACTIONS)
+                from settlement_runtime import actions_for
+                supported = actor == 'founder' and bool(actions_for(record['state']))
                 operation = self.api.RISE_OPERATION
             else:
                 from scene_actions import scene_options

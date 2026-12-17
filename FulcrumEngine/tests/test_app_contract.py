@@ -30,6 +30,7 @@ import people_view as P
 import reasons as Y
 import place_view as PL
 import rise_world as R
+import save_carry as SC
 from campaign_library import initial_campaign
 from historical_campaigns import historical_entry
 from irgs_reference import InvalidEvent
@@ -44,7 +45,8 @@ LIVING_OPTIONS = {'founder_name': 'Aldith', 'company': 'sibling', 'city_people':
 
 # The version names the apps check. A new form of a data set gets a new name; these never change meaning.
 NAMES = {'household sheet': H.SCHEMA, 'people': P.SCHEMA, 'places': PL.SCHEMA, 'clock': clock.SCHEMA, 'reasons': Y.SCHEMA,
-         'clock profile (first Rise)': clock.PROFILE, 'living duchy profile': R.DEFAULT_PROFILE}
+         'clock profile (first Rise)': clock.PROFILE, 'living duchy profile': R.DEFAULT_PROFILE,
+         'saved game between devices': SC.SCHEMA, 'saved-game identity': SC.IDENTITY_SCHEMA}
 
 # Objects whose keys are data, not field names (a material, a stat, a skill): only their values are checked.
 MAPS = {'stock', 'seed', 'projects[].needed', 'members[].stats', 'members[].skills', 'goods',
@@ -189,7 +191,13 @@ class _Fixtures(_NeedsHelpers):
         saved = json.loads(json.dumps(w.s, sort_keys=True))
         assert H.settlement_household(saved, 'founder') == H.settlement_household(w.s, 'founder')
         assert P.people(saved, 'founder') == P.people(w.s, 'founder')
-        return w
+        # The pack rule (rise-needs-4): what the founder carries appears on the sheet, and its reasons are told.
+        played, w = w, self.world(needs_profile='rise-needs-4', company='sibling', **choices)
+        for action in ('walk_clearing', 'found', 'pack_food', 'walk_commons', None, 'walk_clearing'):
+            if action: self.act(w, action)
+            else: snapshot()
+        snapshot()
+        return played
 
     def dated_start(self, sets):
         """A dated start (1415, the quay): the people view where the engine keeps fewer records."""
@@ -278,6 +286,25 @@ class _Fixtures(_NeedsHelpers):
         sets['household sheet / living duchy'].add(H.world_household(w, 'mira-home'))
 
 
+def carried_save(sets):
+    """A saved game between devices: the identity card in every state, a packed file's summary, and the
+    comparison in each of its answers. The parts are stand-ins; the engine never reads inside them."""
+    def parts(text):
+        return {'record.json': text.encode()}
+    t = ['2026-12-17T10:00:00Z', '2026-12-17T11:00:00Z', '2026-12-17T12:00:00Z']
+    fresh = SC.new_identity(now=t[0], device='computer')
+    base = SC.stamp(fresh, parts('day 1'), saved_at=t[0], progress_seconds=3600)
+    phone = SC.received(base, device='phone')
+    further = SC.stamp(base, parts('day 2'), saved_at=t[1])
+    other_path = SC.stamp(phone, parts('another way'), saved_at=t[2], progress_seconds=7200)
+    kept = SC.second_save(further, existing_second_saves=0)
+    sets['saved-game identity'] = Shape().add([fresh, base, phone, further, other_path, kept])
+    blob = SC.pack(parts('day 2'), further, name='Aldith', kind='living-rise', edition='4.1.0', packed_at=t[2])
+    sets['packed save summary'] = Shape().add(SC.inspect(blob))
+    sets['copy comparison'] = Shape().add([SC.compare(base, phone), SC.compare(phone, further), SC.compare(further, phone),
+                                           SC.compare(further, other_path), SC.compare(other_path, kept)])
+
+
 def observed():
     """Every data set the apps read, built from the fixed games: {data set: {field: types}}."""
     sets = {}
@@ -289,6 +316,7 @@ def observed():
     fixtures.dated_start(sets)
     fixtures.living_duchy(sets)
     fixtures.records_written_by_hand(sets)
+    carried_save(sets)
     # What a player is told about chance: the form in force is the user's rule, so all four are read.
     sets['reasons chance line'] = Shape().add([Y.chance_line(6200, 7100, False, shown) for shown in Y.SHOWN]
                                               + [Y.chance_line(6200, 100, True, shown) for shown in Y.SHOWN]

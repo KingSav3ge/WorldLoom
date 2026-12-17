@@ -269,5 +269,90 @@ class TollAndAleTest(unittest.TestCase):
         self.assertNotIn('milling', custom.data()['profiles']['custom-1'])
 
 
+class CarrierTownGoodsTest(unittest.TestCase):
+    """carrier-7 with custom-3 (the user, 16 December 2026, "Carriers sell town goods, and B")."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.base = _world('custom-3')
+
+    def _with_trader(self):
+        w = copy.deepcopy(self.base)
+        ids = sorted(h for h in w['households'] if people.living(w, h) and w['households'][h]['auto'])
+        w['stocks'].setdefault('trader', {})
+        return w, ids
+
+    def test_a_weaver_sells_the_carrier_cloth_beyond_its_own_wear(self):
+        w, ids = self._with_trader()
+        weaver, other = ids[0], ids[1]
+        w['people'][people.living(w, weaver)[0]]['job'] = 'weaver'
+        for q in people.living(w, other):
+            if w['people'][q]['job'] == 'weaver':
+                w['people'][q]['job'] = 'farmer'
+        n = len(people.living(w, weaver))
+        own = n * 2000 * 90 // 365
+        for hid in (weaver, other):
+            if w['stocks'][hid].get('cloth'):
+                people._consume(w, hid, 'cloth', w['stocks'][hid]['cloth'])
+            people._produce(w, hid, 'cloth', own + 5000)
+        people._produce(w, 'trader', 'money', 10_000)
+        coin = _coin(w)
+        terms = {'room': {'cloth': 3000, 'leather': 0, 'ale': 0}, 'pay_percent': 100}
+        earned = custom.sell_to_carrier(w, weaver, terms)
+        self.assertEqual(w['stocks']['trader']['cloth'], 3000)  # the cart's room, not all 5 kg spare
+        self.assertEqual(earned, people._price(w, 'cloth', 3000))
+        self.assertEqual(terms['room']['cloth'], 0)
+        self.assertEqual(custom.sell_to_carrier(w, other, {'room': {'cloth': 3000}, 'pay_percent': 100}), 0)  # not a maker
+        terms = {'room': {'cloth': 10 ** 6}, 'pay_percent': 100}
+        custom.sell_to_carrier(w, weaver, terms)
+        self.assertEqual(w['stocks'][weaver]['cloth'], own)  # it keeps its own 90 days of wear
+        self.assertEqual(_coin(w), coin)
+
+    def test_a_village_household_buys_cloth_at_a_fifth_more_and_ale_only_with_ninety_days_of_coin(self):
+        w, ids = self._with_trader()
+        hid, poor = ids[0], ids[1]
+        for h in (hid, poor):
+            for m in ('cloth', 'leather', 'ale'):
+                if w['stocks'][h].get(m):
+                    people._consume(w, h, m, w['stocks'][h][m])
+            if w['stocks'][h].get('money'):
+                people._consume(w, h, 'money', w['stocks'][h]['money'])
+            people._produce(w, h, 'barley', 300_000)
+        people._produce(w, hid, 'money', 50_000)
+        people._produce(w, poor, 'money', 40)
+        for m, q in (('cloth', 100_000), ('leather', 50_000), ('ale', 500_000)):
+            people._produce(w, 'trader', m, q)
+        w['price_permille'] = {'ale': 2000}
+        terms = {'goods': ['cloth', 'leather', 'ale'], 'percent': 120, 'ale_days': 7}
+        before = w['stocks'][hid]['money']
+        custom.buy_from_carrier(w, hid, terms)
+        n = len(people.living(w, hid))
+        adults = sum(1 for q in people.living(w, hid) if w['people'][q]['need'] in ('adult', 'adult_heavy'))
+        cloth, leather, ale = n * 2000 * 90 // 365, n * 500 * 90 // 365, adults * 1000 * 7
+        self.assertEqual((w['stocks'][hid]['cloth'], w['stocks'][hid]['leather'], w['stocks'][hid]['ale']),
+                         (cloth, leather, ale))
+        cost = sum(people._price(w, m, q) * 120 // 100 for m, q in (('cloth', cloth), ('leather', leather), ('ale', ale)))
+        self.assertEqual(before - w['stocks'][hid]['money'], cost)
+        self.assertEqual(w['stocks']['trader']['money'], cost)
+        custom.buy_from_carrier(w, poor, terms)
+        self.assertEqual(w['stocks'][poor].get('ale', 0), 0)  # 40 farthings is not 90 days of ale
+        self.assertGreater(w['stocks'][poor].get('cloth', 0), 0)  # but it buys what cloth it can pay for
+        self.assertTrue(any(d.get('kind') == 'bought_from_carrier' for d in w['decisions']))
+
+    def test_custom_2_keeps_thirty_days_and_buys_nothing_from_the_cart(self):
+        p = custom.data()['profiles']
+        self.assertEqual(p['custom-2']['bought_food']['min_coin_days'], 30)
+        self.assertEqual(p['custom-3']['bought_food']['min_coin_days'], 90)
+        w = _world('custom-2')
+        hid = sorted(h for h in w['households'] if people.living(w, h))[0]
+        w['stocks'].setdefault('trader', {})
+        people._produce(w, 'trader', 'cloth', 100_000)
+        people._produce(w, hid, 'money', 50_000)
+        if w['stocks'][hid].get('cloth'):
+            people._consume(w, hid, 'cloth', w['stocks'][hid]['cloth'])
+        custom.buy_from_carrier(w, hid, {'goods': ['cloth'], 'percent': 120, 'ale_days': 7})
+        self.assertEqual(w['stocks'][hid].get('cloth', 0), 0)
+
+
 if __name__ == '__main__':
     unittest.main()

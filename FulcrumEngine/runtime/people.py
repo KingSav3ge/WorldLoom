@@ -675,8 +675,14 @@ def _trader(w):
             _wood_sold(w, material, surplus)
             wants[material] -= surplus
             earned += pay
+        if w.get('carrier_town_buys'):  # carrier-7 (user, 16 December 2026): the carrier buys town goods
+            import custom
+            earned += custom.sell_to_carrier(w, household, w['carrier_town_buys'])
         _repay_credit(w, household)
         _buy_tools_and_seed(w, household)
+        if w.get('carrier_town_sells'):  # carrier-7: and sells them in the smaller places
+            import custom
+            custom.buy_from_carrier(w, household, w['carrier_town_sells'])
         animals.buy_team_beast(w, household)
         if food_days_x10(w, household) < 200 and w['stocks'][household].get('money', 0) > 0:
             want = 30 * daily_need(w, household) - food_kcal(w, household)

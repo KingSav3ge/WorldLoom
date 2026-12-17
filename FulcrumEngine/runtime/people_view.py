@@ -25,6 +25,7 @@ that looks like a fact.
 """
 import copy
 
+import view_words
 import clock as day_clock
 from types import SimpleNamespace
 
@@ -242,6 +243,17 @@ def people(state, actor, limit=KNOWN_LIMIT):
             event['at_clock'] = at(event['at_seconds'])
         row['obligations'] = [{**o, 'since_clock': at(o.get('since_seconds')), 'due_clock': at(o.get('due_seconds'))}
                               for o in row['obligations']]
+        # Plain words beside the codes (view-words-1): labels only, the codes stay as they are.
+        row['first_met_how_text'] = view_words.text('first_met_how', row['first_met_how'])
+        for event in (row['relationship'] or {}).get('events', []):
+            event['event_text'] = view_words.text('standing_event', event['event'])
+        for o in row['obligations']:
+            o['kind_text'] = view_words.text('kind', o['kind'])
+            o['status_text'] = view_words.text('status', o['status'])
+            o['direction_text'] = view_words.text('obligation_direction', o['direction'])
+            if 'rights' in o:
+                o['rights_text'] = view_words.texts('right', o['rights'])
+                o['suspended_rights_text'] = view_words.texts('right', o['suspended_rights'])
     rows.sort(key=lambda r: (r['first_met_sequence'] is None, r['first_met_sequence'] or 0, r['id']))
     has_records = isinstance(state.get('knowledge'), dict) and isinstance(state.get('evidence'), dict)
     deals = settlement or isinstance(state.get('communication_results'), dict)

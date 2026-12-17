@@ -106,6 +106,35 @@ class SideBySideTest(unittest.TestCase):
         self.assertEqual(counted['one_at_a_time'], 0)
         self.assertTrue(any('custom' in rs['world'] for rs in b['places'].values()))
 
+    def test_same_result_with_carriers_selling_town_goods(self):
+        # carrier-7 and custom-3 (the user, 16 December 2026): cloth, leather and ale from the towns to the villages
+        global RULES
+        keep = RULES
+        RULES = {**keep, 'livestock': 'livestock-3', 'land': 'land-3', 'start': 'start-1', 'poor': 'poor-1',
+                 'custom': 'custom-3'}
+        try:
+            rw = small_region('sbs-6', 'region-settle-10', 'carrier-7')
+        finally:
+            RULES = keep
+        for sid in ('a', 'd'):  # the towns have cloth and ale to sell
+            w = rw['places'][sid]['world']
+            hid = next(h for h in sorted(w['households']) if people.living(w, h))
+            w['people'][people.living(w, hid)[0]]['job'] = 'weaver'
+            people._produce(w, hid, 'cloth', 60_000)
+        for sid in ('b', 'c', 'e'):  # the villages have worn their cloth out and have coin
+            w = rw['places'][sid]['world']
+            for hid in sorted(w['households']):
+                if w['stocks'][hid].get('cloth'):
+                    people._consume(w, hid, 'cloth', w['stocks'][hid]['cloth'])
+                people._produce(w, hid, 'money', 200)
+        b, counted = self._both(rw, 36, workers=4)
+        self.assertEqual(counted['one_at_a_time'], 0)
+        sold = sum(rs['world'].get('custom', {}).get('stats', {}).get('sold_to_carrier_cloth', 0) for rs in b['places'].values())
+        bought = sum(rs['world'].get('custom', {}).get('stats', {}).get('bought_from_carrier_cloth', 0) for rs in b['places'].values())
+        self.assertGreater(sold, 0)
+        self.assertGreater(bought, 0)
+        self.assertNotIn('cloth', b['trade']['carriers']['a']['ledger'].get('abroad_out', {}))
+
     def test_the_callers_own_objects_stay_in_use(self):
         rw = small_region('sbs-3', 'region-settle-4', 'carrier-2', households=(8, 6, 6))
         rs, world, carrier = rw['places']['b'], rw['places']['b']['world'], rw['trade']['carriers']['a']

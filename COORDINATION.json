@@ -54,30 +54,29 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "919929a8456c7ab2a7d23e37e011077197217c7f",
+      "commit": "dea4c13cb2af70116f2c7995cd36301e2b94c850",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
-      "scope": "batch 1: standing rise-standing-1, clock times on talk agreements, app contract page and test, places/scene titles/tab rule fulcrum-places-1, settlements side by side, travel for movers region-settle-7 (opt-in); batch 2: first-half-hour check, reasons fulcrum-reasons-1, clock-2 for dated starts (opt-in), prewritten replies rise-replies-2 (opt-in); duchy stabilising rules land-3, region-settle-8/9/10, start-1, poor-1, custom-1, custom-2 and the staged duchy test (all opt-in, none a Rise default); edition 4.0",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: \"each iteration should be 2 batches if applicable\", then \"Push the duchy work to as is with the changes we've made so far, further duchy refinement can come with time\"",
+      "scope": "batch 3: plain words rise-words-1, food in a pack rise-needs-4 and household stores, retinue households retinue-1, readable labels view-words-1 (all opt-in); batch 4: saved game carried between devices (save_carry); duchy work as it stands: hourly batches for trades in daily summary and market tax known before each day (both for every game), opt-in carrier-7 and custom-3, duchy test bar D; edition 4.1 (metadata 4.1.0)",
       "checks": [
         {
-          "name": "Engine suite 1388 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract and side-by-side tests; village 1-year, 3-year and famine runs unchanged from 3.5.9.10 (7 / 19 / 216 deaths, 80 households, seed 7)",
+          "name": "Engine suite 1460 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract and side-by-side tests; first-half-hour check PASS with 0 faults; village 1-year, 3-year and famine runs unchanged from 4.0 (7 / 19 / 216 deaths, 80 households, seed 7)",
           "status": "passed"
         }
       ],
       "known_limits": [
-        "The duchy does not meet the 25-year health bar B: in stage 1 of the staged test (years 1 to 5, run before custom-2) the poor were short on 15.9% of days in year 5 (City 40.6%), 4 hunger deaths, coin steady. The user said on 2026-12-13 that the bar is a health check and does not block releases. Stage 1 is being rerun with custom-2.",
-        "The first-half-hour check fails with 21 faults (general-only refusals, bare seconds and engine wording, founder hungry at the commons while the camp holds grain, relief grain arriving at once, no stores section, empty age and job). These are the batch 3 fix list.",
-        "A duchy year takes about 214 to 270 seconds on four cores; the under-one-minute target is not reached. Side-by-side running is not yet tried on Windows.",
-        "Travel for movers does not cover founding parties. Households in dated starts (retinues) are recorded, not built.",
-        "The developer's own wording and numbers, kept for the user's review: place names, reply lines and topic words, and the amounts in land-3, poor-1 and custom-1."
+        "The staged duchy test (bar D, chosen by the user on 2026-12-16) has passed 15 of its 25 years; years 16 to 25 are not finished. In that run the City shrinks and treasuries fall after year 12, cause not yet traced. The user asked on 2026-12-16 for the duchy work to go out as it stands.",
+        "Nothing in this release was tried on a Windows computer.",
+        "Saved-game carrying is the engine side only; moving the file between devices is app work not yet built.",
+        "The developer's own wording and numbers, kept for the user's review: the plain words, readable labels, retinue numbers in data/retinue.json, and four build details of the pack rule."
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "6aa16db66e48ca1c1719a9baa3242bb66acf2bdf",
+      "commit": "6783b0177df37149ee75baadb4c5bb4844b1a4cf",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
-      "scope": "edition 4.0 (metadata 4.0.0) only; catalogue data unchanged",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: \"each iteration should be 2 batches if applicable\", then \"Push the duchy work to as is with the changes we've made so far, further duchy refinement can come with time\"",
+      "scope": "edition 4.1 (metadata 4.1.0) only; catalogue data unchanged",
       "checks": [
         {
           "name": "Catalog verification",
@@ -87,13 +86,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "125cea9a5b9cf63e2fc9296ef7422f10e521aaca",
+      "commit": "0cd7446a62c270c083e77ecb5f1428fade070131",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-15: \"Push the first 2 batches and the naming work for 4.0\", then \"The duchy work can be finished first and included\"; edition numbering set by the user on 2026-12-13 (Alpha starts at 5.x; 4.x is Pre-Alpha, one batch per 4.x)",
-      "scope": "local app screens show the WorldLoom name; typed-command screen /living-rise; host passes on places, readable scene titles, the tab rule and reasons; component pins; edition 4.0",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: \"each iteration should be 2 batches if applicable\", then \"Push the duchy work to as is with the changes we've made so far, further duchy refinement can come with time\"",
+      "scope": "new first-Rise games start with the plain words, pack, replies and clock profiles and show stores and readable labels; Link this computer, switched off unless configured; component pins; edition 4.1 (metadata 4.1.0)",
       "checks": [
         {
-          "name": "App suite 306 run OK (7 skips) against Engine 919929a and Catalog 6aa16db",
+          "name": "App suite 333 run OK (7 skips) against Engine dea4c13 and Catalog 6783b01",
           "status": "passed"
         }
       ]
