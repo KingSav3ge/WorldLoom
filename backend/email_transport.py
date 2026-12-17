@@ -1,8 +1,12 @@
 """Standard-library helpers for constructing outbound studio email."""
 import hashlib
+import re
 from email.message import EmailMessage
 from email.utils import formataddr
 from html.parser import HTMLParser
+
+
+_BLOCK_TAGS = {"address", "article", "blockquote", "br", "div", "h1", "h2", "h3", "h4", "li", "ol", "p", "section", "table", "tr", "ul"}
 
 
 class _TextExtractor(HTMLParser):
@@ -10,16 +14,25 @@ class _TextExtractor(HTMLParser):
         super().__init__()
         self.parts = []
 
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() in _BLOCK_TAGS:
+            self.parts.append("\n")
+
     def handle_data(self, data):
-        text = data.strip()
-        if text:
-            self.parts.append(text)
+        self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() in _BLOCK_TAGS:
+            self.parts.append("\n")
 
 
 def html_to_text(html: str) -> str:
     parser = _TextExtractor()
     parser.feed(html)
-    return "\n\n".join(parser.parts)
+    text = "".join(parser.parts)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n[ \t]*\n[ \t]*\n+", "\n\n", text)
+    return text.strip()
 
 
 def build_email_message(
