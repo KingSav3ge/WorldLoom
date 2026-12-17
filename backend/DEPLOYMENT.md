@@ -14,7 +14,15 @@ Set these values in the backend hosting provider's secret/environment configurat
 | `ADMIN_SESSION_TTL_SECONDS` | Optional; defaults to 3600 seconds (minimum enforced: 300 seconds). |
 | `SITE_URL` | Canonical public website origin, e.g. `https://tidemarch.com`; used in email links. |
 | `CORS_ORIGINS` | Required comma-separated list of exact frontend origins, e.g. `https://tidemarch.com,https://www.tidemarch.com`. Do not use `*`. |
-| `EMAIL_PROVIDER` | Optional: `auto` (default), `smtp`, `emergent`, or `disabled`. `auto` selects SMTP when `SMTP_HOST` is configured; otherwise it uses the legacy integration if its key is present. |\n| `SMTP_HOST` | Optional SMTP hostname. When set with `EMAIL_PROVIDER=auto`, SMTP is preferred and Emergent is not called. |\n| `SMTP_PORT` | Optional SMTP port; defaults to `587`. |\n| `SMTP_USERNAME` / `SMTP_PASSWORD` | Optional SMTP authentication credentials. Store the password as a secret. |\n| `SMTP_FROM_EMAIL` | Required sender address when using SMTP. |\n| `SMTP_REPLY_TO` | Optional reply-to address for SMTP messages. |\n| `SMTP_USE_SSL` | Optional `true` for implicit TLS (commonly port 465); defaults to `false`. |\n| `SMTP_STARTTLS` | Optional `true` to upgrade SMTP with STARTTLS (commonly port 587); defaults to `true`. |\n| `EMERGENT_EMAIL_KEY` | Optional legacy provider key. Used only when `EMAIL_PROVIDER=emergent`, or when `auto` is selected and no SMTP host is configured. |
+| `EMAIL_PROVIDER` | Optional: `auto` (default), `smtp`, `emergent`, or `disabled`. `auto` selects SMTP when `SMTP_HOST` is configured; otherwise it uses the legacy integration if its key is present. |
+| `SMTP_HOST` | Optional SMTP hostname. When set with `EMAIL_PROVIDER=auto`, SMTP is preferred and Emergent is not called. |
+| `SMTP_PORT` | Optional SMTP port; defaults to `587`. |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` | Optional SMTP authentication credentials. Store the password as a secret. |
+| `SMTP_FROM_EMAIL` | Required sender address when using SMTP. |
+| `SMTP_REPLY_TO` | Optional reply-to address for SMTP messages. |
+| `SMTP_USE_SSL` | Optional `true` for implicit TLS (commonly port 465); defaults to `false`. |
+| `SMTP_STARTTLS` | Optional `true` to upgrade SMTP with STARTTLS (commonly port 587); defaults to `true`. |
+| `EMERGENT_EMAIL_KEY` | Optional legacy provider key. Used only when `EMAIL_PROVIDER=emergent`, or when `auto` is selected and no SMTP host is configured. |
 | `INTEGRATION_PROXY_URL` | Optional endpoint override for the legacy email integration only. |
 
 The backend intentionally does not default to wildcard CORS. If `CORS_ORIGINS` is omitted, browser requests from another origin will be blocked. Configure the exact production origin(s) before launch.
