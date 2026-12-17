@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { posts, formatDate } from "../devlog";
+import { API } from "../config";
 
 export default function DevlogList() {
   return (
@@ -42,7 +43,7 @@ export default function DevlogList() {
           ))}
         </div>
         <p className="mt-10 text-center text-xs font-mono tracking-[0.2em] text-slate-600">
-          <a href="/devlog/feed.xml" className="text-slate-500 hover:text-gold transition-colors duration-300">RSS feed</a>
+          <a href={`${API}/devlog/feed.xml`} target="_blank" rel="noopener noreferrer" className="text-slate-500 hover:text-gold transition-colors duration-300">RSS feed</a>
         </p>
       </div>
     </div>
