@@ -63,3 +63,12 @@ Only the admin account from env (seed_admin) and test players the tests create. 
 | F-46 | T!DEMarch Studios logo: footer beside the credit line, About page, small under the sign-in form, email and receipt footers, creator statement PDF heading | all | 7 |
 - WorldLoom icon (PNG, 512 px, rounded square): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/dc81c03db1ca26b4_worldloom-icon-preview.png
 - T!DEMarch Studios logo (WebP, round seal): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/d1389b77dc5e11e0_TIDEMARCH-Studios-logo.webp
+
+## Claude hand-off program (handoffs/emergent, 17 Dec 2026, engine 4.2.0)
+Read-only copy: /app/memory/handoffs_emergent/. User decisions 2026-12-17: follow the engine's People list (own character not listed); new Rise games use clock-1, rise-replies-2, rise-words-1, rise-needs-4; new 1415 games use clock-2; SignT!de password = 8+ chars with 2 numbers and 2 symbols, OR 10+ chars with at least 1 number and 1 symbol; automatic engine updates are check-only.
+- Phase 8 (web): settle 4.2.0, batches 1–3 web parts. [requirement](phase8/requirement.md) · [journeys](phase8/journeys.md)
+- Phase 9 (mobile, Expo specialist): get mobile/ running, T!DEMarch spelling, Story/Household/People on the phone, Places, README.
+- Phase 10 (web): SignT!de account gaps (B1/B2), password rule, "Link this computer" calls (B4), own Claude key (needs ANTHROPIC_API_KEY).
+- Phase 11 (web): AI turns running low + guest play (batch 5).
+- Phase 12 (web): Kickstarter backers (batch 4).
+- Phase 13 (studio site): spelling, truth check, waitlist wording, devlog and press, "Try it now", shared sign-in (B3).
