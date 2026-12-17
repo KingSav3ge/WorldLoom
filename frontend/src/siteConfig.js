@@ -8,7 +8,5 @@ export const site = {
   KICKSTARTER_STATE: "auto",
   KICKSTARTER_LIVE_START: "2027-01-27T00:00:00Z",
   KICKSTARTER_LIVE_END: "2027-02-16T23:59:59Z",
-  KICKSTARTER_URL: "https://www.kickstarter.com/",
-  WORLDLOOM_GUEST_URL: "https://worldloom.tidemarch.com",
-  KICKSTARTER_URL: "https://www.kickstarter.com/",
+  KICKSTARTER_URL: "",
 };
