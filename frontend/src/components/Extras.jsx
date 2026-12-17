@@ -149,15 +149,19 @@ export const KickstarterBlock = () => {
             transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="mt-8"
           >
-            <a
-              href={site.KICKSTARTER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="kickstarter-live-btn"
-              className="btn-sheen inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#06070B] hover:bg-gold-hover transition-colors duration-300"
-            >
-              Back WorldLoom on Kickstarter
-            </a>
+            {site.KICKSTARTER_URL ? (
+              <a
+                href={site.KICKSTARTER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="kickstarter-live-btn"
+                className="btn-sheen inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#06070B] hover:bg-gold-hover transition-colors duration-300"
+              >
+                Back WorldLoom on Kickstarter
+              </a>
+            ) : (
+              <p className="text-sm text-slate-400">The official campaign link will be published here when available.</p>
+            )}
           </motion.div>
         </div>
       </section>
