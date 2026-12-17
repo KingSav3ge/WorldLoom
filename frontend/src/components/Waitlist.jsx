@@ -20,7 +20,7 @@ export const Waitlist = () => {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("worldloom_waitlist");
+    const saved = sessionStorage.getItem("worldloom_waitlist");
     if (saved) {
       try {
         setResult(JSON.parse(saved));
@@ -41,7 +41,7 @@ export const Waitlist = () => {
       const { data } = await axios.post(`${API}/waitlist`, { email: email.trim(), role });
       setResult(data);
       setState("done");
-      localStorage.setItem("worldloom_waitlist", JSON.stringify(data));
+      sessionStorage.setItem("worldloom_waitlist", JSON.stringify(data));
     } catch (err) {
       setState("idle");
       setError(err?.response?.data?.detail?.[0]?.msg || "The loom is busy — try again in a moment.");
@@ -135,6 +135,7 @@ export const Waitlist = () => {
                       type="button"
                       data-testid={`waitlist-role-${r.id}`}
                       onClick={() => setRole(r.id)}
+                      aria-pressed={role === r.id}
                       className={`rounded-xl border px-3 py-4 text-center transition-colors duration-300 ${
                         role === r.id
                           ? "border-gold/60 bg-gold/10"
@@ -150,8 +151,13 @@ export const Waitlist = () => {
                 </div>
 
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <label htmlFor="waitlist-email" className="sr-only">Email address</label>
                   <input
+                    id="waitlist-email"
                     type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
                     data-testid="waitlist-email-input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
