@@ -79,12 +79,12 @@
 
 - id: JRN-139
   steps: Open the sign-in page, then sign in and look at the header and browser tab.
-  expected: The tab icon, the sign-in logo and the header icon beside WORLDLOOM are all the uploaded WorldLoom icon (gold star over loom on dark rounded square). They are crisp and undistorted at 16/32 px tab size and in the header. The T!DEMARCH Studios seal shows small under the sign-in form.
+  expected: The tab icon, the sign-in logo and the header icon beside WORLDLOOM are all the uploaded WorldLoom icon (gold star over loom on dark rounded square). They are crisp and undistorted at 16/32 px tab size and in the header. The T!DEMarch Studios seal shows small under the sign-in form.
 
 - id: JRN-140
   steps: Look at the footer on any page and open About.
-  expected: The T!DEMARCH Studios seal sits beside "WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine." and appears on About. It is round, undistorted, and readable on the dark background.
+  expected: The T!DEMarch Studios seal sits beside "WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine." and appears on About. It is round, undistorted, and readable on the dark background.
 
 - id: JRN-141
   steps: Trigger an email (gift reminder or receipt) and download a creator statement PDF.
-  expected: The email footer and the PDF heading show the T!DEMARCH Studios logo. The email still renders when images are blocked (alt text "T!DEMARCH Studios").
+  expected: The email footer and the PDF heading show the T!DEMarch Studios logo. The email still renders when images are blocked (alt text "T!DEMarch Studios").

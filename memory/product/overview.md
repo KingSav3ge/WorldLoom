@@ -29,7 +29,7 @@ This round: change the product name people see to **WorldLoom**, move the web ap
 
 ## UI/UX Rules
 - Keep the existing Oxblood & Bone look. Only the words, the wordmark and the icon change.
-- Credit line: "WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine."
+- Credit line: "WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine."
 - Change the name where a person reads it. Leave it where a program reads it: folders and files (`worldward/`, `backend/worldward.py`, `scripts/*worldward*`, `VENDOR.json`), `/api/ww/*` routes, database and collection names, save data, record ids, env var names, test ids, and release notes written before 11 Dec 2026.
 
 ## Integrations
@@ -60,6 +60,6 @@ Only the admin account from env (seed_admin) and test players the tests create. 
 | id | feature | persona | phase |
 |---|---|---|---|
 | F-45 | User's WorldLoom app icon replaces the current icon everywhere (browser tab, sign-in) and appears in the header beside the WORLDLOOM wordmark | all | 7 |
-| F-46 | T!DEMARCH Studios logo: footer beside the credit line, About page, small under the sign-in form, email and receipt footers, creator statement PDF heading | all | 7 |
+| F-46 | T!DEMarch Studios logo: footer beside the credit line, About page, small under the sign-in form, email and receipt footers, creator statement PDF heading | all | 7 |
 - WorldLoom icon (PNG, 512 px, rounded square): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/dc81c03db1ca26b4_worldloom-icon-preview.png
-- T!DEMARCH Studios logo (WebP, round seal): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/d1389b77dc5e11e0_TIDEMARCH-Studios-logo.webp
+- T!DEMarch Studios logo (WebP, round seal): https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/d1389b77dc5e11e0_TIDEMARCH-Studios-logo.webp

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { StudioLogo, WorldLoomIcon } from "@/components/BrandMarks";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -36,7 +37,7 @@ const googleLogin = () => {
 
 const Brand = () => (
   <div className="flex items-center gap-3">
-    <img src="/worldloom-icon.svg" alt="WorldLoom" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" data-testid="auth-brand-logo" />
+    <WorldLoomIcon size={40} testid="auth-brand-logo" />
     <span className="font-heading tracking-[0.3em] text-gold text-sm" data-testid="auth-brand-wordmark">WORLDLOOM</span>
   </div>
 );
@@ -149,6 +150,9 @@ const AuthCard = () => {
       <button type="button" onClick={() => setMode(mode === "login" ? "register" : "login")} className="text-sm text-ash hover:text-gold transition-colors" data-testid="auth-switch-mode-button">
         {mode === "login" ? "New here? Create an account" : "Already have an account? Sign in"}
       </button>
+      <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-dust" data-testid="auth-studio-mark">
+        <StudioLogo size={22} testid="auth-studio-logo" /><span>T!DEMarch Studios</span>
+      </div>
     </motion.form>
   );
 };

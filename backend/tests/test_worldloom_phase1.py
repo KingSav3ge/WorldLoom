@@ -35,9 +35,9 @@ def test_status_and_openapi_say_worldloom():
 
 def test_engine_is_3599_from_worldloom():
     vendor = json.loads(Path("/app/worldward/VENDOR.json").read_text())
-    assert vendor["version"] == "3.5.9.9" and vendor["source_repository"] == "KingSav3ge/WorldLoom"
+    assert vendor["version"] == json.loads(Path("/app/worldward/VERSION.json").read_text())["version"] and vendor["source_repository"] == "KingSav3ge/WorldLoom"
     st = requests.get(f"{API}/ww/status", headers=player(), timeout=T).json()
-    assert st["build"]["edition"] == "3.5.9.9"
+    assert st["build"]["edition"] == vendor["version"]
     assert st["refresh"]["state"] in ("current", "updated")
     for script in ("refresh_worldward.sh", "vendor_fulcrum.py"):
         text = (Path("/app/scripts") / script).read_text()

@@ -279,7 +279,15 @@ def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple
             f'<p style="font-size:13px;letter-spacing:2px;color:#c9a55a;margin:0 0 14px">{escape(EMAIL_FROM_NAME).upper()}</p>'
             f'<p style="font-size:16px;margin:0 0 12px">Hi {escape(greeting or "there")},</p>{body}{btn}'
             f'<p style="font-size:12px;color:#9a8f7d;margin:0">{footer} Sent by {escape(EMAIL_FROM_NAME)}. '
-            f'We never ask for your password or card details by email.{_unsub_html(unsub)}</p></td></tr></table>')
+            f'We never ask for your password or card details by email.{_unsub_html(unsub)}</p>{STUDIO_FOOTER}</td></tr></table>')
+
+
+STUDIO_LOGO_URL = "https://customer-assets-lxgj4vgw.emergentagent.net/job_worldloom-app--6q8n1kxv/artifacts/d1389b77dc5e11e0_TIDEMARCH-Studios-logo.webp"
+STUDIO_FOOTER = ('<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr>'
+                 f'<td style="padding-right:10px;vertical-align:middle"><img src="{STUDIO_LOGO_URL}" alt="T!DEMarch Studios" width="32" height="32" '
+                 'style="display:block;width:32px;height:32px;border-radius:16px;color:#9a8f7d;font-size:11px"></td>'
+                 '<td style="vertical-align:middle;font-size:11px;color:#9a8f7d;font-family:Arial,sans-serif">'
+                 'WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine.</td></tr></table>')
 
 
 async def _safe_send(to: str, subject: str, html: str, kind: str) -> bool:

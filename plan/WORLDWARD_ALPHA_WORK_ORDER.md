@@ -124,7 +124,7 @@ engine returns.
 ## Licensing and player terms (added 9 December 2026)
 
 WorldLoom is now proprietary: all rights reserved by Ian Brent Cameron, trading
-as T!DEMARCH Studios. On main, see `LICENSE`, `THIRD_PARTY_NOTICES.md` and
+as T!DEMarch Studios. On main, see `LICENSE`, `THIRD_PARTY_NOTICES.md` and
 `docs/legal/LICENSING.md`. For the web app:
 
 1. **Credits page.**

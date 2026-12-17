@@ -10,7 +10,7 @@ Goal: a player sees WorldLoom everywhere, plays on engine 3.5.9.9, sees the corr
 - REQ-92 [always] The system shall show "WorldLoom" in every player-facing text that said "WorldWard" (titles, About, legal pages, gift pages, Library, Storybook, What's New, release notes labels, concept library, settings, admin pages, toasts).
 - REQ-93 [always] The system shall set the browser tab title to contain "WorldLoom".
 - REQ-94 [always] The system shall show the edition label as "WorldLoom <edition> · Fulcrum Engine".
-- REQ-95 [always] The system shall show the credit line "WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine." where the credit line appears.
+- REQ-95 [always] The system shall show the credit line "WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine." where the credit line appears.
 - REQ-96 [event] When a player shares a storybook by email, the system shall fill the subject with "Read my WorldLoom story". (no failure mode)
 - REQ-97 [always] The system shall send every email (gift, receipt, reminder, chapter, plan-ending) with "WorldLoom" in the sender name and body.
 - REQ-98 [always] The system shall show "WorldLoom billing" as the billing headline sent to the payment provider.

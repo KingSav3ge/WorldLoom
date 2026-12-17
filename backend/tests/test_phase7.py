@@ -96,6 +96,19 @@ def _wait(h, limit=600):
     raise AssertionError("update did not finish")
 
 
+def test_startup_only_checks():
+    """REQ-160: backend start checks main and never swaps; only Update now installs a new engine."""
+    text = Path("/app/backend/server.py").read_text()
+    src = text[text.index("async def _start_engine"):text.index('@app.on_event("shutdown")')]
+    assert "refresh_engine" not in src and "run_check" in src
+    st = DB.engine_update.find_one({"key": "startup"})
+    assert st and st["status"] in ("up_to_date", "update_available", "failed")
+    refreshed = json.loads(Path("/app/worldward_data/refresh_status.json").read_text())["checked_at"]
+    if refreshed > st["checked_at"]:
+        pytest.skip("an admin or test refresh ran after the last backend start")
+    assert refreshed < st["checked_at"]
+
+
 def test_update_admin_only(admin):
     p = player("p7u")
     assert requests.get(U, headers=p, timeout=T).status_code == 403
@@ -111,9 +124,9 @@ def test_check_up_to_date(admin):
 
 
 def test_newer_main_banner_admin_only(admin):
-    requests.put(f"{U}/hooks", headers=admin, json={"fake_main_edition": "3.5.9.10"}, timeout=T)
+    requests.put(f"{U}/hooks", headers=admin, json={"fake_main_edition": "9.9.9"}, timeout=T)
     d = requests.post(f"{U}/check", headers=admin, timeout=60).json()
-    assert d["banner"] == {"show": True, "text": f"WorldLoom 3.5.9.10 is available (running {d['running_edition']})"}
+    assert d["banner"] == {"show": True, "text": f"WorldLoom 9.9.9 is available (running {d['running_edition']})"}
     assert requests.get(U, headers=player("p7v"), timeout=T).status_code == 403
 
 
@@ -128,7 +141,7 @@ def test_expired_connection_check_fails(admin):
 def test_forced_failure_keeps_engine_and_single_flight(admin, played):
     j, cid = played
     running = requests.get(U, headers=admin, timeout=T).json()["running_edition"]
-    requests.put(f"{U}/hooks", headers=admin, json={"force_fail": True, "fake_main_edition": "3.5.9.10"}, timeout=T)
+    requests.put(f"{U}/hooks", headers=admin, json={"force_fail": True, "fake_main_edition": "9.9.9"}, timeout=T)
     first = requests.post(f"{U}/update", headers=admin, timeout=T).json()
     second = requests.post(f"{U}/update", headers=admin, timeout=T).json()
     assert first["started"] is True and second["started"] is False and second["updating"] is True
@@ -140,7 +153,7 @@ def test_forced_failure_keeps_engine_and_single_flight(admin, played):
 
 def test_update_success_hides_banner(admin, played):
     j, cid = played
-    requests.put(f"{U}/hooks", headers=admin, json={"fake_main_edition": "3.5.9.10"}, timeout=T)
+    requests.put(f"{U}/hooks", headers=admin, json={"fake_main_edition": "9.9.9"}, timeout=T)
     assert requests.post(f"{U}/update", headers=admin, timeout=T).json()["started"] is True
     d = _wait(admin)
     assert d["update"]["status"] == "succeeded", d["update"]

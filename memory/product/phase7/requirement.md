@@ -39,7 +39,7 @@ Goal: players see who they have met and what they were told. New players get a w
 - REQ-157 [event] When the update succeeds, the system shall show "Now running WorldLoom <new>" and hide the banner.
 - REQ-158 [unwanted] If the update fails, then the system shall show "Update failed; still running WorldLoom <old>." with the reason.
 - REQ-159 [unwanted] If an admin taps "Update now" twice, then the system shall run only one update.
-- REQ-160 [always] The system shall use the GitHub connection for the automatic refresh on backend start.
+- REQ-160 [always] The system shall only check (never swap the engine) on backend start and in the daily check; only an admin pressing "Update now" installs a new engine (user decision 2026-12-17).
 - REQ-161 [always] The system shall never push, write or change anything on GitHub.
 - REQ-162 [always] The system shall show the last check's time and result on the admin page.
 

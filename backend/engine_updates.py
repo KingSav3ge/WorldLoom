@@ -1,4 +1,4 @@
-"""Engine update notice (F-43, F-44): a daily read-only check of main's VERSION.json on KingSav3ge/WorldLoom through
+"""Engine update notice (F-43, F-44): a check on backend start and daily (check only, never a swap: REQ-160), a read-only check of main's VERSION.json on KingSav3ge/WorldLoom through
 the owner's GitHub connection, an admin-only banner when main is newer, and "Update now", which runs the existing
 safe refresh (trial host, same-campaign check, zero-downtime swap; the old engine keeps serving on any failure).
 """
@@ -64,6 +64,8 @@ async def run_check(trigger: str) -> dict:
     except github_conn.GitHubUnavailable as e:
         out.update(status="failed", reason=e.reason)
     await _save("check", out)
+    if trigger == "startup":
+        await _save("startup", {"checked_at": out["checked_at"], "status": out["status"], "running_edition": running})
     return out
 
 

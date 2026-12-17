@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { StudioLogo, WorldLoomIcon } from "@/components/BrandMarks";
 import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import { SiteFooter } from "@/components/LegalLinks";
@@ -28,10 +29,14 @@ export default function About() {
     <div className="min-h-screen bg-void grain flex flex-col">
       <main className="relative z-10 flex-1 mx-auto w-full max-w-4xl px-6 sm:px-10 py-20 space-y-12" data-testid="about-page">
         <header className="space-y-4">
+          <div className="flex items-center gap-3">
+            <WorldLoomIcon size={40} testid="about-worldloom-icon" />
+            <StudioLogo size={40} testid="about-studio-logo" />
+          </div>
           <p className="tactical-label">WorldLoom · Fulcrum Engine</p>
           <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-parchment" data-testid="about-heading">About and credits</h1>
           <p className="text-ash text-sm sm:text-base max-w-2xl leading-relaxed">
-            WorldLoom belongs to {data?.owner || "Ian Brent Cameron, trading as T!DEMARCH Studios"}. All rights reserved. It is built with the
+            WorldLoom belongs to {data?.owner || "Ian Brent Cameron, trading as T!DEMarch Studios"}. All rights reserved. It is built with the
             open-source libraries below, each under its own licence, and uses the outside services listed here.
           </p>
         </header>

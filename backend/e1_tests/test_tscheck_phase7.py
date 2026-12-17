@@ -64,14 +64,14 @@ def test_engine_notice_and_failures_and_secrecy(admin):
         assert r.status_code == 200, r.text
         s = httpx.get(f"{API}/ww/admin/engine-update", headers=admin, timeout=T).json()
         assert s["check"]["status"] == "up_to_date" and not s["banner"]["show"]
-        hooks(admin, fake_main_edition="3.5.9.10")
+        hooks(admin, fake_main_edition="9.9.9")
         bodies.append(httpx.post(f"{API}/ww/admin/engine-update/check", headers=admin, timeout=T).text)
         s = httpx.get(f"{API}/ww/admin/engine-update", headers=admin, timeout=T).json(); bodies.append(json.dumps(s))
-        assert s["banner"]["show"] and "WorldLoom 3.5.9.10 is available (running 3.5.9.9)" in s["banner"]["text"], s
+        assert s["banner"]["show"] and "WorldLoom 9.9.9 is available (running " in s["banner"]["text"], s
         p = player()
         assert httpx.get(f"{API}/ww/admin/engine-update", headers=p, timeout=T).status_code in (401, 403)
         assert httpx.post(f"{API}/ww/admin/engine-update/update", headers=p, timeout=T).status_code in (401, 403)
-        hooks(admin, fake_main_edition="3.5.9.10", force_fail=True)
+        hooks(admin, fake_main_edition="9.9.9", force_fail=True)
         r = httpx.post(f"{API}/ww/admin/engine-update/update", headers=admin, timeout=T); bodies.append(r.text)
         r2 = httpx.post(f"{API}/ww/admin/engine-update/update", headers=admin, timeout=T); bodies.append(r2.text)
         first = httpx.get(f"{API}/ww/admin/engine-update", headers=admin, timeout=T).json()["update"]["started_at"]
@@ -82,7 +82,7 @@ def test_engine_notice_and_failures_and_secrecy(admin):
         bodies.append(json.dumps(u))
         assert u["update"]["started_at"] == first  # one update only
         assert u["update"]["status"] == "failed" and u["update"]["reason"], u
-        assert u["running_edition"] == "3.5.9.9"
+        assert u["running_edition"] == json.loads(open("/app/worldward/VERSION.json").read())["version"]
         hooks(admin, fake_expired=True)
         bodies.append(httpx.post(f"{API}/ww/admin/engine-update/check", headers=admin, timeout=T).text)
         u = httpx.get(f"{API}/ww/admin/engine-update", headers=admin, timeout=T).json(); bodies.append(json.dumps(u))

@@ -60,7 +60,7 @@ def test_creator_statement_downloads():
         assert p.status_code == 200 and p.content[:4] == b"%PDF"
         assert f'filename="worldloom-creator-statement-{MONTH}.pdf"' in p.headers["content-disposition"]
         text = _pdf_text(p.content)
-        assert "WorldLoom creator statement" in text and "T!DEMARCH Studios" in text
+        assert "WorldLoom creator statement" in text and "T!DEMarch Studios" in text
         assert "WorldWard" not in text and "WorldWard" not in c.text
     finally:  # soft clean-up: the item is unassigned, the synthetic records are marked removed
         DB.item_creators.update_many({"item_id": item}, {"$set": {"removed_at": now}})

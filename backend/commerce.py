@@ -2,6 +2,7 @@
 import asyncio
 import csv
 import io
+from pathlib import Path
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -244,6 +245,9 @@ async def statements(user: dict = Depends(auth.get_current_user)):
     return sorted((await _creator_months(user["user_id"])).values(), key=lambda v: v["month"], reverse=True)
 
 
+STUDIO_LOGO = Path(__file__).parent / "assets" / "tidemarch-studios-logo.png"  # converted once from the studio's WebP
+
+
 def _pdf(month: dict, name: str) -> bytes:
     from reportlab.lib.pagesizes import letter
     from reportlab.pdfgen import canvas
@@ -257,7 +261,10 @@ def _pdf(month: dict, name: str) -> bytes:
         c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
         c.drawString(56, y, text)
         y -= gap
-    line("T!DEMARCH Studios · WorldLoom", 16, 24, True)
+    c.drawImage(str(STUDIO_LOGO), 56, y - 10, width=32, height=32, mask="auto")  # square PNG, drawn square
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(96, y, "T!DEMarch Studios · WorldLoom")
+    y -= 36
     line(f"WorldLoom creator statement for {month['month']} · {name}", 12, 22)
     line(f"Sales: {len(month['sales'])}   Gross: ${month['gross']:.2f}   Your 80% share: ${month['share']:.2f}   Paid out: ${month['paid_out']:.2f}", 10, 26, True)
     line("Sales", 12, 18, True)

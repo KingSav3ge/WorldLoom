@@ -4,7 +4,7 @@ s = requests.Session()
 r = s.get(f"{B}/api/"); print("root", r.status_code, r.json())
 o = s.get(f"{B}/api/openapi.json").json()
 print("title", o["info"]["title"], "ww paths", len([p for p in o["paths"] if p.startswith("/api/ww/")]))
-for p in ["/worldloom-icon.svg", "/favicon-32.png", "/favicon-16.png", "/favicon.ico", "/apple-touch-icon.png"]:
+for p in ["/worldloom-icon-192.png", "/favicon-32.png", "/favicon-16.png", "/favicon.ico", "/apple-touch-icon.png"]:
     x = s.get(B + p); print(p, x.status_code, x.headers.get("content-type"), len(x.content))
 t = s.post(f"{B}/api/auth/login", json={"email": "player.test@worldloom.app", "password": "Passw0rd!"}).json()
 tok = t.get("token") or t.get("access_token"); s.headers["Authorization"] = f"Bearer {tok}"

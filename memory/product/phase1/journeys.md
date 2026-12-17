@@ -6,7 +6,7 @@
 
 - id: JRN-91
   steps: Sign in as a player; visit Library, Play, Chronicle, Campaigns, Storybook, Store, Billing, Settings, About, legal pages; open the mobile menu at 375 px.
-  expected: Header, menu and footer show "WORLDLOOM"; every page uses "WorldLoom"; the credit line reads "WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine."; zero visible "WorldWard"/"WORLDWARD".
+  expected: Header, menu and footer show "WORLDLOOM"; every page uses "WorldLoom"; the credit line reads "WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine."; zero visible "WorldWard"/"WORLDWARD".
 
 - id: JRN-92
   steps: Open a gift preview link while signed out; open a public shared storybook.

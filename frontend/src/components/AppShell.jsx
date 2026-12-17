@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { Hexagon, LogOut, Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { SiteFooter } from "@/components/LegalLinks";
 import { EngineUpdateBanner } from "@/components/EngineUpdate";
+import { WorldLoomIcon } from "@/components/BrandMarks";
 
 export const LAST_PLAY_KEY = "irgs_last_playthrough";
 
@@ -37,7 +38,7 @@ const MobileMenu = ({ last }) => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="md:hidden p-2 text-ash hover:text-gold" aria-label="Open menu" data-testid="nav-mobile-menu-button"><Menu size={20} /></SheetTrigger>
       <SheetContent side="left" className="bg-tome border-line w-64" data-testid="nav-mobile-menu">
-        <SheetTitle className="font-heading tracking-[0.25em] text-gold text-sm mb-6">WORLDLOOM</SheetTitle>
+        <SheetTitle className="font-heading tracking-[0.25em] text-gold text-sm mb-6 flex items-center gap-2"><WorldLoomIcon size={22} testid="mobile-menu-icon" />WORLDLOOM</SheetTitle>
         <nav className="flex flex-col gap-1"><NavItems last={last} onPick={() => setOpen(false)} prefix="mobile-nav" /></nav>
       </SheetContent>
     </Sheet>
@@ -60,7 +61,7 @@ export const AppShell = () => {
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-void/80 border-b border-line" data-testid="nav-header">
         <div className="mx-auto max-w-[1600px] h-16 px-4 sm:px-8 flex items-center gap-3 sm:gap-6">
           <NavLink to="/library" className="flex items-center gap-2 order-first md:order-none" data-testid="nav-logo-link">
-            <Hexagon size={18} className="text-gold" />
+            <WorldLoomIcon size={24} testid="nav-logo-icon" />
             <span className="font-heading tracking-[0.25em] text-gold text-sm">WORLDLOOM</span>
           </NavLink>
           <MobileMenu last={last} />

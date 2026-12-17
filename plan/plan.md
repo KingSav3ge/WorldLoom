@@ -3,7 +3,7 @@
 The WorldLoom app keeps its accounts, Library, play surface, Chronicle, Store, Stripe payments, gifts, refunds, creator payouts and animated moments. Its game engine is replaced with the newest official WorldLoom release from the `main` branch, and the app is brought in line with the new work Claude has written for Emergent.
 
 ## Who it's for
-- The owner (T!DEMARCH Studios), who develops and plays WorldLoom in the Emergent preview.
+- The owner (T!DEMarch Studios), who develops and plays WorldLoom in the Emergent preview.
 - Invited testers, who sign in to the preview to try the newest engine.
 - Creators, who are paid through Stripe for store items assigned to them.
 

@@ -400,7 +400,7 @@ async def credits():
                 re.findall(r"^- (.+?)(?=^- |^\n|\Z)", _notices_section(text, "### Server libraries and services"), re.M | re.S)]
     return {"libraries": libs, "services": services + EXTRA_SERVICES,
             "fonts": {"names": WEB_FONTS, "licence": "SIL Open Font License 1.1", "source": "Google Fonts"},
-            "owner": "Ian Brent Cameron, trading as T!DEMARCH Studios"}
+            "owner": "Ian Brent Cameron, trading as T!DEMarch Studios"}
 
 
 # ---------------------------------------------------------------- app wiring
@@ -435,6 +435,12 @@ async def csrf_origin_guard(request: Request, call_next):
     return await call_next(request)
 
 
+async def _start_engine():
+    """Start the running engine and only CHECK main (REQ-160); an admin's "Update now" installs a new engine."""
+    await worldward.ensure_host()
+    await engine_updates.run_check("startup")
+
+
 @app.on_event("startup")
 async def startup():
     await auth.seed_admin()
@@ -443,7 +449,7 @@ async def startup():
     await db.login_attempts.create_index("identifier")
     await db.ww_campaigns.create_index("campaign_id", unique=True)
     await db.ww_results.create_index([("campaign_id", 1), ("request_id", 1)], unique=True)
-    asyncio.create_task(worldward.refresh_engine())
+    asyncio.create_task(_start_engine())
     await db.shares.create_index("share_id", unique=True)
     await db.payment_transactions.create_index("session_id", unique=True)
     await db.play_minutes.create_index([("user_id", 1), ("minute", 1)], unique=True)
