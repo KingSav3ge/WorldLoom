@@ -31,7 +31,7 @@ Build the frontend with the production backend URL. Do not expose backend secret
 
 - Put the API behind a TLS-terminating production host and confirm HTTP redirects to HTTPS.
 - Configure provider-level rate limiting / bot protection for `POST /api/waitlist`, `POST /api/press/contact`, and `POST /api/admin/login`. Application-level in-memory throttling is not sufficient for multi-worker or multi-instance deployments.
-- Use a single backend worker if relying on the current in-memory admin session store. Sessions expire after the configured TTL and are revoked on logout, but are not shared across workers and are invalidated by process restart. For multi-worker or horizontally scaled deployment, move sessions to a shared store before launch.
+- Admin sessions are stored in MongoDB as SHA-256 token hashes with an indexed expiry timestamp. They are shared across backend workers and survive process restarts until expiry; logout revokes the server-side session. MongoDB TTL cleanup is asynchronous, while every request checks the expiry timestamp.
 - Restrict MongoDB network access, enable automated backups, and test a restore.
 - Verify email delivery using a controlled test address. Confirm SPF, DKIM, and DMARC for the sending domain with the email provider.
 - Confirm the live Kickstarter campaign URL before the campaign opens. The site intentionally has no generic Kickstarter homepage link configured.
@@ -51,3 +51,8 @@ Build the frontend with the production backend URL. Do not expose backend secret
 
 - The production page does not load the Emergent-hosted PostHog analytics/session-recording snippet. Analytics remains disabled until the studio chooses a provider, publishes an accurate privacy notice, and implements any required consent controls.
 - The frontend no longer downloads Emergent visual-editing or overlay packages during dependency installation. These were development-only integrations; the standalone site build and local development workflow use the repository's own CRACO configuration.
+
+
+## Admin session storage
+
+Admin bearer tokens are never stored in plaintext in MongoDB. The backend stores only SHA-256 hashes, checks the expiry timestamp on every authenticated request, and uses a MongoDB TTL index to clean up expired session records. Configure database access controls and backups as part of the production setup.
