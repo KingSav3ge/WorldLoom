@@ -39,7 +39,7 @@ export default function Privacy() {
 
         <Section title="Storage and service providers">
           <p>Information submitted through the site is processed by the website backend and stored in its database. Email addresses and message content are also processed by the configured email-delivery provider when an email is sent.</p>
-          <p>Our hosting, database, and email service providers may process information in the jurisdictions where their systems operate, which may be outside Canada. Those providers are used to operate the services described above.</p>
+          <p>Our hosting, database, and email service providers may process information in the jurisdictions where their systems operate, which may be outside Canada. Those providers are used to operate the services described above. The site also loads typefaces from Google Fonts; a font request may disclose basic connection information, such as your IP address and browser details, to Google.</p>
         </Section>
 
         <Section title="Browser storage and analytics">
