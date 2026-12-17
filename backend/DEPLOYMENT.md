@@ -45,3 +45,9 @@ Build the frontend with the production backend URL. Do not expose backend secret
 - Admin CSV export uses proper CSV quoting and prefixes spreadsheet formula-like values to reduce formula injection risk.
 - Admin sessions have a server-side expiry and an explicit logout/revocation endpoint. Current session storage is process-local; see the single-worker requirement above.
 - Contact form field sizes are bounded. Provider-level abuse controls remain a launch requirement.
+
+
+## Analytics and third-party development tooling
+
+- The production page does not load the Emergent-hosted PostHog analytics/session-recording snippet. Analytics remains disabled until the studio chooses a provider, publishes an accurate privacy notice, and implements any required consent controls.
+- The frontend no longer downloads Emergent visual-editing or overlay packages during dependency installation. These were development-only integrations; the standalone site build and local development workflow use the repository's own CRACO configuration.
