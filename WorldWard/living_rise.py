@@ -111,10 +111,28 @@ def _clean_args(verb, args, engine_verbs):
 
 
 class LivingRiseService:
-    def __init__(self, store):
+    def __init__(self, store, reader=None):
         self.store = store
         self.lock = threading.RLock()
         self.games = {}  # save id -> game, most recently used last
+        # Optional interpreter for free text: reader(game, text) -> the Engine's Reading. It only
+        # proposes a reading of the player's words; the Engine reviews and plays it. Off by default.
+        self.reader = reader
+        self.readings = {}  # (save id, text) -> the last reading, reused when a warning is confirmed
+
+    def _read(self, key, game, args):
+        """The interpreter's reading for an 'act', asked at most once for the same words."""
+        if self.reader is None:
+            return None, None
+        slot = (key, args['text'])
+        reading = self.readings.get(slot) if args.get('confirmed') else None
+        if reading is None:
+            reading = self.reader(game, args['text'])
+            self.readings.pop(slot, None)
+            self.readings[slot] = reading
+            while len(self.readings) > 64:
+                self.readings.pop(next(iter(self.readings)))
+        return copy.deepcopy(reading.interpretation), reading.public()
 
     # ------------------------------------------------------------ files
 
@@ -238,12 +256,18 @@ class LivingRiseService:
             game = self._game(key, record)
             prior = game['receipts'].get(request)
             if prior is not None:
-                if prior.get('verb') != verb or prior.get('args') != args:
+                asked = {k: v for k, v in (prior.get('args') or {}).items() if k != 'interpretation'}
+                if prior.get('verb') != verb or asked != args:
                     raise ValueError('This request was already used for a different command')
                 return {'receipt': copy.deepcopy(prior), 'revision': record['revision'], 'replayed': True}
             if type(data.get('revision')) is not int or data['revision'] != record['revision']:
                 raise ValueError('This game changed in another tab. Reload before sending a new command.')
             length = len(game['log'])
+            reader = None
+            if verb == 'act':
+                interpretation, reader = self._read(key, game, args)
+                if interpretation is not None:
+                    args = {**args, 'interpretation': interpretation}
             receipt = R.command(game, request, verb, **args)
             if len(game['log']) > length:  # the engine played it and kept it in the game's log
                 record[KIND]['log'] = copy.deepcopy(game['log'])
@@ -254,7 +278,10 @@ class LivingRiseService:
                     if not self.store.path(key).exists():
                         raise ValueError('This game was moved to Trash while the command ran; restore it to continue')
                     self.store.write(record)
-            return {'receipt': copy.deepcopy(receipt), 'revision': record['revision']}
+            out = {'receipt': copy.deepcopy(receipt), 'revision': record['revision']}
+            if reader is not None:
+                out['reader'] = reader  # who read the words: {'source': 'claude'|'rules', 'reason', 'model'}
+            return out
 
     # ------------------------------------------------------------ views
 

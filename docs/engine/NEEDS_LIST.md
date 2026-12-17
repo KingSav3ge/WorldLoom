@@ -57,7 +57,7 @@ the work goes out in batches:
   5 years, examined, on to year 15, examined, then to 20 and to 25.
 - The Windows installer is released when it is fully working and in step with the
   apps and the website, including one sign-in across Windows, phone, web and the
-  T!DEMARCH website.
+  T!DEMarch website.
 - The demo will be a set campaign made once the systems are finished.
 - Characters (user, 13 Dec 2026): a character's personality is fixed within one
   game; invented characters' backstories and traits can change between

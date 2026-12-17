@@ -54,29 +54,28 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "dea4c13cb2af70116f2c7995cd36301e2b94c850",
+      "commit": "c8f7e9714ea6ef59299f0abeb942967db24b6fc9",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: \"each iteration should be 2 batches if applicable\", then \"Push the duchy work to as is with the changes we've made so far, further duchy refinement can come with time\"",
-      "scope": "batch 3: plain words rise-words-1, food in a pack rise-needs-4 and household stores, retinue households retinue-1, readable labels view-words-1 (all opt-in); batch 4: saved game carried between devices (save_carry); duchy work as it stands: hourly batches for trades in daily summary and market tax known before each day (both for every game), opt-in carrier-7 and custom-3, duchy test bar D; edition 4.1 (metadata 4.1.0)",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: asked whether the T!DEMarch spelling and the Claude API key connection should go into a quick 4.1.1 or wait for 4.2, he answered \"1.1\"; the spelling was his choice of 2026-12-16 and the Claude connection his request of 2026-12-16 (\"connect my Claude API to WorldLoom\", \"Build it\")",
+      "scope": "studio spelling T!DEMarch in documents (text only); Claude route for proposing a listed action (claude-messages-local-1) and optional reader of typed words in the living Rise (claude-reader-1), which never decide outcomes; edition 4.1.1",
       "checks": [
         {
-          "name": "Engine suite 1460 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract and side-by-side tests; first-half-hour check PASS with 0 faults; village 1-year, 3-year and famine runs unchanged from 4.0 (7 / 19 / 216 deaths, 80 households, seed 7)",
+          "name": "Engine suite 1482 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract test; first-half-hour check PASS; village runs unchanged (7 / 19 / 216 deaths, 80 households, seed 7)",
           "status": "passed"
         }
       ],
       "known_limits": [
-        "The staged duchy test (bar D, chosen by the user on 2026-12-16) has passed 15 of its 25 years; years 16 to 25 are not finished. In that run the City shrinks and treasuries fall after year 12, cause not yet traced. The user asked on 2026-12-16 for the duchy work to go out as it stands.",
-        "Nothing in this release was tried on a Windows computer.",
-        "Saved-game carrying is the engine side only; moving the file between devices is app work not yet built.",
-        "The developer's own wording and numbers, kept for the user's review: the plain words, readable labels, retinue numbers in data/retinue.json, and four build details of the pack rule."
+        "No live call to Claude was made in testing (no key in the cloud); a live check on the user's computer is still needed.",
+        "The reader's numbers in data/claude_reader.json (limits, default model, budget) are the developer's, kept for the user's review.",
+        "Known limits of 4.1 stand: the staged duchy test has passed 15 of 25 years; nothing was tried on a Windows computer."
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "6783b0177df37149ee75baadb4c5bb4844b1a4cf",
+      "commit": "dd1cc888fd28919d1fa8e08fb0ebeed2ec8cab46",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: \"each iteration should be 2 batches if applicable\", then \"Push the duchy work to as is with the changes we've made so far, further duchy refinement can come with time\"",
-      "scope": "edition 4.1 (metadata 4.1.0) only; catalogue data unchanged",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: asked whether the T!DEMarch spelling and the Claude API key connection should go into a quick 4.1.1 or wait for 4.2, he answered \"1.1\"; the spelling was his choice of 2026-12-16 and the Claude connection his request of 2026-12-16 (\"connect my Claude API to WorldLoom\", \"Build it\")",
+      "scope": "edition 4.1.1 only; catalogue data unchanged",
       "checks": [
         {
           "name": "Catalog verification",
@@ -86,13 +85,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "0cd7446a62c270c083e77ecb5f1428fade070131",
+      "commit": "a90b9c3b2233c80f95fe5d4fa62da16e6e65db4a",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: \"each iteration should be 2 batches if applicable\", then \"Push the duchy work to as is with the changes we've made so far, further duchy refinement can come with time\"",
-      "scope": "new first-Rise games start with the plain words, pack, replies and clock profiles and show stores and readable labels; Link this computer, switched off unless configured; component pins; edition 4.1 (metadata 4.1.0)",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: asked whether the T!DEMarch spelling and the Claude API key connection should go into a quick 4.1.1 or wait for 4.2, he answered \"1.1\"; the spelling was his choice of 2026-12-16 and the Claude connection his request of 2026-12-16 (\"connect my Claude API to WorldLoom\", \"Build it\")",
+      "scope": "local host can use the user's own Claude key for proposals and for reading typed words in the living Rise, off unless set up; component pins; edition 4.1.1",
       "checks": [
         {
-          "name": "App suite 333 run OK (7 skips) against Engine dea4c13 and Catalog 6783b01",
+          "name": "App suite 340 run OK (7 skips) against Engine c8f7e97 and Catalog dd1cc88",
           "status": "passed"
         }
       ]

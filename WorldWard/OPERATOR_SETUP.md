@@ -80,8 +80,57 @@ proposal is opt-in; the player reviews the exact words and selected action, and
 only explicit acceptance may commit the Engine result. No automatic paid retry,
 provider fallback or fabricated model output is performed.
 
-The current protected-profile reader requires POSIX ownership/mode checks. On
-Windows it fails closed to offline mode until native ACL validation is implemented
-and qualified. Creator mode is an explicit local-owner workspace, not a multi-user
+## Claude route (16 December 2026)
+
+With an Engine that has `claude_proposals.py`, the same profile can select Claude
+instead. Change only these fields; everything else above applies unchanged:
+
+```json
+  "model": "claude-haiku-5-5",
+  "adapter_version": "claude-messages-local-1",
+  "max_output_tokens": 2048,
+```
+
+`model` may be `claude-haiku-5-5`, `claude-sonnet-5-5` or `claude-opus-5-5`.
+`max_output_tokens` must be at least 1024, because these models think before
+answering and that thinking counts as output. The secret is the server process's
+`ANTHROPIC_API_KEY` environment variable; `OPENAI_API_KEY` is not read for this
+route. A host runs one route at a time.
+
+## Claude reading free text in living Rise (16 December 2026)
+
+Separate from the proposal route above, and off unless selected. With an Engine that has
+`claude_reader.py`, a second small profile lets Claude read what the player types in living
+Rise. Claude only reports what is attempted; the Engine reviews and plays it, and reads the
+words with its own parser whenever Claude is unavailable or the ceiling is reached.
+
+```json
+{
+  "schema_version": 1,
+  "enabled": true,
+  "model": "claude-haiku-5-5",
+  "budget_requests": 5000,
+  "private_dir": "/absolute/path/outside/worldward-and-saves/private"
+}
+```
+
+Exactly these fields. `model` is `claude-haiku-5-5`, `claude-sonnet-5-5` or
+`claude-opus-5-5`. `budget_requests` is a hard ceiling on requests ever sent, counted in
+`private_dir/rise-reader.json`; raise the number to allow more. The file and directory follow
+the same privacy rules as the operator profile. The secret is the server process's
+`ANTHROPIC_API_KEY`. Select the profile with `--rise-reader-config` or the non-secret
+`IRGS_RISE_READER_CONFIG` path. A command's reply then carries
+`reader: {source: "claude" | "rules", reason, model}`. An invalid profile leaves the game
+exactly as it is without one.
+
+## Windows
+
+The protected-profile reader checks POSIX ownership and mode. Python cannot read
+a Windows file ACL, so on Windows the profile and its `private_dir` must both be
+inside the signed-in user's `%LOCALAPPDATA%` folder (for example
+`%LOCALAPPDATA%\WorldLoom\operator.json` and `%LOCALAPPDATA%\WorldLoom\private`),
+which Windows keeps private to that user. Anywhere else fails closed to offline
+mode. This Windows path is covered by a simulated test only; it has not yet been
+run on a real Windows machine. Creator mode is an explicit local-owner workspace, not a multi-user
 security boundary. Live provider qualification requires a separately approved
 finite budget and synthetic evaluation; the automated tests use a fake HTTP sender.
