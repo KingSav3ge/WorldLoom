@@ -201,6 +201,10 @@ async def root():
 async def join_waitlist(input: WaitlistCreate):
     existing = await db.waitlist.find_one({"email": input.email}, {"_id": 1})
     if existing:
+        # A checked box is an explicit opt-in, including for an existing waitlist member.
+        # An unchecked box never silently changes an existing preference.
+        if input.devlog_updates:
+            await db.waitlist.update_one({"email": input.email}, {"$set": {"devlog_updates": True}})
         # Do not disclose whether an address is registered or return its passcode.
         return {"already_registered": True, "message": "If this address is already registered, use the Weaver Pass from your original confirmation. Contact the studio through the press page if you need help.",
                 "count": await db.waitlist.count_documents({})}
@@ -267,8 +271,12 @@ async def unsubscribe_devlog(input: dict):
         raise HTTPException(400, "Invalid unsubscribe link")
     token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     result = await db.waitlist.update_one(
-        {"unsubscribe_token_hash": token_hash},
-        {"$set": {"devlog_updates": False}, "$unset": {"unsubscribe_token_hash": ""}},
+        {"$or": [
+            {"unsubscribe_token_hashes": token_hash},
+            {"unsubscribe_token_hash": token_hash},
+        ]},
+        {"$set": {"devlog_updates": False, "unsubscribe_token_hashes": []},
+         "$unset": {"unsubscribe_token_hash": ""}},
     )
     if result.matched_count == 0:
         raise HTTPException(404, "This unsubscribe link is invalid or has already been used")
@@ -392,7 +400,10 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
         try:
             raw_token = secrets.token_urlsafe(32)
             token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-            await db.waitlist.update_one({"id": sub["id"]}, {"$set": {"unsubscribe_token_hash": token_hash}})
+            await db.waitlist.update_one(
+                {"id": sub["id"]},
+                {"$addToSet": {"unsubscribe_token_hashes": token_hash}},
+            )
             unsubscribe_url = f"{SITE_URL}/unsubscribe?token={raw_token}"
             html = html_template.replace(
                 '</table></td></tr></table>',
