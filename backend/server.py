@@ -19,6 +19,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from emailer import EMAIL_FROM_NAME, send_email
 from email_preferences import append_unsubscribe_token, hash_unsubscribe_token, issue_unsubscribe_token, revoke_unsubscribe_tokens, unsubscribe_lookup
+from security_helpers import safe_csv_cell, session_is_valid
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -123,7 +124,7 @@ class AdminLogin(BaseModel):
 
 def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
     expires_at = admin_sessions.get(cred.credentials)
-    if expires_at is None or expires_at <= datetime.now(timezone.utc).timestamp():
+    if not session_is_valid(expires_at, datetime.now(timezone.utc).timestamp()):
         admin_sessions.pop(cred.credentials, None)
         raise HTTPException(401, "Unauthorized")
     return cred.credentials
@@ -320,20 +321,16 @@ async def admin_export(token: str = Depends(require_admin)):
     import csv
     import io
 
-    def safe_cell(value):
-        text = "" if value is None else str(value)
-        # Prevent spreadsheet formula execution when CSV files are opened.
-        if text.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")):
-            return "'" + text
-        return text
+
 
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    writer.writerow(["email", "role", "passcode", "email_sent", "created_at"])
+    writer.writerow(["email", "role", "passcode", "welcome_email_sent", "devlog_updates", "created_at"])
     for d in docs:
-        writer.writerow([safe_cell(d.get("email")), safe_cell(d.get("role")),
-                         safe_cell(d.get("passcode")), safe_cell(d.get("email_sent", False)),
-                         safe_cell(d.get("created_at"))])
+        writer.writerow([safe_csv_cell(d.get("email")), safe_csv_cell(d.get("role")),
+                         safe_csv_cell(d.get("passcode")), safe_csv_cell(d.get("email_sent", False)),
+                         safe_csv_cell(d.get("devlog_updates", False)),
+                         safe_csv_cell(d.get("created_at"))])
     from fastapi.responses import PlainTextResponse
     return PlainTextResponse(output.getvalue(), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": "attachment; filename=worldloom-waitlist.csv",
