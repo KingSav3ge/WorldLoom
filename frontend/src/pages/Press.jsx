@@ -218,21 +218,34 @@ export default function Press() {
                 </motion.div>
               ) : (
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+                  <label htmlFor="press-name" className="sr-only">Your name</label>
                   <input
+                    id="press-name"
+                    autoComplete="name"
+                    required
+                    maxLength={120}
                     data-testid="press-name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Your name"
                     className="rounded-full border border-slate-700 bg-black/50 px-5 py-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none focus:border-gold/60 transition-colors duration-300"
                   />
+                  <label htmlFor="press-outlet" className="sr-only">Outlet (optional)</label>
                   <input
+                    id="press-outlet"
+                    maxLength={160}
                     data-testid="press-outlet"
                     value={form.outlet}
                     onChange={(e) => setForm({ ...form, outlet: e.target.value })}
                     placeholder="Outlet (optional)"
                     className="rounded-full border border-slate-700 bg-black/50 px-5 py-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none focus:border-gold/60 transition-colors duration-300"
                   />
+                  <label htmlFor="press-email" className="sr-only">Email address</label>
                   <input
+                    id="press-email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
                     data-testid="press-email"
                     type="email"
                     value={form.email}
@@ -241,7 +254,11 @@ export default function Press() {
                     className="rounded-full border border-slate-700 bg-black/50 px-5 py-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none focus:border-gold/60 transition-colors duration-300"
                   />
                   <div className="sm:col-span-2">
+                    <label htmlFor="press-message" className="sr-only">Your message</label>
                     <textarea
+                      id="press-message"
+                      required
+                      maxLength={5000}
                       data-testid="press-message"
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
