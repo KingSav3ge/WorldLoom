@@ -73,7 +73,7 @@ export const FulcrumCard = () => {
           The machinery beneath the story
         </h3>
         <p className="mt-2 text-sm text-slate-400 leading-relaxed">
-          A deterministic world-simulation core that keeps thousands of branching narratives coherent — while the A.I. game master improvises on top of it.
+          A deterministic world-simulation core that keeps thousands of lives, ledgers and seasons coherent — while you play in your own words, and every result comes with its reason.
           {" "}<a href="#fulcrum" data-testid="fulcrum-showcase-link" className="text-prism-cyan hover:text-gold transition-colors duration-300">See everything it tracks →</a>
         </p>
         <div className="mt-8 flex flex-col gap-6">

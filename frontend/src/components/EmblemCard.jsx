@@ -24,8 +24,8 @@ export const EmblemCard = () => (
         WORLD<span className="text-gold">LOOM</span>
       </h3>
       <p className="mt-3 text-center text-sm leading-relaxed text-slate-400">
-        An interactive role-playing game with a generative A.I. game master acting as the
-        go-between for the player and the Fulcrum Engine.
+        A living world you play as a story. You say what your character attempts; the Fulcrum
+        Engine decides what actually happens, and the game tells you why.
       </p>
     </div>
     <div className="mt-8 flex flex-col items-center gap-3">

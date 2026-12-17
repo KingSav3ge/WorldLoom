@@ -47,6 +47,28 @@ From /app/memory/product/requirements.md: Build a landing page for T!DEMARCH Stu
 - Waitlist signup → welcome email sent (email_sent: true, resend sandbox delivered@resend.dev)
 - Engine showcase renders (14 cards + more tile), logo in nav, "ACCESS THE LOOM" CTA — screenshot confirmed
 
+## Implemented — Round 3 (2026-12-17): T!DEMarch spelling + credit line (from Claude handoff)
+- Studio name now reads "T!DEMarch Studios" everywhere a person reads it: page title + meta description, navbar wordmark, footer wordmark + giant background type, hero eyebrow, marquee item, manifesto prose + alt text, email sender name + email heading, API message
+- Credit line "WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine." added to footer and email footer
+- Cinzel renders lowercase "arch" as small caps (font trait), so the T!DEMarch wordmarks (navbar, footer small + giant) use the Outfit (font-heading) face to preserve the exact mixed-case spelling; file names/URLs/asset links untouched per handoff rule
+- Welcome email still verified sending (brandcheck@resend.dev, email_sent: true)
+
+## Implemented — Round 4 (2026-12-17): devlog, press page, Kickstarter block, truth check
+- Devlog at /devlog: three posts (4.0, 4.1, 4.1.1) copied from handoff, status: published, newest first; /devlog/<slug> full post with prev/next links; /devlog/feed.xml RSS feed; "Latest from the devlog" teaser on landing page
+- Press page at /press: logos (studio badge + WorldLoom icon, download buttons), fact sheet table, screenshots placeholder (empty, no fakes), Kickstarter block (before_launch state), press contact form
+- Kickstarter block (batch-4 part E): before_launch state with launch date 27 Jan 2027, 20 days, goal CA$15,000, pointing to waitlist
+- Truth check (V4): replaced old copy (game master, dice, combat rules, "14 systems live", spells) with truthful copy; EngineShowcase now lists what the engine actually tracks; AttemptCard replaces GameMasterCard with attempt-based examples
+- Press contact form posts to /api/press/contact, stored in press_contacts collection, shown in /admin Press tab
+- Config centralized in /app/frontend/src/siteConfig.js (SHOW_NOT_WORKING_YET, PRESS_CONTACT_MODE, KICKSTARTER_STATE, dates)
+- Navbar/footer links now use /devlog and /press routes; anchor links use /#section for cross-page navigation
+
+## Verified — Round 4 (2026-12-17)
+- /devlog lists 3 posts newest first with correct dates; /devlog/worldloom-4-1-1 renders full post with prev/next links
+- /press shows 8 download buttons, fact sheet, empty screenshots placeholder, Kickstarter block, working contact form (press@example.com + jane@test-daily.com stored)
+- /admin Press tab shows 2 messages; waitlist count 4
+- Truth check script passes (no banned phrases)
+- "Try it now" button (batch-5 guest, studio-site part) added below the waitlist, links to WORLDLOOM_GUEST_URL (https://worldloom.tidemarch.com) in siteConfig.js; visible on landing page
+
 ## Backlog
 - P0: Replace WORLDLOOM_SITE_URL placeholder with real URL when provided
 - P1: Owner chooses own admin passcode (currently tidekeeper-9K2M7X test value)

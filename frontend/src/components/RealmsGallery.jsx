@@ -17,7 +17,7 @@ const REALMS = [
   {
     name: "The Loom of Reality",
     img: "https://images.unsplash.com/photo-1764699782691-1b1b7cf1d851?crop=entropy&cs=srgb&fm=jpg&q=85&w=1400",
-    desc: "Nebula threads of purple and gold — the raw stellar matter the game master spins into fate.",
+    desc: "Nebula threads of purple and gold — the raw stellar matter the Fulcrum Engine spins into fate.",
     tag: "Realm // 03",
   },
 ];

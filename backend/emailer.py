@@ -8,7 +8,7 @@ from email_guard import _assert_safe_email
 
 logger = logging.getLogger(__name__)
 EMAIL_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
-EMAIL_FROM_NAME = "T!DEMARCH Studios"
+EMAIL_FROM_NAME = "T!DEMarch Studios"
 EMAIL_REPLY_TO = None
 BILLING_CODES = ("insufficient_credits", "integration_disabled", "daily_limit_reached")
 

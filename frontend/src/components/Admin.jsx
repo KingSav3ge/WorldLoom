@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import axios from "axios";
-import { Download, Loader2, Lock, LogOut, MailCheck, MailX, Users } from "lucide-react";
+import { Download, Loader2, Lock, LogOut, MailCheck, MailX, Users, Inbox } from "lucide-react";
 import { API } from "../config";
 
 const TOKEN_KEY = "tdm_admin_token";
@@ -10,20 +10,25 @@ export default function Admin() {
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || "");
   const [password, setPassword] = useState("");
   const [signups, setSignups] = useState(null);
+  const [pressMessages, setPressMessages] = useState(null);
+  const [tab, setTab] = useState("waitlist");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async (tok) => {
     try {
-      const { data } = await axios.get(`${API}/admin/signups`, {
-        headers: { Authorization: `Bearer ${tok}` },
-      });
-      setSignups(data.signups);
+      const [{ data: signupsData }, { data: pressData }] = await Promise.all([
+        axios.get(`${API}/admin/signups`, { headers: { Authorization: `Bearer ${tok}` } }),
+        axios.get(`${API}/admin/press`, { headers: { Authorization: `Bearer ${tok}` } }),
+      ]);
+      setSignups(signupsData.signups);
+      setPressMessages(pressData.messages);
       setError("");
     } catch {
       sessionStorage.removeItem(TOKEN_KEY);
       setToken("");
       setSignups(null);
+      setPressMessages(null);
     }
   }, []);
 
@@ -116,6 +121,9 @@ export default function Admin() {
                 <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
                   <Users className="h-4 w-4 text-gold" />
                   <span data-testid="admin-signup-count">{signups ? signups.length : "…"} weavers in the loom</span>
+                  <span className="mx-2 text-slate-700">·</span>
+                  <Inbox className="h-4 w-4 text-gold" />
+                  <span data-testid="admin-press-count">{pressMessages ? pressMessages.length : "…"} press messages</span>
                 </p>
               </div>
               <div className="flex gap-3">
@@ -138,41 +146,97 @@ export default function Admin() {
               </div>
             </div>
 
-            {!signups ? (
-              <div className="mt-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
-            ) : signups.length === 0 ? (
-              <p className="mt-16 text-center text-sm text-slate-500">No threads woven yet.</p>
-            ) : (
-              <div data-testid="admin-signups-table" className="glass-card mt-8 overflow-hidden rounded-2xl">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-amber-400/15 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
-                      <th className="px-5 py-4">Email</th>
-                      <th className="px-5 py-4">Path</th>
-                      <th className="px-5 py-4">Passcode</th>
-                      <th className="px-5 py-4">Email</th>
-                      <th className="px-5 py-4">Woven at</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {signups.map((s) => (
-                      <tr key={s.id} data-testid={`admin-row-${s.email}`} className="border-b border-slate-800/50 last:border-0 hover:bg-gold/[0.03] transition-colors duration-200">
-                        <td className="px-5 py-3.5 text-slate-200">{s.email}</td>
-                        <td className="px-5 py-3.5 capitalize text-slate-400">{s.role.replace("-", " ")}</td>
-                        <td className="px-5 py-3.5 font-mono text-xs text-gold">{s.passcode}</td>
-                        <td className="px-5 py-3.5">
-                          {s.email_sent
-                            ? <MailCheck className="h-4 w-4 text-prism-emerald" />
-                            : <MailX className="h-4 w-4 text-slate-600" />}
-                        </td>
-                        <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
-                          {new Date(s.created_at).toLocaleString()}
-                        </td>
+            <div className="mt-8 flex gap-2">
+              <button
+                type="button"
+                data-testid="admin-tab-waitlist"
+                onClick={() => setTab("waitlist")}
+                className={`rounded-full border px-5 py-2 text-[11px] font-mono uppercase tracking-[0.2em] transition-colors duration-300 ${tab === "waitlist" ? "border-gold/60 bg-gold/10 text-gold" : "border-slate-700 text-slate-400 hover:text-slate-200"}`}
+              >
+                Waitlist
+              </button>
+              <button
+                type="button"
+                data-testid="admin-tab-press"
+                onClick={() => setTab("press")}
+                className={`rounded-full border px-5 py-2 text-[11px] font-mono uppercase tracking-[0.2em] transition-colors duration-300 ${tab === "press" ? "border-gold/60 bg-gold/10 text-gold" : "border-slate-700 text-slate-400 hover:text-slate-200"}`}
+              >
+                Press
+              </button>
+            </div>
+
+            {tab === "waitlist" && (
+              !signups ? (
+                <div className="mt-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
+              ) : signups.length === 0 ? (
+                <p className="mt-16 text-center text-sm text-slate-500">No threads woven yet.</p>
+              ) : (
+                <div data-testid="admin-signups-table" className="glass-card mt-8 overflow-hidden rounded-2xl">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-amber-400/15 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
+                        <th className="px-5 py-4">Email</th>
+                        <th className="px-5 py-4">Path</th>
+                        <th className="px-5 py-4">Passcode</th>
+                        <th className="px-5 py-4">Email</th>
+                        <th className="px-5 py-4">Woven at</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {signups.map((s) => (
+                        <tr key={s.id} data-testid={`admin-row-${s.email}`} className="border-b border-slate-800/50 last:border-0 hover:bg-gold/[0.03] transition-colors duration-200">
+                          <td className="px-5 py-3.5 text-slate-200">{s.email}</td>
+                          <td className="px-5 py-3.5 capitalize text-slate-400">{s.role.replace("-", " ")}</td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-gold">{s.passcode}</td>
+                          <td className="px-5 py-3.5">
+                            {s.email_sent
+                              ? <MailCheck className="h-4 w-4 text-prism-emerald" />
+                              : <MailX className="h-4 w-4 text-slate-600" />}
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                            {new Date(s.created_at).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            )}
+
+            {tab === "press" && (
+              !pressMessages ? (
+                <div className="mt-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
+              ) : pressMessages.length === 0 ? (
+                <p className="mt-16 text-center text-sm text-slate-500">No press messages yet.</p>
+              ) : (
+                <div data-testid="admin-press-table" className="glass-card mt-8 overflow-hidden rounded-2xl">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-amber-400/15 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
+                        <th className="px-5 py-4">Name</th>
+                        <th className="px-5 py-4">Outlet</th>
+                        <th className="px-5 py-4">Email</th>
+                        <th className="px-5 py-4">Message</th>
+                        <th className="px-5 py-4">Received</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pressMessages.map((m) => (
+                        <tr key={m.id} data-testid={`admin-press-row-${m.id}`} className="border-b border-slate-800/50 last:border-0 hover:bg-gold/[0.03] transition-colors duration-200 align-top">
+                          <td className="px-5 py-3.5 text-slate-200">{m.name}</td>
+                          <td className="px-5 py-3.5 text-slate-400">{m.outlet || "—"}</td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-gold">{m.email}</td>
+                          <td className="px-5 py-3.5 max-w-xs text-slate-300">{m.message}</td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                            {new Date(m.created_at).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )
             )}
           </motion.div>
         )}

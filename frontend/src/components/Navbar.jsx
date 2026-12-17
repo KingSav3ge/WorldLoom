@@ -3,10 +3,12 @@ import { motion } from "framer-motion";
 import { Sparkle } from "lucide-react";
 
 const links = [
-  { label: "Manifesto", href: "#manifesto", testid: "nav-manifesto-link" },
-  { label: "WorldLoom", href: "#worldloom", testid: "nav-worldloom-link" },
-  { label: "Engine", href: "#fulcrum", testid: "nav-fulcrum-link" },
-  { label: "Waitlist", href: "#waitlist", testid: "nav-waitlist-link" },
+  { label: "Manifesto", href: "/#manifesto", testid: "nav-manifesto-link" },
+  { label: "WorldLoom", href: "/#worldloom", testid: "nav-worldloom-link" },
+  { label: "Engine", href: "/#fulcrum", testid: "nav-fulcrum-link" },
+  { label: "Waitlist", href: "/#waitlist", testid: "nav-waitlist-link" },
+  { label: "Devlog", href: "/devlog", testid: "nav-devlog-link" },
+  { label: "Press", href: "/press", testid: "nav-press-link" },
 ];
 
 export const Navbar = () => {
@@ -27,10 +29,10 @@ export const Navbar = () => {
         scrolled ? "bg-[#080a10]/85 border-amber-400/15" : "bg-transparent border-transparent"
       }`}
     >
-      <a href="#top" data-testid="nav-logo" className="flex items-center gap-3">
-        <img src="/tidemarch-logo.webp" alt="T!DEMARCH Studios logo" className="h-9 w-9 rounded-full border border-gold/30 object-cover" />
-        <span className="font-display tracking-[0.18em] text-base md:text-lg text-slate-100 font-bold">
-          T<span className="text-gold">!</span>DEMARCH
+      <a href="/" data-testid="nav-logo" className="flex items-center gap-3">
+        <img src="/tidemarch-logo.webp" alt="T!DEMarch Studios logo" className="h-9 w-9 rounded-full border border-gold/30 object-cover" />
+        <span className="font-heading tracking-[0.08em] text-base md:text-lg text-slate-100 font-bold">
+          <span className="text-gold">T!</span><span style={{textTransform: "none"}}>DEMarch</span>
           <span className="hidden sm:inline text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-3 align-middle">STUDIOS</span>
         </span>
       </a>
@@ -54,7 +56,7 @@ export const Navbar = () => {
           <span className="text-[10px] font-mono tracking-[0.25em] text-amber-200/80">WORLDLOOM // 01</span>
         </div>
         <a
-          href="#waitlist"
+          href="/#waitlist"
           data-testid="nav-cta-button"
           className="btn-sheen inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/10 px-5 py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-[#06070B] transition-colors duration-300"
         >

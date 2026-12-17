@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { EmblemCard } from "./EmblemCard";
-import { GameMasterCard } from "./GameMasterCard";
+import { AttemptCard } from "./AttemptCard";
 import { FulcrumCard } from "./FulcrumCard";
 import { RealmsGallery } from "./RealmsGallery";
 
@@ -14,7 +14,7 @@ export const WorldLoom = () => (
         transition={{ duration: 0.7 }}
         className="text-[11px] font-mono uppercase tracking-[0.35em] text-amber-400"
       >
-        Project // 01 — In active weaving
+        Project // 01 — Pre-Alpha
       </motion.p>
       <motion.h2
         initial={{ opacity: 0, y: 24 }}
@@ -32,8 +32,9 @@ export const WorldLoom = () => (
         transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
         className="mt-6 text-sm md:text-base leading-relaxed text-slate-400"
       >
-        WorldLoom pairs a generative A.I. game master with the deterministic Fulcrum Engine —
-        so every story is improvised, and every consequence is real. Designed to welcome all players.
+        WorldLoom runs on the Fulcrum Engine — the studio's own simulation core. You play by
+        saying what you attempt, in your own words; the engine decides what actually happens,
+        and the game tells you why. Designed to welcome all players.
       </motion.p>
     </div>
 
@@ -52,7 +53,7 @@ export const WorldLoom = () => (
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
       >
-        <GameMasterCard />
+        <AttemptCard />
       </motion.div>
       <motion.div
         id="fulcrum"

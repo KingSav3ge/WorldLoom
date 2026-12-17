@@ -36,6 +36,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("email", ASCENDING)], name="email", unique=True),
         IndexModel([("created_at", DESCENDING)], name="created_at_desc"),
     ],
+    "press_contacts": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("email", ASCENDING)], name="email"),
+        IndexModel([("created_at", DESCENDING)], name="created_at_desc"),
+    ],
 }
 
 
@@ -85,6 +90,29 @@ class WaitlistEntry(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
+class PressContact(BaseModel):
+    name: str
+    outlet: str = ""
+    email: str
+    message: str
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not EMAIL_RE.match(v):
+            raise ValueError("invalid email")
+        return v
+
+    @field_validator("message")
+    @classmethod
+    def valid_message(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("message required")
+        return v
+
+
 class AdminLogin(BaseModel):
     password: str
 
@@ -107,7 +135,7 @@ def welcome_email_html(email: str, role: str, passcode: str) -> str:
         '<tr><td align="center">'
         '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#0A0D14;border:1px solid #2a2416;border-radius:16px">'
         '<tr><td align="center" style="padding:40px 40px 8px">'
-        f'<div style="font-family:Georgia,serif;font-size:13px;letter-spacing:5px;color:#F5C451">T!DEMARCH STUDIOS</div>'
+        f'<div style="font-family:Georgia,serif;font-size:13px;letter-spacing:5px;color:#F5C451">T!DEMarch STUDIOS</div>'
         f'<div style="font-family:Georgia,serif;font-size:28px;color:#F8FAFC;padding-top:18px">Your thread is woven in</div>'
         '</td></tr>'
         '<tr><td style="padding:16px 40px;font-family:Arial,sans-serif;font-size:14px;line-height:22px;color:#CBD5E1">'
@@ -124,6 +152,7 @@ def welcome_email_html(email: str, role: str, passcode: str) -> str:
         f'{cta}'
         '<tr><td style="padding:0 40px 32px;font-family:Arial,sans-serif;font-size:11px;line-height:18px;color:#475569">'
         f'Sent by {e_brand} — a software &amp; game studio weaving living worlds. '
+        'WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine. '
         'We never ask for your password or card details by email.</td></tr>'
         '</table></td></tr></table>'
     )
@@ -131,7 +160,7 @@ def welcome_email_html(email: str, role: str, passcode: str) -> str:
 
 @api_router.get("/")
 async def root():
-    return {"message": "T!DEMARCH Studios API"}
+    return {"message": "T!DEMarch Studios API"}
 
 
 @api_router.post("/waitlist", status_code=201)
@@ -162,6 +191,15 @@ async def waitlist_count():
     return {"count": await db.waitlist.count_documents({})}
 
 
+@api_router.post("/press/contact", status_code=201)
+async def press_contact(input: PressContact):
+    doc = input.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    await db.press_contacts.insert_one(doc)
+    return {"ok": True}
+
+
 @api_router.post("/admin/login")
 async def admin_login(input: AdminLogin):
     if not ADMIN_PASSWORD or not secrets.compare_digest(input.password, ADMIN_PASSWORD):
@@ -186,6 +224,12 @@ async def admin_export(token: str = Depends(require_admin)):
     from fastapi.responses import PlainTextResponse
     return PlainTextResponse("\n".join(lines), media_type="text/csv",
                              headers={"Content-Disposition": "attachment; filename=worldloom-waitlist.csv"})
+
+
+@api_router.get("/admin/press")
+async def admin_press(token: str = Depends(require_admin)):
+    docs = await db.press_contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(5000)
+    return {"messages": docs, "count": len(docs)}
 
 
 app.include_router(api_router)

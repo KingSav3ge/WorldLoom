@@ -10,7 +10,11 @@ import { EngineShowcase } from "./components/EngineShowcase";
 import { Manifesto } from "./components/Manifesto";
 import { Waitlist } from "./components/Waitlist";
 import { Footer } from "./components/Footer";
+import { KickstarterBlock, DevlogTeaser, TryItNowBlock } from "./components/Extras";
 import Admin from "./components/Admin";
+import DevlogList from "./pages/DevlogList";
+import DevlogPost from "./pages/DevlogPost";
+import Press from "./pages/Press";
 
 function Landing() {
   useEffect(() => {
@@ -50,6 +54,9 @@ function Landing() {
         <EngineShowcase />
         <Manifesto />
         <Waitlist />
+        <TryItNowBlock />
+        <KickstarterBlock />
+        <DevlogTeaser />
       </main>
       <Footer />
     </div>
@@ -62,6 +69,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/devlog" element={<DevlogList />} />
+        <Route path="/devlog/:slug" element={<DevlogPost />} />
+        <Route path="/press" element={<Press />} />
       </Routes>
     </BrowserRouter>
   );

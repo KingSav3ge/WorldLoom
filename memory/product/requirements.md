@@ -14,6 +14,23 @@ WorldLoom (user's words): "An interactive role-playing game with a generative A.
 - "Signup Dashboard: Give you a private page to see and export all waitlist signups" — owner-only, password protected.
 - User: "The "Access Loom" button should be, "Access the Loom""
 
+## Round 3 (build now) — Claude handoff from user's GitHub repo
+User: "Check the repository for website handoffs from Claude and continue working on the website for T!DEMarch Studios". Repo: https://github.com/KingSav3ge/WorldLoom.git
+Handoff copies: /app/memory/product/handoffs/TIDEMARCH_SPELLING_HANDOFF.md (do section "C. The studio site", mapped onto this project's files), BRAND_ARCHITECTURE.md, BRAND_DIRECTION.md.
+- Studio name is now displayed as "T!DEMarch Studios" everywhere people read it (page title, footer, navbar alt, hero line, marquee, manifesto, email sender name and heading, admin/API text). Where text is uppercased by styling, remove the uppercase on the name so it keeps "T!DEMarch". Leave file names, URLs, asset links alone.
+- Credit line from handoff: "WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine."
+- WorldLoom site link (from handoff config): https://worldloom.tidemarch.com
+
+## Round 4 (send after Round 3 finishes) — Claude work orders, commit 3f007d1 on main
+User: "Devlog and press page: batch-6/EMERGENT_WORK_ORDER_BATCH_6_DEVLOG_PRESS.md", "Try before you sign up: batch-5/EMERGENT_WORK_ORDER_BATCH_5_GUEST.md", "AI turn counting: batch-5/EMERGENT_WORK_ORDER_BATCH_5_AI_TURNS.md"
+All files are copied in /app/memory/product/handoffs/emergent/ (repo paths: handoffs/emergent/...). Their "studio-site/" maps onto this project's /app/frontend and /app/backend.
+- Build batch-6 in full: read batch-6/DEVLOG_AND_PRESS_PLAN.md, then EMERGENT_WORK_ORDER_BATCH_6_DEVLOG_PRESS.md (parts V1–V4). Use the devlog posts and press-kit files in batch-6/. The six screenshots in V2.3 aren't available yet, so leave the screenshots part empty with no fakes. Press contact mode: form.
+- V2.4 reuses the Kickstarter block from batch 4, part E (batch-4/ files). It isn't built here yet, so build that studio-site block as the batch-4 docs describe.
+- V4 truth check: the current copy (game master, dice, combat rules, "14 systems live" etc.) must be replaced so it passes, which overrides the earlier engine-showcase wording.
+- Batch-5 guest: only the studio-site part applies, a "Try it now" button that opens the web app's guest start. No guest URL is given in the handoffs, so use https://worldloom.tidemarch.com in a config value that's easy to change.
+- Devlog: user approves publishing all three first posts (4.0, 4.1, 4.1.1) now. Set their status to published.
+- Batch-5 AI turns: belongs to the WorldLoom web/phone app, not this site. Not in scope here.
+
 ## Next Round (copy update)
 - Key differentiator, user's words: "A big part is that unlike other Generative A.I "games" that are out now, is that WorldLoom has an actual game engine under the hood instead of just a.i instructions and the internet."
 - Fulcrum Engine handles (user picked all): stats, dice rolls and combat rules; a persistent world where places, characters and consequences stick; and more.

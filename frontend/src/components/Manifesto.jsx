@@ -54,7 +54,7 @@ export const Manifesto = () => (
           transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 max-w-lg text-sm md:text-base leading-relaxed text-slate-400"
         >
-          T!DEMARCH Studios builds software and games at the seam of engineering and myth.
+          T!DEMarch Studios builds software and games at the seam of engineering and myth.
           We write engines, then we write legends on top of them. WorldLoom is where that
           philosophy ships first.
         </motion.p>
@@ -96,7 +96,7 @@ export const Manifesto = () => (
       >
         <div className="absolute -inset-4 rounded-3xl border border-gold/15" />
         <div className="relative overflow-hidden rounded-2xl border border-amber-400/20">
-          <img src={STUDIO_IMG} alt="T!DEMARCH studio craft" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+          <img src={STUDIO_IMG} alt="T!DEMarch Studios craft" loading="lazy" className="aspect-[4/5] w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#06070B]/85 via-transparent to-transparent" />
           <div className="absolute bottom-0 p-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-gold">EST. MMXXIV — Independent</p>

@@ -54,9 +54,9 @@ export const Hero = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25, duration: 0.8 }}
-          className="mb-8 text-[11px] md:text-xs font-mono uppercase tracking-[0.35em] text-amber-400"
+          className="mb-8 text-[11px] md:text-xs font-mono tracking-[0.35em] text-amber-400"
         >
-          T!DEMARCH STUDIOS — SOFTWARE / GAME STUDIO
+          T!DEMarch STUDIOS — SOFTWARE / GAME STUDIO
         </motion.p>
 
         <h1
@@ -75,9 +75,9 @@ export const Hero = () => {
           transition={{ delay: 1.05, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="mt-8 max-w-xl text-sm md:text-base leading-relaxed text-slate-400"
         >
-          Our first project, <span className="text-slate-200">WorldLoom</span>, is an interactive
-          role-playing game narrated by a generative A.I. game master — the living go-between
-          for the player and the <span className="text-gold">Fulcrum Engine</span> that runs the world.
+          Our first project, <span className="text-slate-200">WorldLoom</span>, is a living world
+          you play as a story. You say what your character attempts, in your own words — the{" "}
+          <span className="text-gold">Fulcrum Engine</span> decides what actually happens.
           A real engine under the story. Built for every kind of player.
         </motion.p>
 
