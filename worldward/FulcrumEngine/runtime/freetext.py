@@ -40,8 +40,9 @@ def data():
             continue
         assert v['resolver'] in ('speech', 'look', 'strike', 'contested', 'flee', 'unsimulated'), verb
         assert v.get('contest') is None or v['contest'] in contests.data()['odds']['base'], verb
-    for verb in d['parser']['verbs']:
+    for verb in list(d['parser']['verbs']) + list(d['parser']['more_verbs']):
         assert verb in d['verbs'], verb
+    assert not set(d['parser']['verbs']) & set(d['parser']['more_verbs'])
     for key, value in d['choices'].items():
         if key != 'note' and not key.endswith('_options'):
             assert value in d['choices'][key[:2] + '_options'], key
@@ -62,7 +63,7 @@ def profile_name(w):
 
 
 def enabled(w):
-    return profile_name(w) in data().get('profiles', {'freetext-1': {}}) and profile_name(w) != 'note' \
+    return isinstance(data().get('profiles', {'freetext-1': {}}).get(profile_name(w)), dict) \
         and contests.profile(w) is not None
 
 
@@ -87,8 +88,11 @@ def _owns(w, actor, item):
 def parse(w, actor, text):
     """Fallback interpreter: quoted speech, one action per clause, the hoped-for outcome split off.
     Under freetext-2 the everyday verbs are read too, and a clause with no verb the engine knows is kept in
-    'unrecognised' so that review asks about it instead of dropping it."""
+    'unrecognised' so that review asks about it instead of dropping it. Under freetext-3 a clause that
+    would otherwise be unrecognised is also tried against the word lists of parser.more_verbs, so every
+    clause the earlier profiles read is read exactly as before."""
     P = data()['parser']
+    more = P['more_verbs'] if (data().get('profiles', {}).get(profile_name(w)) or {}).get('more_words') else {}
     daily = everyday_on(w)
     if daily:
         import everyday
@@ -128,9 +132,12 @@ def parse(w, actor, text):
                     for s in speech:
                         s['to'] = s['to'] or to
                 continue  # the words around quoted speech ('I say ... to Hale') are the speech itself
-            if daily and re.search(r'[a-z]{2,}', low) and low.strip(' ,.!?') not in ('i', 'and', 'then'):
-                unrecognised.append(clause.strip(' ,.'))
-            continue
+            found = [(low.find(' ' + word), -len(word), verb) for verb, words in more.items()
+                     for word in words if low.find(' ' + word) >= 0]
+            if not found:
+                if daily and re.search(r'[a-z]{2,}', low) and low.strip(' ,.!?') not in ('i', 'and', 'then'):
+                    unrecognised.append(clause.strip(' ,.'))
+                continue
         verb = min(found)[2]
         target = next((q for n, q in names.items() if re.search(r'\b' + re.escape(n) + r'\b', low)), None)
         confidence = 90
@@ -145,7 +152,7 @@ def parse(w, actor, text):
         actions.append({'verb': verb, 'target': target, 'instrument': instrument, 'intent': intent,
                         'sneak': any(s in low for s in P['sneak_words']), 'confidence': confidence})
         last_target = target or last_target
-    if speech and actions and actions[0]['target']:
+    if speech and actions and actions[0].get('target'):
         for s in speech:
             s['to'] = actions[0]['target']
     out = {'schema': data()['interpretation_schema'], 'actor': actor, 'text': text, 'speech': speech,

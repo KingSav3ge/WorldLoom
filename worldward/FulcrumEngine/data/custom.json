@@ -1,0 +1,115 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-custom-1",
+ "status": "ADOPTED 15 December 2026, 12:25 PM Halifax: the user chose \"Both: wear and bought bread\" on the card \"Choose what City households buy from craft families\" (Clothes, shoes and tools wear out and are replaced, and town families without land buy bread and ale instead of making their own.). Found by a 28-day trace of the City's coin: a weaver's household took in about 20 farthings, a baker's 46, against about 168 for a hired hand's month, because households bought grain and cooked it themselves and cloth and leather were never used up. Opt-in with rules.custom; a world without it is unchanged. Every number below is Claude's, for review. custom-2 adds the user's choice of 15 December 2026, 2:18 PM Halifax, \"Miller's toll and dearer ale\"; custom-1 is unchanged. custom-3 adds the user's choice of 16 December 2026, 12:25 AM Halifax, \"Carriers sell town goods, and B\"; custom-1 and custom-2 are unchanged.",
+ "profiles": {
+  "custom-1": {
+   "label": "clothes and shoes wear out and are replaced; town families without land buy bread and ale (ADOPTED 15 December 2026)",
+   "wear": {
+    "g_per_person_per_year": {
+     "cloth": 2000,
+     "leather": 500
+    },
+    "year_days": 365,
+    "buy_every_days": 7,
+    "buy_when_below_days": 30,
+    "buy_up_to_days": 90,
+    "keep_food_days": 5,
+    "note": "Each living person wears out 2 kg of woollen cloth a year (about two garments) and half a kilogram of leather (a pair of shoes and their mending). The wear is taken from the household's own cloth and leather a little each day, in whole grams. There is no tailor or shoemaker yet, so a household buys cloth from weavers and leather from tanners and makes up its own clothes and shoes. Once a week a household holding under 30 days' wear buys up to 90 days' worth from households holding more than their own people will wear in those 90 days (weavers and tanners among them), at the published price, but only while it holds 5 days of food. A household that has none goes threadbare: the days are counted and nothing else follows from it yet (cold, shame and health are choices for the user). Children wear as much as adults for now. Tools already wear out with use under the tools rule (an axe lasts 600 working hours) and are bought from the smith; that is unchanged."
+   },
+   "bought_food": {
+    "where": "market_tax",
+    "bread_permille_of_day": 500,
+    "ale_ml_per_adult_per_day": 1000,
+    "adult_needs": [
+     "adult",
+     "adult_heavy"
+    ],
+    "min_coin_days": 30,
+    "maker_keeps_days": 3,
+    "note": "In a town or city (a settlement that collects the market tax) a household with no farmland of its own (a garden plot does not count) buys each morning, from the bakers and brewers, bread for half of its day's food and a litre of ale for each adult, less what it still has in the house. It does so only while its coin would pay for 30 such days; a poorer household goes on cooking its own grain. A baker or brewer sells its bread and ale down to 3 days of its own household's food. Bakers and brewers buy from each other like anyone else."
+   }
+  },
+  "custom-2": {
+   "label": "custom-1, with the miller's toll and dearer ale (ADOPTED 15 December 2026)",
+   "wear": {
+    "g_per_person_per_year": {
+     "cloth": 2000,
+     "leather": 500
+    },
+    "year_days": 365,
+    "buy_every_days": 7,
+    "buy_when_below_days": 30,
+    "buy_up_to_days": 90,
+    "keep_food_days": 5,
+    "note": "Each living person wears out 2 kg of woollen cloth a year (about two garments) and half a kilogram of leather (a pair of shoes and their mending). The wear is taken from the household's own cloth and leather a little each day, in whole grams. There is no tailor or shoemaker yet, so a household buys cloth from weavers and leather from tanners and makes up its own clothes and shoes. Once a week a household holding under 30 days' wear buys up to 90 days' worth from households holding more than their own people will wear in those 90 days (weavers and tanners among them), at the published price, but only while it holds 5 days of food. A household that has none goes threadbare: the days are counted and nothing else follows from it yet (cold, shame and health are choices for the user). Children wear as much as adults for now. Tools already wear out with use under the tools rule (an axe lasts 600 working hours) and are bought from the smith; that is unchanged."
+   },
+   "bought_food": {
+    "where": "market_tax",
+    "bread_permille_of_day": 500,
+    "ale_ml_per_adult_per_day": 1000,
+    "adult_needs": [
+     "adult",
+     "adult_heavy"
+    ],
+    "min_coin_days": 30,
+    "maker_keeps_days": 3,
+    "note": "In a town or city (a settlement that collects the market tax) a household with no farmland of its own (a garden plot does not count) buys each morning, from the bakers and brewers, bread for half of its day's food and a litre of ale for each adult, less what it still has in the house. It does so only while its coin would pay for 30 such days; a poorer household goes on cooking its own grain. A baker or brewer sells its bread and ale down to 3 days of its own household's food. Bakers and brewers buy from each other like anyone else."
+   },
+   "adopted": "user, 15 December 2026, 2:18 PM Halifax: chose \"Miller's toll and dearer ale\" on the card \"Choose how millers and brewers make a living in towns\" (Households bring grain to the mill and the miller keeps 1 part in 16 as pay; ale sells at 0.6 farthings a litre instead of 0.3.)",
+   "price_permille": {
+    "ale": 2000
+   },
+   "price_note": "Ale sells at twice its published value wherever this rule is on: 0.6 farthings a litre in place of 0.3. Found by stage 1 of the duchy test: 12.5 farthings of barley made 40 litres of ale worth 12, so every brew lost money. The 0.6 is Claude's number, chosen by the user from the card.",
+   "milling": {
+    "toll_one_in": 16,
+    "baker_flour_g": 60000,
+    "keep_food_days": 5,
+    "miller_hours_per_day": 8,
+    "note": "Where there is a mill and a miller, a baker holding under 60 kg of flour (three batches of bread) takes grain to the mill each morning: its own grain above 5 days of its household's food, and grain it buys from households with some to spare. The miller keeps 1 part in 16 of the grain as pay and grinds the rest at the mill's usual rate (60 kg of grain gives 51 kg of flour); a miller grinds for 8 hours a day. The toll is paid in grain, as the card says. For now only bakers bring grain: other households cook their grain whole at home, so they have no use for flour; whether they should also use the mill is a further choice. The miller's old trade (buying grain and selling flour) is unchanged. Found by stage 1 of the duchy test: a kilogram of grain worth about 1 farthing made flour worth about 1.1, so millers ran out of coin and bakers got no flour. 1 in 16 is the customary toll and was on the card; 60 kg, 5 days and 8 hours are Claude's numbers, for review."
+   }
+  },
+  "custom-3": {
+   "label": "custom-2, with bread and ale bought only by families holding 90 days of coin, and goods bought from the carrier (ADOPTED 16 December 2026)",
+   "wear": {
+    "g_per_person_per_year": {
+     "cloth": 2000,
+     "leather": 500
+    },
+    "year_days": 365,
+    "buy_every_days": 7,
+    "buy_when_below_days": 30,
+    "buy_up_to_days": 90,
+    "keep_food_days": 5,
+    "note": "Each living person wears out 2 kg of woollen cloth a year (about two garments) and half a kilogram of leather (a pair of shoes and their mending). The wear is taken from the household's own cloth and leather a little each day, in whole grams. There is no tailor or shoemaker yet, so a household buys cloth from weavers and leather from tanners and makes up its own clothes and shoes. Once a week a household holding under 30 days' wear buys up to 90 days' worth from households holding more than their own people will wear in those 90 days (weavers and tanners among them), at the published price, but only while it holds 5 days of food. A household that has none goes threadbare: the days are counted and nothing else follows from it yet (cold, shame and health are choices for the user). Children wear as much as adults for now. Tools already wear out with use under the tools rule (an axe lasts 600 working hours) and are bought from the smith; that is unchanged."
+   },
+   "bought_food": {
+    "where": "market_tax",
+    "bread_permille_of_day": 500,
+    "ale_ml_per_adult_per_day": 1000,
+    "adult_needs": [
+     "adult",
+     "adult_heavy"
+    ],
+    "min_coin_days": 90,
+    "maker_keeps_days": 3,
+    "note": "In a town or city (a settlement that collects the market tax) a household with no farmland of its own (a garden plot does not count) buys each morning, from the bakers and brewers, bread for half of its day's food and a litre of ale for each adult, less what it still has in the house. It does so only while its coin would pay for 90 such days; a poorer household goes on cooking its own grain. A baker or brewer sells its bread and ale down to 3 days of its own household's food. Bakers and brewers buy from each other like anyone else."
+   },
+   "adopted": "user, 16 December 2026, 12:25 AM Halifax: chose \"Carriers sell town goods, and B\" on the card \"Choose where the City's landless families get their income\" (Carriers buy cloth, leather and ale in towns and sell them in villages at 20% more, and only families with 90 days of coin buy bread and ale.)",
+   "price_permille": {
+    "ale": 2000
+   },
+   "price_note": "Ale sells at twice its published value wherever this rule is on: 0.6 farthings a litre in place of 0.3. Found by stage 1 of the duchy test: 12.5 farthings of barley made 40 litres of ale worth 12, so every brew lost money. The 0.6 is Claude's number, chosen by the user from the card.",
+   "milling": {
+    "toll_one_in": 16,
+    "baker_flour_g": 60000,
+    "keep_food_days": 5,
+    "miller_hours_per_day": 8,
+    "note": "Where there is a mill and a miller, a baker holding under 60 kg of flour (three batches of bread) takes grain to the mill each morning: its own grain above 5 days of its household's food, and grain it buys from households with some to spare. The miller keeps 1 part in 16 of the grain as pay and grinds the rest at the mill's usual rate (60 kg of grain gives 51 kg of flour); a miller grinds for 8 hours a day. The toll is paid in grain, as the card says. For now only bakers bring grain: other households cook their grain whole at home, so they have no use for flour; whether they should also use the mill is a further choice. The miller's old trade (buying grain and selling flour) is unchanged. Found by stage 1 of the duchy test: a kilogram of grain worth about 1 farthing made flour worth about 1.1, so millers ran out of coin and bakers got no flour. 1 in 16 is the customary toll and was on the card; 60 kg, 5 days and 8 hours are Claude's numbers, for review."
+   },
+   "from_carrier": {
+    "note": "Where a carrier sells town goods (carrier-7), a household buys cloth and leather from the cart by the wear rule above (under 30 days' wear, up to 90 days' worth, while it holds 5 days of food), and a family whose coin would pay for 90 days of ale buys a litre for each adult for each day until the next call."
+   }
+  }
+ }
+}

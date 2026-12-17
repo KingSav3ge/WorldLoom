@@ -1,0 +1,13 @@
+{
+  "schema": "fulcrum-places-data-1",
+  "note": "Readable names for places whose campaign has only short internal names (runtime/place_view.py). These are display wording only: a name decides nothing. Dated starts such as 1415 carry their own authored place titles in the game and do not use this file. The wording below was written by Claude on 14 December 2026 and is the user's to change.",
+  "rise_settlement": {
+    "note": "The first Rise (Steward Elin, Oren, the clearing).",
+    "places": {
+      "commons": {"title": "The commons"},
+      "clearing": {"title": "The clearing"},
+      "route:commons-clearing": {"title": "The footpath from the commons to the clearing"},
+      "route:clearing-commons": {"title": "The footpath from the clearing to the commons"}
+    }
+  }
+}

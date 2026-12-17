@@ -105,15 +105,81 @@ def _chronicle(state, actor_id, evidence, orders, creator=False):
                 'source_available': True})
     if not creator:
         for item in evidence:
+            # What another person said is a record of that person, not of the one who heard it.
+            teller = state.get('evidence', {}).get(item['id'], {}).get('originator')
+            told = teller in state.get('actors', {}) and teller != actor_id
             records.append({'id': 'receipt:' + item['id'], 'kind': 'evidence_received', 'title': 'Received evidence',
-                'text': item['assertion'], 'actor_ids': [item['subject']], 'received_at': item['received_at'],
-                'recipient': actor_id, 'areas': ['personal'],
+                'text': item['assertion'], 'actor_ids': [teller if told else item['subject']],
+                **({'speaker': teller} if told else {}), 'received_at': item['received_at'],
+                'recipient': actor_id,
                 'source_refs': [item['receipt_ref']], 'status': item['status'], 'source_available': True})
         for item in orders:
             records.append({'id': 'order:' + item['id'], 'kind': 'order_received', 'title': 'Received order',
                 'text': item['content'], 'actor_ids': [actor_id], 'received_at': item['received_at'],
                 'source_refs': [], 'status': 'executed' if item['executed'] else 'received', 'source_available': True})
     return records
+
+
+def _place_view():
+    """The Engine's places view (field set fulcrum-places-1), or None with an Engine that predates it."""
+    try:
+        import place_view
+        return place_view
+    except ImportError:
+        return None
+
+
+def _scene(state, actor_id, location, place, context_kind, received_map):
+    """One shape for every campaign: a readable title, the place's short name, and a description
+    that is always {value, evidence_id, at}. The Engine supplies the title and the character's own
+    record of the place; nothing here reads a place the character has no record of."""
+    described = None
+    title = place.get('title')
+    engine = _place_view()
+    if engine is not None and actor_id:
+        seen = engine.scene(state, actor_id)
+        title = title or seen['title']
+        if seen['description']['evidence_id'] is not None or received_map is None:
+            described = seen['description']
+    if described is None:
+        current = state.get('actors', {}).get(actor_id, {}).get('current', {}) if actor_id else {}
+        value = current.get('current_activity', current.get('last_confirmed_activity'))
+        if isinstance(value, dict):
+            described = {'value': value.get('value'), 'evidence_id': value.get('evidence_id'), 'at': value.get('at')}
+        elif isinstance(value, str):
+            described = {'value': value, 'evidence_id': None, 'at': None}
+        elif received_map:
+            described = {'value': received_map, 'evidence_id': 'setup:scene-map', 'at': None}
+        else:
+            described = {'value': 'No character-observed scene record is available.', 'evidence_id': None, 'at': None}
+    return {'title': title or location or 'Current scene', 'location': location, 'scope': context_kind,
+            'description': copy.deepcopy(described)}
+
+
+def _place_entries(result, places):
+    """Tie each Chronicle record to its place, and add one entry per place the character has
+    records about (the Chronicle's `places` area). Only the Engine's own list is used."""
+    chronicle = result['chronicle']
+    by_id = {entry['id']: entry for entry in chronicle}
+    outcomes = {ref: entry for entry in chronicle if entry['id'].startswith('outcome:')
+                for ref in entry.get('source_refs', [])}
+    prefix = {'evidence': 'receipt:', 'settlement_receipt': 'settlement-receipt:'}
+    for place in places['places']:
+        entity, linked = 'place:' + place['id'], []
+        for row in place['records']:
+            entry = (outcomes.get(row['key']) if row['source'] == 'scene_action'
+                     else by_id.get(prefix[row['source']] + row['key']))
+            if entry is None:
+                continue
+            entry['place_ids'] = [entity]
+            entry['place_relation'] = row['relation']
+            linked.append(entry['id'])
+        description = place['description']
+        chronicle.append({'id': entity, 'kind': 'place', 'title': place['title'], 'name': place['title'],
+            'text': description['value'] if description else '', 'place_ids': [entity],
+            'recorded_at': place['first_recorded_at'], 'last_recorded_at': place['last_recorded_at'],
+            'here': place['here'], 'record_count': len(linked), 'source_refs': linked,
+            'status': 'here' if place['here'] else 'recorded', 'source_available': True})
 
 
 def playthrough(record, actor_id=None, *, mode='player'):
@@ -201,10 +267,7 @@ def playthrough(record, actor_id=None, *, mode='player'):
         'binding': binding, 'campaign_time': time,
         'elapsed_time': elapsed_view,
         'start_context': start_context,
-        'scene': {'title': place.get('title') or location or 'Current scene', 'location': location,
-                  'scope': context_kind,
-                  'description': copy.deepcopy(current.get('current_activity', current.get('last_confirmed_activity',
-                      received_map or 'No character-observed scene record is available.')))},
+        'scene': _scene(state, actor_id, location, place, context_kind, received_map),
         'character': character, 'known_actors': identities, 'evidence': evidence, 'orders': orders,
         'inventory': inventory, 'pending_declaration': pending,
         'supported_actions': supported, 'completed_actions': completed,
@@ -281,11 +344,43 @@ def playthrough(record, actor_id=None, *, mode='player'):
             result['world'].update(inventory=inventory, activities=copy.deepcopy(settlement['projects']),
                                    locations=['commons', 'clearing'])
         for key, receipt in state['settlement_receipts'].get(actor_id, {}).items():
+            # A receipt whose lines name who spoke or acted is also a record of that person.
+            named = [line['speaker'] for line in receipt.get('lines', [])
+                     if line.get('speaker') and line['speaker'] != actor_id]
             result['chronicle'].append({'id': 'settlement-receipt:' + key, 'kind': 'settlement_observation',
-                'title': 'Settlement record', 'text': receipt['text'], 'actor_ids': [actor_id],
+                'title': 'Settlement record', 'text': receipt['text'],
+                'actor_ids': list(dict.fromkeys([actor_id] + named)),
                 'recorded_at': receipt['recorded_at'], 'received_at': receipt['recorded_at'],
                 'elapsed_seconds': receipt['elapsed_seconds'], 'status': 'received', 'source_available': True,
                 'source_refs': [state['settlement_model']['source_ref']]})
+    # Who this character knows, from their own received records only (Engine field set fulcrum-people-1).
+    # `settlement.people` stays the plain list of names present; this is the People tab's data.
+    if actor_id and exists:
+        from people_view import people
+        result['people'] = people(state, actor_id)
+        # Records of people who are important to this character also show in Personal (the user's
+        # rule chronicle-tabs-1; the Engine holds the mark and decides who is important).
+        try:
+            from chronicle_view import important_people
+            important = set(important_people(state, actor_id, result['people']))
+        except ImportError:
+            important = set()
+        if important and not creator:
+            for entry in result['chronicle']:
+                if important & set(entry.get('actor_ids', [])):
+                    entry['personal'] = True
+        result['important_people'] = sorted(important)
+        # The places this character has records about (Engine field set fulcrum-places-1).
+        engine = _place_view()
+        if engine is not None:
+            result['places'] = engine.places(state, actor_id)
+            if not creator:
+                _place_entries(result, result['places'])
+    # Why each result happened (Engine data set fulcrum-reasons-1): the Engine's recorded reason for every
+    # receipt and conversation this character has, for a "why?" panel. Read only; the first Rise only.
+    if actor_id and exists and 'settlement_model' in state:
+        from reasons import settlement_reasons
+        result['reasons'] = settlement_reasons(state, actor_id)
     from local_presentation import response_view
     result['local_responses'] = response_view(record, result)
     return result

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "fulcrum-land-1",
- "status": "ADOPTED 10 December 2026, 10:44 PM Halifax: the user chose Decision 6 options 6a-1 (holdings by class), 6b-1 (three fields) and 6c-2 (real seasons, kinder yields) (\"1 / 1 / 2\"), after choosing realistic land as its own step (10:13 PM) and agreeing that the City buys most of its food (\"that's how cities tend to be\"). Opt-in with rules.land; without it fields stay play-scale. Every number below is Claude's, for review.",
+ "status": "ADOPTED 10 December 2026, 10:44 PM Halifax: the user chose Decision 6 options 6a-1 (holdings by class), 6b-1 (three fields) and 6c-2 (real seasons, kinder yields) (\"1 / 1 / 2\"), after choosing realistic land as its own step (10:13 PM) and agreeing that the City buys most of its food (\"that's how cities tend to be\"). Opt-in with rules.land; without it fields stay play-scale. Every number below is Claude's, for review. land-2 added 11 December 2026 after the user's second answer on 6a (\"1.5\"); land-1 keeps its meaning. land-3 added 13 December 2026 (town jobs, fuller field labour); land-1 and land-2 keep their meaning.",
  "profiles": {
   "land-1": {
    "label": "realistic land: holdings by class, three fields, one grain harvest a year at 1.5 times real yields (ADOPTED 10 December 2026)",
@@ -70,6 +70,188 @@
    "start_food_note": "A farming household starts (on 1 January) with its own grain to last until the first harvest plus 30 days, as last year's crop would have left it; its winter field is already sown.",
    "yield_permille": 1500,
    "yield_note": "6c-2: harvests are 1.5 times the real yields in data/materials.json (wheat about 4 times its seed, so about 6 times here), so a game is less punishing."
+  },
+  "land-2": {
+   "label": "realistic land as land-1, and no farming household holds less than feeds it when properly worked (ADOPTED 11 December 2026)",
+   "holding_m2": {
+    "poor": 10000,
+    "modest": 60000,
+    "comfortable": 120000,
+    "wealthy": 240000
+   },
+   "holding_note": "6a-1: a cottager about 1 ha, a half yardland 6 ha, a yardland 12 ha (30 acres), two yardlands 24 ha. Only households that farm (a member works as a farmer) hold arable; craftsmen and townsfolk keep a garden and buy their bread. Where the land fit for the plough within reach runs out, the last households (in household order) get what is left.",
+   "new_household_m2": 10000,
+   "new_household_note": "A new household (a wedding, or movers arriving) takes up a cottager's holding, if the land within reach allows.",
+   "fields": [
+    [
+     "winter",
+     1
+    ],
+    [
+     "spring",
+     1
+    ],
+    [
+     "fallow",
+     1
+    ]
+   ],
+   "fields_note": "6b-1: three fields of equal size; each year after harvest the winter field becomes the spring field, the spring field lies fallow and the fallow field is sown with winter grain. Fallow is grazed: its area adds to the common pasture.",
+   "crops": {
+    "winter": [
+     "wheat",
+     "rye"
+    ],
+    "spring": [
+     "barley",
+     "oats",
+     "pulses"
+    ]
+   },
+   "sow_days": {
+    "winter": [
+     274,
+     330
+    ],
+    "spring": [
+     59,
+     120
+    ],
+    "garden": [
+     75,
+     200
+    ]
+   },
+   "harvest_day": {
+    "winter": 213,
+    "spring": 228
+   },
+   "rotate_day": 260,
+   "calendar_note": "6c-1: winter grain is sown from 1 October to late November and ripens on 1 August; spring grain is sown from 1 March to the end of April and ripens in mid-August; garden vegetables are sown from mid-March to mid-July and take their real growing time, so a bed gives up to two crops a year. Fields turn over in mid-September.",
+   "labour_hours_per_ha": {
+    "sow": 40,
+    "tend": 20,
+    "harvest": 60
+   },
+   "labour_note": "Ploughing, harrowing and sowing about 4 days a hectare for one worker, weeding 2 days, reaping, binding and carting 6 days.",
+   "start_food_days_after_harvest": 30,
+   "start_food_note": "A farming household starts (on 1 January) with its own grain to last until the first harvest plus 30 days, as last year's crop would have left it; its winter field is already sown.",
+   "yield_permille": 1500,
+   "yield_note": "6c-2: harvests are 1.5 times the real yields in data/materials.json (wheat about 4 times its seed, so about 6 times here), so a game is less punishing.",
+   "feed_household": {
+    "surplus_permille": 300,
+    "note": "The user, 11 December 2026, 4:39 PM Halifax, on Decision 6a: \"1.5, so if properly worked they can survive without issue. Worked diligently and they could have surplus.\" Read as halfway between 6a-1 and 6a-2: a household holds its class's land (6a-1), but never less than the land whose grain, after seed, feeds its members for a year plus 30% when fully tended (6a-2's measure). The 30% is Claude's, for review. Where land within reach runs out the last households still get what is left."
+   }
+  },
+  "land-3": {
+   "label": "realistic land as land-2, with fuller field labour and town jobs for families the land cannot hold (the user, 13 December 2026)",
+   "holding_m2": {
+    "poor": 10000,
+    "modest": 60000,
+    "comfortable": 120000,
+    "wealthy": 240000
+   },
+   "holding_note": "6a-1: a cottager about 1 ha, a half yardland 6 ha, a yardland 12 ha (30 acres), two yardlands 24 ha. Only households that farm (a member works as a farmer) hold arable; craftsmen and townsfolk keep a garden and buy their bread. Where the land fit for the plough within reach runs out, the last households (in household order) get what is left.",
+   "new_household_m2": 10000,
+   "new_household_note": "A new household (a wedding, or movers arriving) takes up a cottager's holding, if the land within reach allows.",
+   "fields": [
+    [
+     "winter",
+     1
+    ],
+    [
+     "spring",
+     1
+    ],
+    [
+     "fallow",
+     1
+    ]
+   ],
+   "fields_note": "6b-1: three fields of equal size; each year after harvest the winter field becomes the spring field, the spring field lies fallow and the fallow field is sown with winter grain. Fallow is grazed: its area adds to the common pasture.",
+   "crops": {
+    "winter": [
+     "wheat",
+     "rye"
+    ],
+    "spring": [
+     "barley",
+     "oats",
+     "pulses"
+    ]
+   },
+   "sow_days": {
+    "winter": [
+     274,
+     330
+    ],
+    "spring": [
+     59,
+     120
+    ],
+    "garden": [
+     75,
+     200
+    ]
+   },
+   "harvest_day": {
+    "winter": 213,
+    "spring": 228
+   },
+   "rotate_day": 260,
+   "calendar_note": "6c-1: winter grain is sown from 1 October to late November and ripens on 1 August; spring grain is sown from 1 March to the end of April and ripens in mid-August; garden vegetables are sown from mid-March to mid-July and take their real growing time, so a bed gives up to two crops a year. Fields turn over in mid-September.",
+   "labour_hours_per_ha": {
+    "sow": 100,
+    "tend": 30,
+    "harvest": 120
+   },
+   "labour_note": "Claude's numbers, for review: ploughing two or three times, harrowing and sowing about 10 days a hectare for one worker, weeding 3 days, reaping, binding and carting 12 days (threshing is not counted). land-1 and land-2 keep 4, 2 and 6 days. More work than a larger holding's own hands can do is what gives the landless hired work (the user, 13 December 2026: \"be hired to work others land\").",
+   "start_food_days_after_harvest": 30,
+   "start_food_note": "A farming household starts (on 1 January) with its own grain to last until the first harvest plus 30 days, as last year's crop would have left it; its winter field is already sown.",
+   "yield_permille": 1500,
+   "yield_note": "6c-2: harvests are 1.5 times the real yields in data/materials.json (wheat about 4 times its seed, so about 6 times here), so a game is less punishing.",
+   "feed_household": {
+    "surplus_permille": 300,
+    "note": "The user, 11 December 2026, 4:39 PM Halifax, on Decision 6a: \"1.5, so if properly worked they can survive without issue. Worked diligently and they could have surplus.\" Read as halfway between 6a-1 and 6a-2: a household holds its class's land (6a-1), but never less than the land whose grain, after seed, feeds its members for a year plus 30% when fully tended (6a-2's measure). The 30% is Claude's, for review. Where land within reach runs out the last households still get what is left."
+   },
+   "town_jobs": {
+    "adopted": "user, 13 December 2026, 7:54 PM Halifax: \"A, B, and C. Those jobs should have came with their associated buildings, not to mention guards, administrative officials, and more. So people can become tradespeople, be hired to work others land, or move if they are unable to do the first two.\"",
+    "shares_permille": {
+     "craft": 450,
+     "labour": 450,
+     "guard": 50,
+     "official": 50
+    },
+    "shares_note": "ADOPTED: user, 13 December 2026, 8:24 PM Halifax, chose \"Crafts and labour evenly\" on the card \"Pick how City families the land cannot hold split between town jobs\": of the farming households the land within reach cannot hold, 45% take a craft, 45% stay labourers who hire out by the day, 5% become guards and 5% officials. The shares are Claude's numbers, chosen by the user from three options.",
+    "trades": {
+     "baker": 3,
+     "brewer": 3,
+     "weaver": 4,
+     "carpenter": 3,
+     "smith": 2,
+     "butcher": 2,
+     "tanner": 2,
+     "dairymaid": 1,
+     "collier": 1,
+     "miller": 1
+    },
+    "trades_note": "Claude's weights, for review: how the craft households divide among the trades the engine can run.",
+    "households_per_workshop": 3,
+    "workshop_note": "Each trade gets a new workshop of its kind for every 3 households in it (Claude's number), owned by the first of them.",
+    "guard_job": "constable",
+    "official_job": "clerk",
+    "paid_jobs": [
+     "constable",
+     "clerk"
+    ],
+    "paid_wage": "skilled",
+    "paid_hours": 8,
+    "pay_note": "Guards and officials are paid the skilled day wage from the settlement's treasury each day they are well, as far as the treasury holds coin (the card's wording; the wage is the adopted skilled wage).",
+    "officers_by_income": {
+     "review_day": 0,
+     "note": "The user, 13 December 2026, 8:23 PM Halifax (card, 'Town due and market tax'): the settlement keeps only as many guards and officials as last year's town due and market tax would pay for a year. At each year's start the rest stand down to day labour, and landless labourers are taken on when income allows more. Where no town taxes are collected (no income recorded), the first officers serve as the treasury can pay them."
+    }
+   }
   }
  }
 }

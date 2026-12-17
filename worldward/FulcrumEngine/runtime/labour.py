@@ -399,6 +399,8 @@ def care(w):
             almshouse.pop(household, None)
             continue
         if household in almshouse:
+            if household in (w.get('poor') or {}).get('house', {}):
+                continue  # poor-1: a poor-house family, able but without work; poor.kitchen supplies and releases it
             if P._able(w, household):
                 del almshouse[household]
                 P._record(w, members[0], 'left the almshouse', 'labour-1: an adult in the household can work again', kind='left_almshouse')

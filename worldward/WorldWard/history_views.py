@@ -13,7 +13,14 @@ import hashlib
 import json
 
 
-AREAS = ("personal", "biographies", "relationships", "institutions", "timeline", "archive")
+AREAS = ("personal", "biographies", "relationships", "institutions", "timeline", "archive", "places")
+# How the areas are scoped when the caller names whose Chronicle this is (scope["actor_id"]):
+#   timeline     every accessible record, in order;
+#   personal     records of the character themselves (they are its actor or subject), leaving out
+#                records that only describe a place;
+#   biographies  records that name another person (the People tab);
+#   places       one entry per place the character has records about (kind "place").
+# Without scope["actor_id"] the earlier, broader rule applies unchanged.
 AREA_ALIASES = {"biography": "biographies", "institutional_history": "institutions",
                 "historical_timeline": "timeline", "historical_archive": "archive"}
 TIME_FIELDS = ("sequence", "at", "occurrence_at", "occurrence_time", "observed_at",
@@ -181,15 +188,34 @@ def _normalise_record(record, scope):
             actor_ids += [record[key]]
     actor_ids = list(dict.fromkeys(actor_ids))
     institution_ids = _strings(record.get("institution_ids"))
-    entities = list(dict.fromkeys(_strings(record.get("entity_ids")) + actor_ids + institution_ids))
+    place_ids = _strings(record.get("place_ids"))
+    place_relation = record.get("place_relation")
+    if place_relation not in (None, "about", "at"):
+        raise ValueError("A Chronicle record is either about a place or recorded at one")
+    entities = list(dict.fromkeys(_strings(record.get("entity_ids")) + actor_ids + institution_ids + place_ids))
     areas = set(_strings(record.get("areas")))
     if not areas <= set(AREAS):
         raise ValueError("Unknown Chronicle area on a projected record")
-    areas.add("timeline")
-    if record.get("personal") is True or (scope.get("actor_id") and scope["actor_id"] in actor_ids):
-        areas.add("personal")
-    if actor_ids or kind in {"actor", "character", "biography"}:
-        areas.add("biographies")
+    viewer = scope.get("actor_id")
+    if kind == "place":
+        # A place entry is an index of the character's records about one place, not an occurrence.
+        areas.add("places")
+    else:
+        areas.add("timeline")
+    if kind == "place":
+        pass
+    elif viewer:
+        # Being the recipient of a record about someone else does not make it the viewer's own.
+        own = viewer in _strings(record.get("actor_ids")) or viewer in (record.get("actor"), record.get("subject"))
+        if record.get("personal") is True or (own and place_relation != "about"):
+            areas.add("personal")
+        if any(actor != viewer for actor in actor_ids) or kind in {"actor", "character", "biography"}:
+            areas.add("biographies")
+    else:
+        if record.get("personal") is True:
+            areas.add("personal")
+        if actor_ids or kind in {"actor", "character", "biography"}:
+            areas.add("biographies")
     if kind in {"relationship", "marriage", "patronage", "alliance", "family_link"}:
         areas.add("relationships")
     if institution_ids or kind in {"institution", "organization", "institutional_history"}:
@@ -204,6 +230,7 @@ def _normalise_record(record, scope):
     row = {"id": record["id"], "kind": kind, "title": record.get("title") or kind.replace("_", " ").capitalize(),
            "text": text if text is not None else "", "source_refs": sources,
            "actor_ids": actor_ids, "entity_ids": entities, "institution_ids": institution_ids,
+           "place_ids": place_ids, "place_relation": place_relation,
            "areas": [area for area in AREAS if area in areas],
            "status": copy.deepcopy(record.get("status")),
            "text_provenance": "provided_projection_text" if text is not None else "source_text_unavailable",
@@ -226,7 +253,8 @@ def _normalise_record(record, scope):
         row["interpretation"] = "Supplied historical account; it does not replace authoritative campaign state"
     else:
         row["interpretation"] = "Accessible source record; no additional event or consequence is inferred"
-    for key in (*TIME_FIELDS, "revision", "occurrence_id", "supersedes_id", "range", "speaker", "relationship_id", "name"):
+    for key in (*TIME_FIELDS, "revision", "occurrence_id", "supersedes_id", "range", "speaker", "relationship_id", "name",
+                "here", "record_count", "last_recorded_at"):
         if key in record:
             row[key] = copy.deepcopy(record[key])
     if gap:

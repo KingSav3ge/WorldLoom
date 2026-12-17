@@ -99,8 +99,8 @@ class SoloService:
         available, reason = self.readiness()
         if record is not None:
             if record['state'].get('binding', {}).get('campaign_profile') == 'rise':
-                from settlement_runtime import ACTIONS
-                supported = actor == 'founder' and bool(ACTIONS)
+                from settlement_runtime import actions_for
+                supported = actor == 'founder' and bool(actions_for(record['state']))
                 operation = self.api.RISE_OPERATION
             else:
                 from scene_actions import scene_options
@@ -135,7 +135,7 @@ class SoloService:
         if route is None:  # Existing explicitly injected hosts retain their contract.
             return True, 'explicit_host_configuration'
         from operator_setup import credential_available
-        if not credential_available():
+        if not credential_available(route):
             return False, 'credential_unavailable'
         try:
             from ai_usage import usage_snapshot

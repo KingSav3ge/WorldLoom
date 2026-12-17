@@ -99,14 +99,14 @@ class Store:
         return record
 
     def listing(self):
-        return [{k: r[k] for k in ('id', 'name', 'revision')} for r in
+        return [{k: r[k] for k in ('id', 'name', 'revision', 'kind') if k in r} for r in
                 (json.loads(p.read_text(encoding='utf-8')) for p in sorted(self.folder.glob('*.json')))]
 
     def trash_path(self, key):
         return self.folder / 'trash' / self.path(key).name
 
     def trash_listing(self):
-        return [{k: r[k] for k in ('id', 'name', 'revision')} for r in
+        return [{k: r[k] for k in ('id', 'name', 'revision', 'kind') if k in r} for r in
                 (json.loads(p.read_text(encoding='utf-8')) for p in sorted((self.folder / 'trash').glob('*.json')))]
 
     def delete(self, key, revision):
@@ -384,7 +384,7 @@ def start_idle_watch(server, seconds, poll=2.0):
         while True:
             time.sleep(poll)
             if time.monotonic() - server.last_activity > seconds:
-                print('No WorldWard page for a while; stopping the host.', flush=True)
+                print('No WorldLoom page for a while; stopping the host.', flush=True)
                 server.shutdown()
                 return
     thread = threading.Thread(target=watch, daemon=True)
@@ -394,7 +394,9 @@ def start_idle_watch(server, seconds, poll=2.0):
 
 def make_server(port=8765, folder=None, *, reference_library=None, reference_error=None,
                 reference_config=None, reference_manifest=None, reference_manifest_pin=None,
-                reference_cache=None, solo_configuration=None, operator_config_path=None):
+                reference_cache=None, solo_configuration=None, operator_config_path=None,
+                device_link=None, link_config_path=None,
+                rise_reader=None, rise_reader_config_path=None):
     references = HistoricalReferences(config=reference_config, manifest=reference_manifest,
         manifest_pin=reference_manifest_pin, cache=reference_cache,
         library=reference_library, error=reference_error)
@@ -426,9 +428,24 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
     communications = CommunicationService(store)
     from intent_bridge import IntentService
     intents = IntentService(store)
+    from living_rise import LivingRiseService
+    if rise_reader_config_path is not None and rise_reader is None:
+        try:
+            from operator_setup import load_reader_configuration
+            rise_reader = load_reader_configuration(rise_reader_config_path, store.folder)
+        except (ValueError, TypeError, OSError):
+            rise_reader = None  # an invalid profile leaves the Engine's own parser reading, as before
+    living = LivingRiseService(store, rise_reader)
     token = secrets.token_urlsafe(32)
     from build_identity import running_build
     build = running_build()
+    # 'Link this computer' (device_link.py). With no settings this is switched off and changes nothing.
+    from device_link import DeviceLink, link_from_path
+    if device_link is not None and link_config_path is not None:
+        raise ValueError('Choose one account-link configuration')
+    link = device_link or (link_from_path(link_config_path, store.folder, edition=build.get('edition'))
+                           if link_config_path is not None else DeviceLink(None))
+    link.recheck_in_background()
 
     class Handler(BaseHTTPRequestHandler):
         def handle_one_request(self):
@@ -469,6 +486,9 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
             mode=query.get('mode',['player'])[0]
             if path == '/api/session/ping':
                 return self.reply(200, {'ok': True})
+            if path == '/api/link/status':
+                link.recheck_in_background()
+                return self.reply(200, link.status())
             try:
                 if path == '/api/creator/drafts/options':
                     self.creator(mode)
@@ -503,9 +523,17 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         result = references.read('record', query.get('collection', [''])[0],
                             int(query.get('row', ['0'])[0]))
                     return self.reply(200, result)
+                if path.startswith('/api/living-rise/game/'):
+                    # Rise on the living duchy: the engine's views of what the founder knows
+                    self.session()
+                    since = query.get('since_day', [None])[0]
+                    return self.reply(200, living.view(path.rsplit('/', 1)[1],
+                                                       None if since is None else int(since)))
                 with store.lock:
                     if path.startswith('/api/playthrough/'):
                         self.session()
+                        if store.read(path.rsplit('/',1)[1]).get('kind') == 'living-rise':
+                            raise ValueError('This is a living Rise game. Open it from Rise on the living duchy.')
                         if mode=='creator':self.creator(mode)
                         projection = playthrough(store.read(path.rsplit('/',1)[1]),
                             query.get('actor_id',[None])[0],mode=mode)
@@ -613,7 +641,8 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         from history_views import build_chronicle
                         return self.reply(200,build_chronicle(projection['chronicle'],query.get('q',[None])[0],
                             scope={'campaign_id':record['id'],'actor_id':projection['actor_id'],'mode':mode},
-                            area=query.get('area',['timeline'])[0],limit=int(query.get('limit',['30'])[0]),
+                            area=query.get('area',['timeline'])[0],entity_id=query.get('entity_id',[None])[0],
+                            limit=int(query.get('limit',['30'])[0]),
                             cursor=query.get('cursor',[None])[0]))
                     if path == '/api/catalog':
                         if mode == 'creator':
@@ -641,6 +670,11 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         self.creator(mode)
                         return self.reply(200, presentation_binding(store.read(path.rsplit('/', 1)[1])['state']))
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css'), '/voyage.svg': ('voyage.svg', 'image/svg+xml'), '/rise.js': ('rise.js', 'text/javascript'), '/catalogue.js': ('catalogue.js', 'text/javascript'), '/solo.js': ('solo.js', 'text/javascript'), '/processes.js': ('processes.js', 'text/javascript'), '/responses.data.js': ('responses.data.js', 'text/javascript'), '/responses.js': ('responses.js', 'text/javascript'), '/routine.js': ('routine.js', 'text/javascript'), '/themes.js': ('themes.js', 'text/javascript'), '/themes.css': ('themes.css', 'text/css')}
+                files.update({'/living-rise': ('living-rise.html', 'text/html'),
+                    '/living-rise.js': ('living-rise.js', 'text/javascript'),
+                    '/living-rise.css': ('living-rise.css', 'text/css')})
+                files.update({'/link': ('link.html', 'text/html'), '/link.js': ('link.js', 'text/javascript'),
+                    '/link.css': ('link.css', 'text/css'), '/link-gate.js': ('link-gate.js', 'text/javascript')})
                 files.update({'/creator.js': ('creator.js', 'text/javascript'), '/communications.js': ('communications.js', 'text/javascript'), '/intents.js': ('intents.js', 'text/javascript'), '/preview.js': ('preview.js', 'text/javascript'),
                     '/preview.css': ('preview.css', 'text/css'), '/fonts.css': ('fonts.css', 'text/css'),
                     '/historical-landscape.jpg': ('historical-landscape.jpg', 'image/jpeg')})
@@ -685,6 +719,19 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                     if path == '/api/ai/accept' and result.get('status') == 'unavailable':
                         return self.reply(422, {**result, 'error': result['message']})
                     return self.reply(200, result)
+                if path in ('/api/link/start', '/api/link/check', '/api/link/cancel', '/api/link/forget',
+                            '/api/link/recheck_now'):
+                    # The account server is asked outside the store lock, and no save is touched.
+                    if set(data) - {'mode'}:
+                        raise ValueError('Linking takes no details from the page')
+                    return self.reply(200, getattr(link, path.rsplit('/', 1)[1])())
+                if path in ('/api/living-rise/create', '/api/rise/create', '/api/create', '/api/fork'):
+                    link.require_for_new_game()
+                if path in ('/api/living-rise/create', '/api/living-rise/command'):
+                    # Long waits run outside the shared store lock; the service keeps its own lock and
+                    # writes its records through the store.
+                    operation = living.create if path.endswith('/create') else living.command
+                    return self.reply(200, operation(data))
                 with store.lock:
                     if path in ('/api/event','/api/frontier','/api/events','/api/mandate','/api/resolve','/api/fork'):
                         self.creator(mode)
@@ -696,7 +743,13 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                         result = preview(data['draft'], data['options_digest'])
                     elif path == '/api/rise/preview':
                         from settlement_setup import preview
-                        result=preview(data.get('choices'))
+                        # A new game asked for by this app's setup screen gets the current rule sets
+                        # filled in; a plain request is reviewed exactly as sent.
+                        if data.get('new_game') is True:
+                            from rise_campaigns import new_game_choices
+                            result=preview(new_game_choices(data.get('choices')))
+                        else:
+                            result=preview(data.get('choices'))
                     elif path == '/api/rise/create':
                         from rise_campaigns import create
                         result=create(store,data)
@@ -788,8 +841,11 @@ if __name__ == '__main__':
     parser.add_argument('--reference-config', type=Path, default=ROOT / 'cache/reference_sources.json')
     parser.add_argument('--operator-config', type=Path, default=os.environ.get('IRGS_OPERATOR_CONFIG'))
     parser.add_argument('--check-operator-config', action='store_true')
+    parser.add_argument('--link-config', type=Path, default=os.environ.get('WORLDLOOM_LINK_CONFIG'),
+                        help="settings for 'Link this computer'; leave unset to keep account linking off")
+    parser.add_argument('--rise-reader-config', type=Path, default=os.environ.get('IRGS_RISE_READER_CONFIG'))
     parser.add_argument('--exit-when-idle', type=int, metavar='SECONDS',
-                        help='stop when no WorldWard page has made a request for this long (30-86400)')
+                        help='stop when no WorldLoom page has made a request for this long (30-86400)')
     args = parser.parse_args()
     if args.check_operator_config:
         try:
@@ -806,7 +862,9 @@ if __name__ == '__main__':
     verify_app()
     from catalog_paths import verify_catalog
     verify_catalog()
-    server = make_server(args.port, reference_config=args.reference_config, operator_config_path=args.operator_config)
+    server = make_server(args.port, reference_config=args.reference_config, operator_config_path=args.operator_config,
+                         link_config_path=args.link_config,
+                         rise_reader_config_path=args.rise_reader_config)
     print(f'IRGS ready at http://127.0.0.1:{server.server_port}', flush=True)
     if args.exit_when_idle is not None:
         if not 30 <= args.exit_when_idle <= 86400:

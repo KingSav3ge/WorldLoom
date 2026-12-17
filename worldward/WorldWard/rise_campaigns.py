@@ -6,8 +6,30 @@ import re
 from irgs_reference import digest
 from gameplay_views import controlled_actor, pending_declaration, safe_result
 from settlement_setup import initialize, templates, preview
-from settlement_runtime import ACTIONS, execute, household_of, location, _free
+from settlement_runtime import actions_for, execute, household_of, location, _free
 from household_view import latest_provision, settlement_household
+
+# The rule sets a NEW first Rise is started with by this app (edition 4.1). Each is an opt-in Engine
+# profile; the Engine copies its rules into the save, so a game keeps the rules it began with and
+# games saved earlier are untouched. The names are the Engine's; no rule or number lives here.
+NEW_GAME_PROFILES = {'needs_profile': 'rise-needs-4', 'clock_profile': 'clock-1',
+                     'reply_profile': 'rise-replies-2', 'wording_profile': 'rise-words-1'}
+
+
+def new_game_choices(choices):
+    """The setup choices of a new first Rise with the current rule sets filled in where the player
+    chose nothing. A needs choice of '' is the player's plain "no hunger or tiredness rules" and is
+    kept as no needs profile; any profile the player did name is left as named. The Engine still
+    validates every choice."""
+    if not isinstance(choices, dict):
+        return choices
+    filled = dict(choices)
+    without_needs = filled.get('needs_profile') == ''
+    for key, profile in NEW_GAME_PROFILES.items():
+        filled.setdefault(key, profile)
+    if without_needs:
+        del filled['needs_profile']
+    return filled
 
 
 def _identity(value):
@@ -88,6 +110,11 @@ def action(store, data):
         return result
 
 
+def clock_reading(state):
+    from clock import of_settlement
+    return of_settlement(state)
+
+
 def view(state, actor):
     """Explicit local inspection, never raw private state or distant truth."""
     if state.get('binding', {}).get('campaign_profile') != 'rise': return None
@@ -118,15 +145,23 @@ def view(state, actor):
                       for p in state['projects'].values() if p['household'] == h and p['status'] == 'active'),
                   'protected_seed': min(quantity, state['households'][h]['seed_reserve']) if material == 'grain' else 0}
                  for material, quantity in state['stocks'][h].items()] if at_stores else None
+    provision = latest_provision(state, h) if at_stores else None
+    if provision is not None:
+        from clock import settlement_stamp
+        provision['at_clock'] = settlement_stamp(state, provision['at'])  # null without a clock
     return {'version': state['rise']['version'], 'region': state['rise']['choices']['region_name'],
         'opening_date': state['rise']['choices']['date_label'], 'location': site,
         'elapsed_seconds': state['elapsed_time']['seconds'], 'household_name': state['households'][h]['name'],
         'inventory': inventory, 'seed_reserve': (min(state['stocks'][h].get('grain', 0), state['households'][h]['seed_reserve']) if at_stores else None), 'camp': visible_camp,
-        'projects': projects, 'provision': latest_provision(state, h) if at_stores else None,
+        'projects': projects, 'provision': provision,
         'household': settlement_household(state, actor),
         'people': [state['actors'][key]['name'] for key in state['actors'] if location(state, key) == site],
         'receipts': list(copy.deepcopy(state['settlement_receipts'].get(actor, {})).values()),
-        'actions': [{'id': key, 'title': title, 'description': description} for key, title, description in ACTIONS],
+        # The time of day now (Engine field set fulcrum-clock-1); null in a game started without a clock.
+        'clock': clock_reading(state),
+        # In the words this game was started with (plain under a wording profile, otherwise as before).
+        'actions': [{'id': key, 'title': title, 'description': description}
+                    for key, title, description in actions_for(state)],
         'limits': copy.deepcopy(state['settlement_model']['limits'])}
 
 

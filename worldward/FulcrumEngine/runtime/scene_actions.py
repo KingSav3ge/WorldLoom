@@ -215,6 +215,13 @@ def operate_scene_action(core, state, at, params, *, committed_duration=None):
         assert kind == 'observe' and committed_duration == duration
     outcome = {'summary': summary, 'kind': kind, 'elapsed_seconds': duration,
                'elapsed_total': elapsed['seconds'], 'observations': observations}
+    import clock
+    if clock.settlement_rules(state):
+        # The game keeps a clock (opt-in, clock-2): the result says the time of day it ended at, and the
+        # time it began when the action ran in one piece (a timed look can be paused, so it has no one start).
+        outcome['clock'] = clock.game_stamp(state, elapsed['seconds'])
+        if committed_duration is None:
+            outcome['began_clock'] = clock.game_stamp(state, elapsed['seconds'] - duration)
     receipt = {'event_id': event_id, 'at': at, 'operation': OPERATION,
                'actor': actor, 'action_id': action_id}
     state.setdefault('scene_action_results', {})[event_id] = {

@@ -5,6 +5,7 @@ The other eight families share this catalogue/preview contract and remain held
 until their missing content and providers have been qualified.
 """
 import copy
+import clock
 from irgs_reference import digest
 from core_world import CoreWorld
 
@@ -75,7 +76,21 @@ NEEDS_RULES_3 = {**copy.deepcopy(NEEDS_RULES_2), 'id': NEEDS_PROFILE_3,
         'until the work is done.'),
     'limits': NEEDS_RULES_2['limits'] + ['Foraging moves existing wild stock; it creates no grain.',
                                          'Oren decides only from his own stock, plan and deals.']}
-NEEDS_PROFILES = {NEEDS_PROFILE: NEEDS_RULES, NEEDS_PROFILE_2: NEEDS_RULES_2, NEEDS_PROFILE_3: NEEDS_RULES_3}
+# Adopted by the user on 16 December 2026 (decision card, "Carry food in a pack"): food is where someone
+# carries it. The pack size of 4 portions (one person's meals for a day) was proposed with the card.
+NEEDS_PROFILE_4 = 'rise-needs-4'
+NEEDS_RULES_4 = {**copy.deepcopy(NEEDS_RULES_3), 'id': NEEDS_PROFILE_4,
+    'source_ref': 'adopted-user-rule:rise-needs-4:2026-12-16',
+    'pack_grain_limit': 4,
+    'summary': NEEDS_RULES_3['summary'] + (
+        ' Pack: at your stores you may pack up to 4 grain portions (a day\'s meals), never the protected seed. '
+        'Away from the stores at a meal time you eat from your pack; with an empty pack you go hungry. Grain handed '
+        'to you away from your stores goes into your pack, can be eaten on the spot, and reaches the stores only '
+        'when you walk home, where everything you carry is put away.'),
+    'limits': NEEDS_RULES_3['limits'] + ['Packing and unpacking move existing household grain; they create none and take no time.',
+                                         'Only the founder carries a pack.']}
+NEEDS_PROFILES = {NEEDS_PROFILE: NEEDS_RULES, NEEDS_PROFILE_2: NEEDS_RULES_2, NEEDS_PROFILE_3: NEEDS_RULES_3,
+                  NEEDS_PROFILE_4: NEEDS_RULES_4}
 FIELDS = {'template_id', 'founder_name', 'household_name', 'settlement_name',
           'region_name', 'date_label', 'company', 'permission', 'supplies'}
 
@@ -92,7 +107,7 @@ def templates():
 
 
 def preview(choices):
-    optional = {'offer_profile', 'needs_profile'}
+    optional = {'offer_profile', 'needs_profile', 'clock_profile', 'reply_profile', 'wording_profile'}
     if not isinstance(choices, dict) or not FIELDS <= set(choices) <= FIELDS | optional:
         raise ValueError('Review every setup field; unsupported choices cannot be inferred')
     choices = copy.deepcopy(choices)
@@ -100,6 +115,16 @@ def preview(choices):
         raise ValueError('Select a supported optional offer profile')
     if 'needs_profile' in choices and choices['needs_profile'] not in NEEDS_PROFILES:
         raise ValueError('Select a supported optional needs profile')
+    if 'clock_profile' in choices and choices['clock_profile'] not in clock.profiles_for(clock.FIRST_RISE):
+        raise ValueError('Select a supported optional clock profile')
+    if 'reply_profile' in choices:
+        import replies
+        if choices['reply_profile'] not in replies.profiles():
+            raise ValueError('Select a supported optional reply profile')
+    if 'wording_profile' in choices:
+        import wording
+        if choices['wording_profile'] not in wording.profiles():
+            raise ValueError('Select a supported optional wording profile')
     if choices['template_id'] != 'R00':
         raise ValueError('This start family has no qualified executable opening yet')
     for field in ('founder_name', 'household_name', 'settlement_name', 'region_name', 'date_label'):
@@ -140,6 +165,17 @@ def preview(choices):
             'notice': 'An offer grants no recipient consent, acceptance, transfer, reserved stock or NPC decision.'}
     if choices.get('needs_profile') in NEEDS_PROFILES:
         review['needs_setup'] = copy.deepcopy(NEEDS_PROFILES[choices['needs_profile']])
+    if 'clock_profile' in choices:
+        # Opt-in: the game keeps a 24-hour clock. The rules are copied into the review and the save.
+        review['clock_setup'] = clock.rules(choices['clock_profile'])
+    if 'reply_profile' in choices:
+        # Opt-in: Elin and Oren answer speech with prewritten lines. Copied into the review and the save.
+        import replies
+        review['reply_setup'] = replies.rules(choices['reply_profile'])
+    if 'wording_profile' in choices:
+        # Opt-in: plain words for results and refusals. Copied into the review and the save.
+        import wording
+        review['wording_setup'] = wording.rules(choices['wording_profile'])
     review['review_digest'] = digest(review)
     return review
 
@@ -225,6 +261,16 @@ def initialize(choices, review_digest, campaign_id):
             s['oren_routine'] = {'next_start': rules['oren_work_start_seconds'],
                                  'next_end': rules['oren_work_start_seconds'] + rules['oren_work_seconds']}
             s['oren_deals'] = {}
+        if 'pack_grain_limit' in rules:
+            # Rule rise-needs-4: the founder's pack, a conserved account of the founder's own household.
+            s['stocks']['pack:founder'] = {'grain': 0}
+            s['stock_accounts']['pack:founder'] = {'household': 'founder-home', 'carrier': 'founder', 'source_ref': rules['source_ref']}
+    if 'clock_profile' in c:
+        s['day_clock'] = copy.deepcopy(review['clock_setup'])
+    if 'reply_profile' in c:
+        s['reply_rules'] = copy.deepcopy(review['reply_setup'])
+    if 'wording_profile' in c:
+        s['wording_rules'] = copy.deepcopy(review['wording_setup'])
     s['households']['founder-home']['name'] = c['household_name']
     s['households']['oren-home']['name'] = 'Oren household'
     if 'mira-home' in s['households']: s['households']['mira-home']['name'] = 'Mira household'
@@ -239,9 +285,10 @@ def initialize(choices, review_digest, campaign_id):
         s['grants']['founding'] = {'issuer': 'steward', 'household': 'founder-home', 'site': 'clearing',
             'rights': ['camp', 'temporary_dwelling'], 'status': 'accepted', 'active': True,
             'source_ref': SOURCE, 'accepted_ref': 'reviewed-setup:' + review_digest}
-    from settlement_runtime import notice, inspect_local
+    from settlement_runtime import because, notice, inspect_local
     notice(s, 'founder', 0, 'setup', 'You arrive at the commons. The clearing is a five-minute walk away. '
-           'Steward Elin can discuss a limited founding grant. Oren is repairing a shelter with private goods.')
+           'Steward Elin can discuss a limited founding grant. Oren is repairing a shelter with private goods.',
+           about_site=True, why=because('setup'))
     inspect_local(s, 'founder', 0, 'setup-inspection')
     world = CoreWorld(state=s)
     if c.get('offer_profile') == OFFER_PROFILE:

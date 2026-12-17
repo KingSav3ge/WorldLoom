@@ -1,0 +1,110 @@
+{
+  "schema": "fulcrum-retinue-data-1",
+  "note": "Households in dated starts through a retinue (runtime/retinue.py). Opt-in: a dated-start game has these rules only when it was started with the character choice retinue_profile. The user's rules are recorded in docs/engine/LIVING_WORLD_DESIGN.md, 'Households in dated starts'. Every number marked CLAUDE'S is the engine developer's, set so the rule can run, and waits for the user's review.",
+  "profiles": {
+    "retinue-1": {
+      "id": "retinue-1",
+      "applies_to": "dated-start",
+      "source_ref": "adopted-user-rule:retinue-1:2026-12-16",
+      "summary": "A character in a dated start can ask to join a retinue, or start a household of their own. The request is passed along, the steward works the cost, the newcomer is evaluated, and the seneschal or the head gives the answer. A member or a householder has the household sheet, showing only what the character knows.",
+      "money": "farthing",
+      "wage": {
+        "skill_divisor_tenths": 25,
+        "skill_cap": 40,
+        "gear_per_grade": 8,
+        "gear_grades": 5,
+        "veterancy_per_year": 2,
+        "veterancy_years_cap": 10,
+        "halve": 2,
+        "rounding": "down",
+        "note": "ADOPTED by the user on 16 December 2026, 8:34 PM Halifax (card 'Match 1415 pay'). His formula of 13 December 2026: daily wage in farthings = (skill + gear quality + veterancy) divided by 2. Skill (0 to 100) counts as skill / 2.5, so up to 40; gear counts 8 a grade; veterancy counts 2 a year. Archer (skill 60, grade 2, 4 years) 24 farthings; man-at-arms (skill 80, grade 5, 10 years) 46. The card stated these readings and he chose it without correcting them: gear in 5 grades, veterancy is years served before joining counted up to 10, halves round down. CLAUDE'S reading, for review: 'skill' is the newcomer's real skill in the post's main skill, and 'gear quality' is the grade of the gear the member serves with (what the organisation provides for the post, or their own where it provides none)."
+      },
+      "yearly_rise": {
+        "step_halves_of_first_wage": 1,
+        "note": "CONFIRMED by the user on 13 December 2026, 9:10 PM Halifax: year 1 is the wage, year 2 is 1.5 times it, year 3 is 2 times it, and so on (half the first-year wage more each year, never compounding)."
+      },
+      "deeds": {
+        "built": false,
+        "step_quarters_of_first_wage_per_level": 3,
+        "levels": 5,
+        "note": "CONFIRMED by the user on 13 December 2026, 9:43 PM Halifax: a recognised deed of level 1 to 5 raises the wage by 0.75 / 1.50 / 2.25 / 3.0 / 3.75 of the first-year wage, aside from the yearly rise. NOT BUILT: what places a deed at each level, whether rises add up, who recognises a deed and whether poor standing lowers pay are still the user's to choose. No game applies this yet."
+      },
+      "cost": {
+        "days_in_year": 365,
+        "food_farthings_per_person_day": 4,
+        "note": "User's rule of 13 December 2026: first-year cost = gear provided + a year's food + a year's wage; each later year = a year's food + that year's wage. CLAUDE'S numbers, for review: a year is 365 days; a day's food for one member costs the organisation 4 farthings (1 penny). The gear's price is set by the campaign for each post."
+      },
+      "evaluation": {
+        "near_miss_points": 10,
+        "near_miss_odds": 5000,
+        "seconds": 3600,
+        "note": "ADOPTED by the user on 16 December 2026, 8:34 PM Halifax (card 'Tested, near misses by chance'): real skill at or above the need passes; up to 10 points short passes half the time, on one draw (chance.py, odds in hundredths of a percent); lower fails. Where a post requires several skills, the newcomer's worst shortfall decides (CLAUDE'S reading). CLAUDE'S number, for review: an evaluation takes 1 hour."
+      },
+      "approval": {
+        "treasury_must_hold": "first_year_cost",
+        "evaluation_must_pass": true,
+        "standing_at_least": 0,
+        "standing_of_a_stranger": 0,
+        "note": "ADOPTED by the user on 16 December 2026, 8:35 PM Halifax (card 'Coin, a pass and standing'): the seneschal or the head says yes when the treasury holds the whole first-year cost, the evaluation is passed, and the head's standing toward the asker is 0 or better (standing runs -100 to 100). CLAUDE'S number, for review: the head's standing toward someone they have never met is 0, unless the campaign says otherwise."
+      },
+      "passing_along": {
+        "walk_metres_per_hour": 4000,
+        "note": "User's rule of 13 December 2026, 9:07 PM Halifax: the time for a request to be passed along depends on distance, the speed of the means of transit, and the availability of a courier and the superior. No fixed number. Each organisation's data gives the distance of every hand-on and who carries it. A person on foot alone walks 4 km an hour (the user's travel rule of 13 December 2026). Where the campaign marks a carrier or a superior as away, the request waits the stated time first."
+      },
+      "start_household": {
+        "food_days_per_member": 30,
+        "food_g_per_person_day": 1000,
+        "tenures": ["owned", "rented", "granted"],
+        "fee_farthings": 0,
+        "note": "ADOPTED by the user on 16 December 2026, 8:36 PM Halifax (card 'A roof and 30 days' food'): a dwelling the character owns, rents or was granted, and 30 days' food in hand for every member; no fee. CLAUDE'S number, for review: a day's food for one person is 1,000 grams of bread or grain in hand."
+      },
+      "sheet": {
+        "default_view": "own_keep_and_what_seen_or_told",
+        "note": "ADOPTED by the user on 16 December 2026, 8:35 PM Halifax (card 'Plus what they see or are told'): a retinue member sees their own pay, food, issued gear and duties, and the sheet fills in as the character is shown or told things in play; the rest reads 'not known', never empty. A campaign may say otherwise for its own retinue."
+      }
+    }
+  },
+  "campaigns": {
+    "hyw-1415": {
+      "note": "FICTIONAL test retinue for the 1415 quay openings, so the rules can be played and tested. It is not a historical company and no real captain is named. Every number here is CLAUDE'S, for review; a campaign's own retinues will replace it.",
+      "source_ref": "authored-fictional-retinue:hyw-1415:quay-company-v1",
+      "new_character": {
+        "skills": {"archery": 55},
+        "veterancy_years": 2,
+        "note": "CLAUDE'S placeholder, for review: a newly made dated-start character has no skills in the engine yet, so this opening gives them a real archery skill of 55 and 2 years of earlier service. How dated-start characters get their skills is the user's to choose."
+      },
+      "organisations": {
+        "FICTIONAL-QUAY-COMPANY": {
+          "name": "the captain's company at the quay",
+          "type": "military company",
+          "size": "small",
+          "head": "FICTIONAL-COMPANY-CAPTAIN",
+          "seneschal": null,
+          "steward": "FICTIONAL-COMPANY-STEWARD",
+          "evaluator": "FICTIONAL-COMPANY-STEWARD",
+          "steward_requires_evaluation": true,
+          "treasury_farthings": 20000,
+          "people": {
+            "FICTIONAL-COMPANY-ARCHER": {"name": "Company archer", "office": "archer", "place": "quay"},
+            "FICTIONAL-COMPANY-STEWARD": {"name": "Company steward", "office": "steward", "place": null},
+            "FICTIONAL-COMPANY-CAPTAIN": {"name": "Company captain", "office": "captain", "place": null}
+          },
+          "ask": "FICTIONAL-COMPANY-ARCHER",
+          "passes": [
+            {"from": "FICTIONAL-COMPANY-ARCHER", "to": "FICTIONAL-COMPANY-STEWARD", "distance_m": 400, "means": "walk", "wait_seconds": 0},
+            {"from": "FICTIONAL-COMPANY-STEWARD", "to": "FICTIONAL-COMPANY-CAPTAIN", "distance_m": 200, "means": "walk", "wait_seconds": 0}
+          ],
+          "posts": {
+            "archer": {
+              "title": "archer",
+              "main_skill": "archery",
+              "required_skills": {"archery": 50},
+              "gear": {"type": "bow, sheaf of arrows and jack", "grade": 2, "cost_farthings": 480}
+            }
+          },
+          "standing": {}
+        }
+      }
+    }
+  }
+}

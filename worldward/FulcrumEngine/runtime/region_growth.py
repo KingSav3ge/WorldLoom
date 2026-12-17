@@ -44,6 +44,22 @@ def _alive(w):
     return sum(1 for p in w['people'].values() if p['alive'])
 
 
+def set_market_tax(rw):
+    """region-settle-8 (the user, 13 December 2026): a town or city collects a market tax. Each settlement's world
+    is told its rate, or that it has none. Called at each day's end and, where carriers run, before each day, so
+    that the first day of a region is taxed like every other and settlements run side by side agree with
+    settlements run one at a time (found 16 December 2026)."""
+    taxes = _profile(rw).get('town_taxes')
+    if not taxes:
+        return
+    level = {s['id']: s['level'] for s in rw['region']['settlements']}
+    for sid, rs in rw['places'].items():
+        if level.get(sid) in taxes['levels']:
+            rs['world']['market_tax_percent'] = taxes['market_tax_percent']
+        else:
+            rs['world'].pop('market_tax_percent', None)
+
+
 def end_of_day(rw):
     """Called once a day after every settlement's day (region_settlement.advance_all, region_trade.advance)."""
     prof = _profile(rw)
@@ -53,8 +69,10 @@ def end_of_day(rw):
     doy = rw['region']['day'] % cal['year_days']
     if prof.get('hamlet_due') and doy in cal['month_start_day']:
         _hamlet_due(rw, prof['hamlet_due'])
+    taxes = prof.get('town_taxes')
+    set_market_tax(rw)
     if prof.get('household_due') and doy in cal['month_start_day']:
-        _hamlet_due(rw, prof['household_due'])
+        _hamlet_due(rw, prof['household_due'], taxes)
     if prof.get('largest_supports') and doy in cal['month_start_day'] and rw['region']['day']:
         _largest_supports(rw, prof['largest_supports'])
     if (prof.get('sponsorship') or {}).get('enabled') and doy in cal['month_start_day'] and rw['region']['day']:
@@ -68,23 +86,41 @@ def end_of_day(rw):
 
 # ---------------------------------------------------------------- the hamlet due
 
-def _hamlet_due(rw, spec):
+def _hamlet_due(rw, spec, taxes=None):
     import money
     everywhere = spec.get('everywhere')  # region-settle-6 (user, 10 December 2026): taxes, in every settlement
+    level = {s['id']: s['level'] for s in rw['region']['settlements']} if taxes else {}
     for sid in sorted(rw['places']):
         w = rw['places'][sid]['world']
         if not everywhere and any(b['type'] == spec['applies_without'] for b in w['layout']['buildings'].values()):
             continue
-        coins = spec['farthings_per_month'] * dict((d[0], d[2]) for d in money.currency(w['currency'])['denominations'])['farthing']
+        town = bool(taxes) and level.get(sid) in taxes['levels']
+        rate = taxes['due_farthings_per_month'] if town else spec['farthings_per_month']
+        farthing = dict((d[0], d[2]) for d in money.currency(w['currency'])['denominations'])['farthing']
+        coins = rate * farthing
+        # region-settle-10 (the user, 14 December 2026, "Tax by class to pay for it"): the town due is set by class
+        by_class = (taxes.get('due_by_class_farthings_per_month') or {}) if town else {}
         paid = 0
         for hid in sorted(w['households']):
             if not w['households'][hid]['auto'] or not P.living(w, hid):
                 continue
-            pay = min(coins, w['stocks'][hid].get('money', 0))
+            owed = by_class.get(w['households'][hid].get('wealth_class'), rate) * farthing if by_class else coins
+            pay = min(owed, w['stocks'][hid].get('money', 0))
             if pay:
                 P._pay(w, hid, 'treasury', pay, 'the hamlet due for community upkeep')
                 paid += pay
-        if paid and everywhere:
+        if paid and town:
+            P.town_income(w, paid)
+            if by_class:
+                P._record(w, None, 'town due collected', 'region-settle-10 (user, 14 December 2026): in a town or city '
+                          'each household pays a monthly due by its class to the treasury, if it has it ('
+                          + ', '.join(f'{c} {by_class[c]}' for c in by_class) + ' farthings); '
+                          f'{P._display_money(w, paid)} in all', kind='town_due')
+            else:
+                P._record(w, None, 'town due collected', f'region-settle-8 (user, 13 December 2026): in a town or '
+                          f'city each household pays {rate} farthings a month to the treasury, if it has it; '
+                          f'{P._display_money(w, paid)} in all', kind='town_due')
+        elif paid and everywhere:
             P._record(w, None, 'household due collected', f'region-settle-6 (user, 10 December 2026: taxes): each '
                       f'household pays {spec["farthings_per_month"]} farthing a month to the treasury, if it has it; '
                       f'{P._display_money(w, paid)} in all', kind='household_due')
@@ -356,6 +392,41 @@ def _new_place_name(r, sid, new_id):
     return name
 
 
+def _party_travel(rw, prof):
+    """travel-1 for founding parties (region-settle-11, batch 5 task R): the travel spec when the settlements'
+    profile puts founding parties under the rule, else None."""
+    t = ((prof or _profile(rw)).get('migration') or {}).get('travel') or {}
+    return t if (t.get('founding_parties') or {}).get('enabled') else None
+
+
+def _party_hours(rw, sid, cell, t):
+    """The hours a founding party walks from its old settlement to the new site: whole hours, rounded up."""
+    import math
+    r = rw['region']
+    n = r['side_cells']
+    side = math.isqrt(r['cell_m2'])
+    a = rw['places'][sid]['site']
+    km = math.isqrt(((a % n - cell % n) ** 2 + (a // n - cell // n) ** 2) * side * side) // 1000
+    return km, max(t['min_hours'], -(-km // t['km_per_hour'][t['founding_parties']['pace']]))
+
+
+def _party_road_food(ws, hids, hours):
+    """Each founding household eats its food for the journey from its own stores before the rest is carried.
+    Returns ({person: kcal eaten}, whether anyone had less than the journey needs)."""
+    import animals
+    import region_migration as M
+    ate, short = {}, False
+    for hid in hids:
+        members = P.living(ws, hid)
+        beasts = set(animals.data()['species']) | set(ws.get('herds', {}).get(hid, {}))
+        goods = {m: q for m, q in ws['stocks'][hid].items() if q and m not in beasts}
+        needs = [ws['people'][pid]['need'] for pid in members]
+        kcal = M._road_food(ws, hid, goods, needs, hours)
+        short = short or sum(kcal) < sum(materials.daily_need(x) * hours // 24 for x in needs)
+        ate.update(zip(members, kcal))
+    return ate, short
+
+
 def found_from(rw, sid, hids, prof=None):
     """Some households of settlement `sid` found a new hamlet nearby. Returns the new settlement's id or None."""
     import region_migration as M
@@ -370,6 +441,10 @@ def found_from(rw, sid, hids, prof=None):
     fed, cell = best
     new_id = f'f{len(rw.setdefault("growth", {"records": []}).setdefault("founded", [])) + 1}'
     name = _new_place_name(r, sid, new_id)
+    travel = _party_travel(rw, prof)
+    if travel:  # their journey's food is eaten before anything is counted as carried
+        km, hours = _party_hours(rw, sid, cell, travel)
+        ate, short = _party_road_food(ws, hids, hours)
     cast, ids, beasts = founding_cast(ws, hids, f'{sid}:{r["day"]}:{new_id}', name)
     who = ('these households had the food to make a start' if (prof or _profile(rw)).get('founding', {}).get('founders_from') == 'best_fed'
            else 'these households were among its hungriest')
@@ -406,6 +481,20 @@ def found_from(rw, sid, hids, prof=None):
     RS._new_month(rs)
     RS._open_day(rs)
     rw['places'][new_id] = rs
+    if travel:
+        # the party stands in the new settlement's books at once, but is on the road (as movers are)
+        until = wn['seconds'] + hours * 3600
+        road = wn.setdefault('travelling', {})
+        for old, new_pid in ids.items():
+            wn['away'][new_pid] = until
+            wn['people'][new_pid]['location'] = 'on the road'
+            road[new_pid] = {'from': sid, 'hours': hours, 'kcal': ate[old]}
+        pace = travel['km_per_hour'][travel['founding_parties']['pace']]
+        P._record(wn, next(iter(ids.values())), f'on the road from {sid} for {hours} hour{"s" if hours != 1 else ""}',
+                  f'travel-1 (user, 13 December 2026) for a founding party (region-settle-11): {km} km at {pace} km '
+                  f'an hour; {len(ids)} travelling in {len(hids)} households; each household\'s food for the '
+                  f'journey was eaten from its own stores' + (' (some had less than the journey needs)' if short else ''),
+                  kind='on_the_road', hours=hours, people=len(ids))
     if rw.get('focus') is not None:
         RS.set_focus(rw, rw['focus'])
     x, y = r['cells'][cell]['x'], r['cells'][cell]['y']
@@ -415,7 +504,10 @@ def found_from(rw, sid, hids, prof=None):
     rw['migration']['feeds'][new_id] = S._people(sum(c['food_kcal'] for c in supply), sum(c['fuel_g'] for c in supply))['people']
     rw['growth']['founded'].append({'id': new_id, 'name': name, 'day': r['day'], 'from': sid, 'people': count,
                                     'households': len(hids), 'cell': cell, 'land_feeds': fed})
-    _record(rw, 'settlement founded', why + f', {count} people on cell ({x}, {y}), whose land feeds about {fed}',
+    if travel:
+        rw['growth']['founded'][-1].update(travel_km=km, travel_hours=hours)
+    _record(rw, 'settlement founded', why + f', {count} people on cell ({x}, {y}), whose land feeds about {fed}'
+            + (f'; the party is on the road for {hours} hour{"s" if hours != 1 else ""} ({km} km)' if travel else ''),
             settlement=new_id, origin=sid)
     import region_roads
     region_roads.join_new(r, r['settlements'][-1])

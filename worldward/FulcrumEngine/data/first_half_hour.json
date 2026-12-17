@@ -1,0 +1,320 @@
+{
+  "schema": "fulcrum-first-half-hour-1",
+  "note": "The scripted opening played by tools/first_half_hour.py before each release, and the word lists its checks use. Nothing here is a game rule: the script only presses what a player can press and says what a player can say, and the lists only decide what the report calls a fault. The script, the word lists and the split between faults and notes were written by Claude on 14 December 2026 and are the user's to change.",
+  "setup": {
+    "note": "The first Rise as a new player meets it: a sibling for company, no grant yet, basic supplies, the adopted needs rules, the adopted clock, the adopted prewritten replies and the plain wording (rise-words-1, Claude's wording, for the user's review).",
+    "campaign_id": "first-half-hour",
+    "choices": {
+      "template_id": "R00",
+      "founder_name": "Ari",
+      "household_name": "Ari household",
+      "settlement_name": "Willow Camp",
+      "region_name": "Greywater Reach",
+      "date_label": "Spring, Year 1",
+      "company": "sibling",
+      "permission": "seek",
+      "supplies": "basic",
+      "needs_profile": "rise-needs-4",
+      "clock_profile": "clock-1",
+      "reply_profile": "rise-replies-2",
+      "wording_profile": "rise-words-1"
+    }
+  },
+  "minutes_of_play": {
+    "note": "Claude's estimate, only used to say how long the script would take a person: seconds to read a result and choose among the offered actions, and seconds to type one word of speech.",
+    "seconds_per_step": 40,
+    "seconds_per_typed_word": 2
+  },
+  "script": [
+    {
+      "do": "inspect",
+      "why": "Look around on arriving."
+    },
+    {
+      "say": "Good morning. I hope to settle at the clearing. What would you ask of me?",
+      "to": "elin",
+      "why": "Greet the steward in the player's own words."
+    },
+    {
+      "do": "found",
+      "expect": "either",
+      "why": "A newcomer's first mistake: try to set up camp before asking or walking there."
+    },
+    {
+      "do": "request_grant",
+      "why": "Ask Elin for permission."
+    },
+    {
+      "do": "accept_grant",
+      "why": "Take the grant."
+    },
+    {
+      "say": "Good morning, Oren. How is your repair coming along?",
+      "to": "oren",
+      "why": "Talk to the neighbour."
+    },
+    {
+      "do": "invite",
+      "expect": "either",
+      "why": "Ask Oren to come along before there is a camp."
+    },
+    {
+      "do": "walk_clearing",
+      "why": "Walk to the clearing."
+    },
+    {
+      "do": "found",
+      "why": "Set up the camp."
+    },
+    {
+      "do": "build",
+      "why": "Start the shelter."
+    },
+    {
+      "do": "wait_hour",
+      "until_text": "shelter",
+      "at_most": 3,
+      "why": "Wait for the shelter to be finished."
+    },
+    {
+      "do": "inspect",
+      "why": "Look at the finished camp."
+    },
+    {
+      "do": "forage",
+      "why": "Look for food in the woods."
+    },
+    {
+      "do": "rest",
+      "why": "Rest after the morning's work."
+    },
+    {
+      "do": "walk_commons",
+      "why": "Go back to the commons."
+    },
+    {
+      "do": "invite",
+      "expect": "either",
+      "why": "Invite Oren to the camp."
+    },
+    {
+      "do": "request_relief",
+      "expect": "either",
+      "why": "Ask Elin for food before going short."
+    },
+    {
+      "do": "wait_hour",
+      "until": "hungry",
+      "at_most": 60,
+      "why": "Let time pass until the household first goes short of food."
+    },
+    {
+      "do": "feed_household",
+      "expect": "either",
+      "why": "Try to eat from the stores."
+    },
+    {
+      "do": "request_relief",
+      "expect": "either",
+      "why": "Ask Elin for relief grain."
+    },
+    {
+      "do": "feed_household",
+      "expect": "either",
+      "why": "Try to eat the relief grain."
+    },
+    {
+      "do": "wait_hour",
+      "until_debt": {
+        "to": "oren",
+        "status": "offered"
+      },
+      "at_most": 30,
+      "why": "Stay at the commons until Oren makes his offer."
+    },
+    {
+      "do": "accept_deal",
+      "why": "Take Oren's grain for work."
+    },
+    {
+      "do": "oren_work",
+      "expect": "either",
+      "why": "Start the work owed to Oren straight away."
+    },
+    {
+      "do": "wait_hour",
+      "why": "Work the hour for Oren, if the work began."
+    },
+    {
+      "do": "walk_clearing",
+      "why": "Go back to the camp and its stores."
+    },
+    {
+      "do": "feed_household",
+      "expect": "either",
+      "why": "Eat at the camp."
+    },
+    {
+      "do": "pack_food",
+      "expect": "either",
+      "why": "Pack food before leaving the camp again."
+    },
+    {
+      "do": "path_upkeep",
+      "expect": "either",
+      "why": "Start the footpath work owed to Elin."
+    },
+    {
+      "do": "wait_hour",
+      "until_debt_left": {
+        "to": "elin",
+        "left_seconds_at_most": 3600
+      },
+      "at_most": 3,
+      "why": "Work an hour on the footpath."
+    },
+    {
+      "do": "ford_timber",
+      "expect": "either",
+      "why": "Carry timber across the ford for the rest of what is owed."
+    },
+    {
+      "do": "walk_commons",
+      "expect": "either",
+      "why": "Go to the commons, if not already there."
+    },
+    {
+      "do": "oren_work",
+      "expect": "either",
+      "why": "Start the first hour owed to Oren."
+    },
+    {
+      "do": "wait_hour",
+      "until_debt_left": {
+        "to": "oren",
+        "left_seconds_at_most": 3600
+      },
+      "at_most": 3,
+      "why": "Work the first hour for Oren."
+    },
+    {
+      "do": "oren_work",
+      "expect": "either",
+      "why": "Start the second hour owed to Oren."
+    },
+    {
+      "do": "wait_hour",
+      "until_debt_left": {
+        "to": "oren",
+        "left_seconds_at_most": 0
+      },
+      "at_most": 3,
+      "why": "Work the second hour for Oren."
+    },
+    {
+      "do": "invite",
+      "expect": "either",
+      "why": "Ask Oren again to move to the camp."
+    },
+    {
+      "say": "Thank you for the grain. The footpath is in hand.",
+      "to": "elin",
+      "expect": "either",
+      "why": "Tell Elin how it went."
+    },
+    {
+      "do": "walk_clearing",
+      "expect": "either",
+      "why": "Go home for the night."
+    },
+    {
+      "do": "rest",
+      "expect": "either",
+      "why": "Rest at the end of the day."
+    },
+    {
+      "do": "inspect",
+      "why": "Look around at the end."
+    }
+  ],
+  "checks": {
+    "note": "What the report treats as a raw label or engine wording. 'fault' fails the check, 'note' is listed for information.",
+    "display_fields": [
+      "text",
+      "title",
+      "name",
+      "note",
+      "why",
+      "label",
+      "value",
+      "with_name",
+      "to_name",
+      "from_name",
+      "speaker_name",
+      "summary",
+      "description",
+      "when",
+      "utterance"
+    ],
+    "raw_label_patterns": [
+      {
+        "name": "a name with underscores",
+        "pattern": "\\b[A-Za-z]+(?:_[A-Za-z0-9]+)+\\b"
+      },
+      {
+        "name": "an internal name with a colon",
+        "pattern": "\\b[a-z][a-z0-9-]*:[a-z0-9][a-z0-9:_-]*"
+      },
+      {
+        "name": "a time given as a bare count of seconds",
+        "pattern": "\\b\\d+(?:/\\d+)? (?:elapsed )?seconds\\b"
+      }
+    ],
+    "engine_wording": [
+      "process boundary",
+      "Testimony from",
+      "physical effects",
+      "committed facts",
+      "local records",
+      "settlement action"
+    ],
+    "code_field_note": "Fields that hold a code rather than words (for example a debt's kind). An app has to turn each into words itself.",
+    "quantity_claims": [
+      {
+        "pattern": "lends (\\d+) grain portions",
+        "material": "grain",
+        "direction": "in"
+      },
+      {
+        "pattern": "gives you (\\d+) grain portions",
+        "material": "grain",
+        "direction": "in"
+      },
+      {
+        "pattern": "bring back (\\d+) portion",
+        "material": "grain",
+        "direction": "in"
+      }
+    ],
+    "severity": {
+      "dead_end": "fault",
+      "script_stopped": "fault",
+      "refusal_without_reason": "fault",
+      "raw_label": "fault",
+      "engine_wording": "fault",
+      "missing_time": "fault",
+      "contradiction": "fault",
+      "not_conserved": "fault",
+      "save_changes_view": "fault",
+      "section_missing": "fault",
+      "section_unavailable_no_reason": "fault",
+      "no_answer": "fault",
+      "many_presses": "note",
+      "section_unavailable": "note",
+      "empty_section": "note",
+      "code_field": "note",
+      "offered_but_refused": "note"
+    },
+    "many_presses_threshold": 10
+  }
+}
