@@ -221,6 +221,21 @@ def _rules(reason, **more):
     return Reading(None, 'rules', reason, **more)
 
 
+def _key(credential_reader=None):
+    """The key as the request would carry it, or None when there is no usable one."""
+    key = (credential_reader or (lambda: os.environ.get(CREDENTIAL)))()
+    ok = isinstance(key, str) and key.strip() and len(key) <= 4096 and '\r' not in key and '\n' not in key
+    return key if ok else None
+
+
+def credential_present(credential_reader=None):
+    """Whether a usable key is present. The key itself is never returned, stored or shown."""
+    try:
+        return _key(credential_reader) is not None
+    except Exception:
+        return False
+
+
 def read(w, actor, text, *, budget, model=None, http_post=None, credential_reader=None, enabled=True):
     """Ask Claude once for a reading of `text`. Never raises and never changes the world."""
     d = data()
@@ -235,8 +250,8 @@ def read(w, actor, text, *, budget, model=None, http_post=None, credential_reade
             return _rules('text_out_of_bounds')
         if actor not in w['people'] or not w['people'][actor]['alive'] or not freetext.enabled(w):
             return _rules('not_playable')
-        key = (credential_reader or (lambda: os.environ.get(CREDENTIAL)))()
-        if not (isinstance(key, str) and key.strip() and len(key) <= 4096 and '\r' not in key and '\n' not in key):
+        key = _key(credential_reader)
+        if key is None:
             return _rules('credential_unavailable')
         body = json.dumps(payload(w, actor, text, model), ensure_ascii=False).encode()
         if not isinstance(budget, ReaderBudget) or not budget.reserve():

@@ -211,6 +211,10 @@ class LivingRiseService:
                    'settlement_name': _text(data, 'settlement_name', 'the clearing'),
                    # Each new game gets its own world unless the player names a seed.
                    'seed': _text(data, 'seed', 'living-rise-' + key, 64)}
+        # A new game starts on the rules the engine names for new games (people remember the founder between
+        # visits, the designer's answer of 17 December 2026). An older Engine names none and uses its default.
+        if hasattr(_engine(), 'NEW_GAME_PROFILE'):
+            options['profile'] = _engine().NEW_GAME_PROFILE
         if data.get('founder_age') is not None:
             options['founder_age'] = _whole(data, 'founder_age', 16, 60)
         if data.get('founder_sex') is not None:
@@ -343,11 +347,15 @@ def present(game, record, since_day=None):
     council = R.council(game)
     council['treasury_display'] = _money(here_world, council['treasury'])
     known = R.what_happened(game, since_day=0 if since_day is None else since_day)
+    # Everyone the founder knows (fulcrum-people-1), passed on as the engine gives it. None with an Engine
+    # from before edition 4.2, which did not publish it for this campaign.
+    people_known = R.people_sheet(game) if hasattr(R, 'people_sheet') else None
     return {'id': record['id'], 'name': record['name'], 'revision': record['revision'], 'kind': KIND,
             'profile': game['profile'], 'day': house['day'], 'hour': house['hour'],
             'at': game['player']['at'], 'at_name': places.get(game['player']['at'], {}).get('name'),
             'home_name': places.get(game['player']['sid'], {}).get('name'),
-            'household': house, 'people': R.people(game), 'map': world_map, 'market': market,
+            'household': house, 'people': R.people(game), 'people_known': people_known,
+            'map': world_map, 'market': market,
             'council': council, 'known': known[-KNOWN_LIMIT:], 'known_total': len(known),
             'verbs': sorted(R.VERBS), 'freetext_verbs': _played_verbs(game), 'log_length': len(game['log']),
             'last_receipt': copy.deepcopy(game['receipts'].get(game['log'][-1]['request_id'])) if game['log'] else None}

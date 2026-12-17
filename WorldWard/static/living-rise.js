@@ -116,8 +116,26 @@ function householdPanel() {
 
 function peoplePanel() {
   const here = game.people.here;
-  return `<h3>At ${esc(placeName(game.people.at))}</h3><p class="note">Only the people you can see where you are now.</p>
+  return `${knownPeople()}<h3 class="gap">At ${esc(placeName(game.people.at))}</h3><p class="note">Only the people you can see where you are now.</p>
   ${here.length ? `<table class="lr-table"><tr><th>Name</th><th>Age</th><th>Work</th></tr>${here.map(p => `<tr><td>${esc(p.name)}</td><td class="num">${esc(p.age)}</td><td>${esc(p.job)}</td></tr>`).join('')}</table>` : '<p>Nobody else is here.</p>'}`;
+}
+
+// Everyone the founder knows, exactly as the engine gives it (fulcrum-people-1). Nothing is worked out here.
+function knownPeople() {
+  const view = game.people_known;
+  if (!view) return '';
+  const when = c => c ? `Day ${esc(c.day + 1)} · ${esc(c.text)}` : '';
+  const rows = view.people.map(p => {
+    const rel = p.relationship, last = p.known[p.known.length - 1], said = p.said_to[p.said_to.length - 1];
+    return `<tr><td>${esc(p.name)}${p.here ? ' <span class="tag">here</span>' : ''}<br><span class="note">${esc(p.in_household ? 'Your household' : p.settlement_name || '')}</span></td>
+    <td>${esc(p.first_met_how_text || '')}<br><span class="note">${when(p.first_met_clock)}</span></td>
+    <td>${rel ? `${esc(rel.label)} <span class="note">(${esc(rel.standing)})</span>` : 'Not recorded'}</td>
+    <td>${last ? `${esc(last.text)} <span class="note">${when(last.at_clock)}${p.known_total > 1 ? ` · ${esc(p.known_total)} records` : ''}</span>` : ''}${said ? `${last ? '<br>' : ''}You said: “${esc(said.text)}” <span class="note">${when(said.at_clock)}</span>` : ''}</td></tr>`;
+  }).join('');
+  const notes = ['known', 'relationship'].map(k => view.sections[k] && view.sections[k].note).filter(Boolean);
+  return `<h3>People you know</h3><p class="note">Only people you have dealt with or had word of.</p>
+  ${rows ? `<table class="lr-table"><tr><th>Name</th><th>First known</th><th>Standing</th><th>Latest</th></tr>${rows}</table>` : '<p>Nobody yet.</p>'}
+  ${notes.map(n => `<p class="note">${esc(n)}</p>`).join('')}`;
 }
 
 function mapPanel() {

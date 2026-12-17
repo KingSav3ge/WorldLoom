@@ -1,0 +1,49 @@
+{
+  "schema": "fulcrum-reader-status-data-1",
+  "id": "reader-status-1",
+  "status": "17 December 2026 (batch 5 task S). When the player is told is ADOPTED by Ian (see notices.note). Every sentence here is Claude's draft, for Ian to edit. Recorded in docs/engine/LIVING_WORLD_DESIGN.md, 'When AI turns run out'.",
+  "note": "The reader status (runtime/reader_status.py) is a view: it decides nothing and changes nothing. A game is always fully playable with the AI off: the engine's own reader reads the player's words and every listed action works as before. Counting an account's monthly turns is the apps' work; the engine only reports the number the app hands it.",
+  "notices": {
+    "note": "ADOPTED by Ian on 17 December 2026, 9:31 AM Halifax (decision card, option 1 of 3, \"Warn at 50 and 10, then at 0\"). The card showed the 'low' and 'out' sentences below as a draft for him to edit; the other sentences are Claude's and he has not seen them. warn_at_turns_left: the player is told once when the turns left fall to each of these numbers (an empty list means no early warning). tell_when_out: whether the player is told once when the turns reach 0. Ian's adopted allowance is 400 turns a month (11 December 2026), so 50 is one eighth left and 10 is the last few lines.",
+    "warn_at_turns_left": [50, 10],
+    "tell_when_out": true,
+    "low": "You have {left} AI turns left this month. When they run out your game carries on in full: the game's own reader will read what you type.",
+    "low_renews": "You have {left} AI turns left until {renews}. When they run out your game carries on in full: the game's own reader will read what you type.",
+    "out": "Your AI turns for this month are used up. Nothing in your game is lost and you can keep playing: the game's own reader now reads what you type, and may ask you to put things more simply.",
+    "out_renews": "Your AI turns are used up until {renews}. Nothing in your game is lost and you can keep playing: the game's own reader now reads what you type, and may ask you to put things more simply.",
+    "device_out": "This computer has reached the limit you set for AI requests. You can keep playing: the game's own reader now reads what you type. Raise the limit in the reader settings to use the AI again."
+  },
+  "play_text": {
+    "on": "The AI reader reads what you type. The game itself decides what happens.",
+    "off": "The game's own reader reads what you type. Everything in the game works as before."
+  },
+  "ai_reasons": {
+    "note": "Why the AI is on or off before the next line, in words for the player. Claude's wording.",
+    "ready": "The AI reader is on.",
+    "reader_off": "The AI reader is switched off.",
+    "turns_spent": "Your AI turns for this month are used up.",
+    "model_not_reviewed": "The AI reader is set to a model this version of the game does not know.",
+    "credential_unavailable": "No AI key is set on this device.",
+    "budget_spent": "This device has no AI requests left in its limit."
+  },
+  "line_reasons": {
+    "note": "Why the last line was read by the reader named, in words for the player. The codes are claude_reader.py's. Claude's wording. A code not listed here gets 'other'.",
+    "read": "The AI reader read your words.",
+    "reader_off": "The AI reader is switched off, so the game's own reader read your words.",
+    "turns_spent": "Your AI turns are used up, so the game's own reader read your words.",
+    "model_not_reviewed": "The AI reader is set to a model the game does not know, so the game's own reader read your words.",
+    "text_out_of_bounds": "That line was empty or too long for the AI reader, so the game's own reader read it.",
+    "not_playable": "Your character cannot act just now.",
+    "credential_unavailable": "No AI key is set on this device, so the game's own reader read your words.",
+    "budget_spent": "This device has reached its limit of AI requests, so the game's own reader read your words.",
+    "provider_denied": "The AI service did not accept the key, so the game's own reader read your words.",
+    "rate_limited": "The AI service was busy, so the game's own reader read your words.",
+    "provider_unavailable": "The AI service was not working, so the game's own reader read your words.",
+    "provider_error": "The AI service gave an error, so the game's own reader read your words.",
+    "provider_refusal": "The AI reader declined that line, so the game's own reader read your words.",
+    "transport_timeout": "The AI reader took too long to answer, so the game's own reader read your words.",
+    "transport_error": "The AI reader could not be reached, so the game's own reader read your words.",
+    "empty_reading": "The AI reader found nothing to do in that line, so the game's own reader read your words.",
+    "other": "The AI reader's answer could not be used, so the game's own reader read your words."
+  }
+}

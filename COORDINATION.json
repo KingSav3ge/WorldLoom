@@ -54,28 +54,28 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "c8f7e9714ea6ef59299f0abeb942967db24b6fc9",
+      "commit": "dec5d15313a1dc245b8fba6cbb028106942df065",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: asked whether the T!DEMarch spelling and the Claude API key connection should go into a quick 4.1.1 or wait for 4.2, he answered \"1.1\"; the spelling was his choice of 2026-12-16 and the Claude connection his request of 2026-12-16 (\"connect my Claude API to WorldLoom\", \"Build it\")",
-      "scope": "studio spelling T!DEMarch in documents (text only); Claude route for proposing a listed action (claude-messages-local-1) and optional reader of typed words in the living Rise (claude-reader-1), which never decide outcomes; edition 4.1.1",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-17: \"Go for 4.2\", then the choice \"Release 4.2 now\" on a decision card; \"Yes and yes\" (9:38 AM Halifax) to the seven typed words and to settlements remembering the founder between visits",
+      "scope": "batch 5: founding parties under the travel rule (region-settle-11, opt-in), reader status data set fulcrum-reader-status-1 and an AI-off test; batch 6: people data for the living-duchy Rise; opt-in rise-world-3 (freetext-3 seven extra words; regard remembered between visits); fix for a free-text error when speech was followed by an everyday action; edition 4.2 (metadata 4.2.0)",
       "checks": [
         {
-          "name": "Engine suite 1482 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract test; first-half-hour check PASS; village runs unchanged (7 / 19 / 216 deaths, 80 households, seed 7)",
+          "name": "Engine suite 1524 run OK (1 skip) in Fulcrum-Engine and run OK in the joined set; release verification; app contract test; first-half-hour check PASS; village runs unchanged (7 / 19 / 216 deaths, 80 households, seed 7)",
           "status": "passed"
         }
       ],
       "known_limits": [
-        "No live call to Claude was made in testing (no key in the cloud); a live check on the user's computer is still needed.",
-        "The reader's numbers in data/claude_reader.json (limits, default model, budget) are the developer's, kept for the user's review.",
-        "Known limits of 4.1 stand: the staged duchy test has passed 15 of 25 years; nothing was tried on a Windows computer."
+        "Nothing in this release was tried on a Windows computer or with a live AI key.",
+        "The developer's own wording and readings, kept for the user's review: the freetext-3 word lists; in the living-duchy people data, standing shown as the world holds it, only people the founder dealt with or had word of are listed, work shown only while in sight; nothing fades with time away under rise-world-3.",
+        "The staged duchy test has passed 15 of 25 years; no new duchy work is in this release."
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "dd1cc888fd28919d1fa8e08fb0ebeed2ec8cab46",
+      "commit": "d8fceaa02890e0c6bc007547c1ea7ea2a088e7e9",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: asked whether the T!DEMarch spelling and the Claude API key connection should go into a quick 4.1.1 or wait for 4.2, he answered \"1.1\"; the spelling was his choice of 2026-12-16 and the Claude connection his request of 2026-12-16 (\"connect my Claude API to WorldLoom\", \"Build it\")",
-      "scope": "edition 4.1.1 only; catalogue data unchanged",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-17: \"Go for 4.2\", then the choice \"Release 4.2 now\" on a decision card; \"Yes and yes\" (9:38 AM Halifax) to the seven typed words and to settlements remembering the founder between visits",
+      "scope": "edition 4.2 (metadata 4.2.0) only; catalogue data unchanged",
       "checks": [
         {
           "name": "Catalog verification",
@@ -85,13 +85,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "a90b9c3b2233c80f95fe5d4fa62da16e6e65db4a",
+      "commit": "bd1f230046617eeb21b7729c764e123057fca611",
       "deliverable": "component_update",
-      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-16: asked whether the T!DEMarch spelling and the Claude API key connection should go into a quick 4.1.1 or wait for 4.2, he answered \"1.1\"; the spelling was his choice of 2026-12-16 and the Claude connection his request of 2026-12-16 (\"connect my Claude API to WorldLoom\", \"Build it\")",
-      "scope": "local host can use the user's own Claude key for proposals and for reading typed words in the living Rise, off unless set up; component pins; edition 4.1.1",
+      "approval_basis": "Instructed by the user (Ian) in this project on 2026-12-17: \"Go for 4.2\", then the choice \"Release 4.2 now\" on a decision card; \"Yes and yes\" (9:38 AM Halifax) to the seven typed words and to settlements remembering the founder between visits",
+      "scope": "living-duchy Rise shows People you know and starts new games on the engine new-game profile; component pins; edition 4.2 (metadata 4.2.0)",
       "checks": [
         {
-          "name": "App suite 340 run OK (7 skips) against Engine c8f7e97 and Catalog dd1cc88",
+          "name": "App suite 344 run OK (7 skips) against Engine dec5d15 and Catalog d8fceaa",
           "status": "passed"
         }
       ]

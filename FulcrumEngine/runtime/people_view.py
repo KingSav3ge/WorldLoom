@@ -22,6 +22,9 @@ party or a record said about them (`kind: record`).
 so it is None and `sections.relationship.available` is False. A campaign or an older save without a kind of record
 gets that section marked unavailable with a plain reason, instead of a failure or an empty list
 that looks like a fact.
+
+`world_people(game)` gives the same field set for Rise on the living duchy (rise_world.py), built from
+the facts the founder has received (`game['knowledge']`): see its own description below.
 """
 import copy
 
@@ -291,3 +294,133 @@ def _merge_repeats(entries):
             index[key] = {**entry, 'times': 1, 'last_at_seconds': entry['at_seconds'], 'last_at_sequence': entry['at_sequence']}
             merged.append(index[key])
     return merged
+
+
+# ---------------------------------------------------------------- Rise on the living duchy (rise_world.py)
+
+_WORLD_STANDING_NOTE = ('Standing runs from -100 to 100 and starts at 0. Here it is the living world\'s own number '
+                        'for how that person regards you. The engine keeps no list of what changed it, so no events '
+                        'are listed. It is shown to you; what people do follows the world\'s own rules.')
+_WORLD_NO_DEALS = ('This campaign keeps its debts and wages between households, on the household sheet. Nothing is '
+                   'hidden: the engine keeps no deal between you and one person here.')
+_WORLD_OLD_SAVE = ('This game was begun before the engine recorded which people its records name. Only your '
+                   'household and what you have learned since are listed.')
+_DAY, _HOUR = 86400, 3600
+
+
+def _regard(game, sid, pid, w):
+    """The living world's number for how `pid` regards the founder, where the founder is known in that
+    settlement: as themselves at home, as the visitor they are (or last were) elsewhere."""
+    pl = game['player']
+    if sid == pl['sid']:
+        me = pl['pid']
+    elif sid == pl['at'] and pl.get('visitor_pid'):
+        me = pl['visitor_pid']
+    else:
+        head = f'visitor.{pl["pid"]}.'
+        visits = [q for q in w['people'] if q.startswith(head)]
+        me = max(visits, key=lambda q: tuple(int(x) for x in q[len(head):].split('.')), default=None)
+    return w.get('affinity', {}).get(pid, {}).get(me, 0) if me else 0
+
+
+def world_people(game, limit=KNOWN_LIMIT):
+    """Everyone the founder of a living-duchy Rise knows, in the `fulcrum-people-1` field set.
+
+    Built only from what the founder has received: their own household, and the facts in the founder's
+    knowledge that name a person (a notice seen or told, an attempt made on someone, words said to someone).
+    Someone merely in sight is not listed: the "people here" list shows those. A person's id is `<person>@<settlement>`, because the same short id can be
+    used in two settlements; `local_id` is the id the "people here" list uses, and `settlement` says where
+    they were known. Nobody the founder has no record of is listed, and nothing is said of where an absent
+    person is now. `relationship` is the living world's own number for how the person regards the founder,
+    with the word bands of rise-standing-1. The view reads the game and changes nothing."""
+    import freetext
+    import standing
+    pl = game['player']
+    rw = game['rw']
+    founder = pl['pid']
+    home = rw['places'][pl['sid']]['world']
+    names = {s['id']: s['name'] for s in rw['region']['settlements']}
+    facts = game.get('knowledge', {}).get(founder, [])
+    found = {}
+
+    def person(ref):
+        sid, pid = ref
+        if sid not in rw['places'] or pid not in rw['places'][sid]['world']['people']:
+            return None
+        if (sid, pid) == (pl['sid'], founder) or pid.startswith(f'visitor.{founder}.'):
+            return None
+        return found.setdefault((sid, pid), {'known': [], 'said_to': [], 'first': []})
+
+    def when(index, fact):
+        seconds = fact['at_seconds'] if type(fact.get('at_seconds')) is int else fact['day'] * _DAY + fact['hour'] * _HOUR
+        return fact.get('seq', index), seconds
+
+    hid = home['people'][founder]['household']
+    for pid in home['households'][hid]['members']:
+        record = person((pl['sid'], pid))
+        if record is not None:
+            born = home['people'][pid].get('born_at')
+            # A child born since the start is first known at its birth; the others from the opening.
+            record['first'].append((-1, 0, True, 'household') if born is None else (-1, born, False, 'household'))
+    recorded = False
+    for index, fact in enumerate(facts):
+        recorded = recorded or 'seq' in fact
+        sequence, seconds = when(index, fact)
+        at_start = fact.get('kind') in ('grant', 'neighbours') and seconds == 0
+        for ref in fact.get('about') or []:
+            record = person(ref)
+            if record is None: continue
+            seen = fact.get('kind') == 'attempt'
+            who = '@'.join((ref[1], ref[0]))
+            record['known'].append({'id': f'fact:{sequence}', 'at_seconds': seconds, 'at_sequence': sequence,
+                'at_start': at_start, 'text': fact['text'], 'source': 'seen' if seen else 'reported',
+                'kind': 'deed' if seen else 'record', 'from': who if seen else None,
+                'from_name': rw['places'][ref[0]]['world']['people'][ref[1]]['name'] if seen else None})
+            record['first'].append((sequence, seconds, at_start, 'seen' if seen else 'reported'))
+        if fact.get('to'):
+            record = person(fact['to'])
+            if record is not None:
+                record['said_to'].append({'id': f'fact:{sequence}', 'at_seconds': seconds, 'at_sequence': sequence,
+                                          'text': fact.get('words', fact['text'])})
+                record['first'].append((sequence, seconds, False, 'spoke_to'))
+
+    at_world = rw['places'][pl['at']]['world']
+    me_here = founder if pl['at'] == pl['sid'] else pl.get('visitor_pid')
+    present = set(freetext.present(at_world, me_here)) if me_here in at_world['people'] else set()
+    rules = standing.rules()
+    rows = []
+    for (sid, pid), record in found.items():
+        w = rw['places'][sid]['world']
+        who = w['people'][pid]
+        known = _merge_repeats(sorted(record['known'], key=lambda e: (e['at_sequence'], e['id'])))
+        first = min(record['first'], key=lambda f: (f[0], f[3]))
+        in_household = sid == pl['sid'] and pid in home['households'][hid]['members']
+        here = sid == pl['at'] and pid in present
+        value = max(rules['min'], min(rules['max'], _regard(game, sid, pid, w)))
+        rows.append({'id': f'{pid}@{sid}', 'local_id': pid, 'settlement': sid, 'settlement_name': names.get(sid),
+            'name': who['name'],
+            # Their work is published only while the founder can see them (as in the "people here" list).
+            'role': 'household' if in_household else who.get('job') if here else None,
+            'in_household': in_household, 'here': here,
+            'first_met_seconds': first[1], 'first_met_sequence': first[0], 'first_met_at_start': first[2],
+            'first_met_how': first[3],
+            'relationship': {'profile': standing.PROFILE, 'standing': value, 'label': standing.label(value),
+                             'min': rules['min'], 'max': rules['max'], 'events': []},
+            'known_total': len(known), 'known': known[-limit:] if limit else known,
+            'said_to': sorted(record['said_to'], key=lambda e: (e['at_sequence'], e['id'])),
+            'obligations': []})
+    for row in rows:
+        row['first_met_clock'] = day_clock.world_stamp(row['first_met_seconds'])
+        for entry in row['known']:
+            entry['at_clock'] = day_clock.world_stamp(entry['at_seconds'])
+            entry['last_at_clock'] = day_clock.world_stamp(entry['last_at_seconds'])
+        for entry in row['said_to']:
+            entry['at_clock'] = day_clock.world_stamp(entry['at_seconds'])
+        row['first_met_how_text'] = view_words.text('first_met_how', row['first_met_how'])
+    rows.sort(key=lambda r: (r['first_met_sequence'], r['id']))
+    return {'schema': SCHEMA, 'campaign': 'rise-world', 'actor': founder,
+            'elapsed_seconds': home['seconds'], 'clock': day_clock.of_world(home),
+            'sections': {'known': _section(True, None if recorded or not facts else _WORLD_OLD_SAVE),
+                         'obligations': _section(False, _WORLD_NO_DEALS),
+                         'relationship': _section(True, _WORLD_STANDING_NOTE)},
+            'people': rows}
