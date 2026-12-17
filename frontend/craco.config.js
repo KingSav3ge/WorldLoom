@@ -106,6 +106,16 @@ let webpackConfig = {
     },
   },
   webpack: {
+    configure: (webpackConfig) => {
+      // front-matter's YAML parser imports Node's Buffer API. Provide the
+      // browser-compatible implementation explicitly for webpack 5 builds.
+      webpackConfig.resolve = webpackConfig.resolve || {};
+      webpackConfig.resolve.fallback = {
+        ...webpackConfig.resolve.fallback,
+        buffer: require.resolve("buffer/"),
+      };
+      return webpackConfig;
+    },
     alias: {
       '@': path.resolve(__dirname, 'src'),
     },

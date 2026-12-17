@@ -28,7 +28,8 @@ db = client[os.environ['DB_NAME']]
 
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 SITE_URL = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
-admin_sessions: set[str] = set()
+ADMIN_SESSION_TTL_SECONDS = max(300, int(os.environ.get("ADMIN_SESSION_TTL_SECONDS", "3600")))
+admin_sessions: dict[str, float] = {}
 
 INDEXES: dict[str, list[IndexModel]] = {
     "waitlist": [
@@ -91,10 +92,10 @@ class WaitlistEntry(BaseModel):
 
 
 class PressContact(BaseModel):
-    name: str
-    outlet: str = ""
+    name: str = Field(min_length=1, max_length=120)
+    outlet: str = Field(default="", max_length=160)
     email: str
-    message: str
+    message: str = Field(min_length=1, max_length=5000)
 
     @field_validator("email")
     @classmethod
@@ -118,7 +119,9 @@ class AdminLogin(BaseModel):
 
 
 def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
-    if cred.credentials not in admin_sessions:
+    expires_at = admin_sessions.get(cred.credentials)
+    if expires_at is None or expires_at <= datetime.now(timezone.utc).timestamp():
+        admin_sessions.pop(cred.credentials, None)
         raise HTTPException(401, "Unauthorized")
     return cred.credentials
 
@@ -193,9 +196,10 @@ async def root():
 
 @api_router.post("/waitlist", status_code=201)
 async def join_waitlist(input: WaitlistCreate):
-    existing = await db.waitlist.find_one({"email": input.email}, {"_id": 0})
+    existing = await db.waitlist.find_one({"email": input.email}, {"_id": 1})
     if existing:
-        return {"entry": existing, "already_registered": True, "email_sent": existing.get("email_sent", False),
+        # Do not disclose whether an address is registered or return its passcode.
+        return {"already_registered": True, "message": "If this address is already registered, use the Weaver Pass from your original confirmation. Contact the studio through the press page if you need help.",
                 "count": await db.waitlist.count_documents({})}
     entry = WaitlistEntry(email=input.email, role=input.role)
     await db.waitlist.insert_one(entry.model_dump())
@@ -212,6 +216,45 @@ async def join_waitlist(input: WaitlistCreate):
     out["email_sent"] = email_sent
     return {"entry": out, "already_registered": False, "email_sent": email_sent,
             "count": await db.waitlist.count_documents({})}
+
+
+@api_router.get("/devlog/feed.xml")
+async def devlog_feed():
+    if not SITE_URL.startswith("https://"):
+        raise HTTPException(503, "The public SITE_URL is not configured")
+    from datetime import datetime
+    from email.utils import format_datetime
+    from xml.sax.saxutils import escape
+    from fastapi.responses import Response
+
+    items = []
+    for post in sorted(DEVLOG_POSTS, key=lambda item: item["date"], reverse=True):
+        if post.get("status") != "published":
+            continue
+        published = datetime.fromisoformat(post["date"]).replace(tzinfo=timezone.utc)
+        post_url = f"{SITE_URL}/devlog/{post['slug']}"
+        items.append(
+            "<item>"
+            f"<title>{escape(post['title'])}</title>"
+            f"<link>{escape(post_url)}</link>"
+            f"<guid isPermaLink=\"true\">{escape(post_url)}</guid>"
+            f"<pubDate>{format_datetime(published, usegmt=True)}</pubDate>"
+            f"<description>{escape(post['summary'])}</description>"
+            "</item>"
+        )
+
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss version="2.0"><channel>'
+        f"<title>{escape(EMAIL_FROM_NAME)} — WorldLoom Devlog</title>"
+        f"<link>{escape(SITE_URL)}</link>"
+        "<description>Release notes and development updates from T!DEMarch Studios.</description>"
+        "<language>en-ca</language>"
+        + "".join(items)
+        + "</channel></rss>"
+    )
+    return Response(content=xml, media_type="application/rss+xml",
+                    headers={"Cache-Control": "public, max-age=900"})
 
 
 @api_router.get("/waitlist/count")
@@ -233,8 +276,14 @@ async def admin_login(input: AdminLogin):
     if not ADMIN_PASSWORD or not secrets.compare_digest(input.password, ADMIN_PASSWORD):
         raise HTTPException(401, "Invalid password")
     token = secrets.token_urlsafe(32)
-    admin_sessions.add(token)
-    return {"token": token}
+    admin_sessions[token] = datetime.now(timezone.utc).timestamp() + ADMIN_SESSION_TTL_SECONDS
+    return {"token": token, "expires_in": ADMIN_SESSION_TTL_SECONDS}
+
+
+@api_router.post("/admin/logout", status_code=204)
+async def admin_logout(token: str = Depends(require_admin)):
+    admin_sessions.pop(token, None)
+    return None
 
 
 @api_router.get("/admin/signups")
@@ -246,12 +295,27 @@ async def admin_signups(token: str = Depends(require_admin)):
 @api_router.get("/admin/export")
 async def admin_export(token: str = Depends(require_admin)):
     docs = await db.waitlist.find({}, {"_id": 0}).sort("created_at", -1).to_list(5000)
-    lines = ["email,role,passcode,email_sent,created_at"]
+    import csv
+    import io
+
+    def safe_cell(value):
+        text = "" if value is None else str(value)
+        # Prevent spreadsheet formula execution when CSV files are opened.
+        if text.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")):
+            return "'" + text
+        return text
+
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(["email", "role", "passcode", "email_sent", "created_at"])
     for d in docs:
-        lines.append(f"{d.get('email','')},{d.get('role','')},{d.get('passcode','')},{d.get('email_sent', False)},{d.get('created_at','')}")
+        writer.writerow([safe_cell(d.get("email")), safe_cell(d.get("role")),
+                         safe_cell(d.get("passcode")), safe_cell(d.get("email_sent", False)),
+                         safe_cell(d.get("created_at"))])
     from fastapi.responses import PlainTextResponse
-    return PlainTextResponse("\n".join(lines), media_type="text/csv",
-                             headers={"Content-Disposition": "attachment; filename=worldloom-waitlist.csv"})
+    return PlainTextResponse(output.getvalue(), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition": "attachment; filename=worldloom-waitlist.csv",
+                                      "Cache-Control": "no-store"})
 
 
 @api_router.get("/admin/press")
@@ -319,12 +383,18 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
 
 app.include_router(api_router)
 
+# Explicit origin allowlist only. Configure CORS_ORIGINS as comma-separated
+# production frontend origins; wildcard origins are rejected when credentials are enabled.
+_cors_origins = [origin.strip().rstrip("/") for origin in os.environ.get("CORS_ORIGINS", "").split(",") if origin.strip()]
+if "*" in _cors_origins:
+    raise RuntimeError("CORS_ORIGINS must list explicit origins; wildcard CORS is not permitted.")
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_cors_origins,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')

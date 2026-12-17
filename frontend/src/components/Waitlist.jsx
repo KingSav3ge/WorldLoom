@@ -88,25 +88,35 @@ export const Waitlist = () => {
                 <h3 className="mt-4 font-heading text-xl font-semibold text-slate-50">
                   {result.already_registered ? "Your thread is already woven" : "Your thread is woven in"}
                 </h3>
-                <p className="mt-2 text-sm text-slate-400">
-                  {result.entry.email} — {ROLES.find((r) => r.id === result.entry.role)?.label}
-                </p>
-                <div
-                  data-testid="waitlist-passcode-badge"
-                  className="mx-auto mt-6 inline-flex items-center gap-3 rounded-full border border-gold/40 bg-gold/5 px-6 py-3"
-                >
-                  <Ticket className="h-4 w-4 text-gold" />
-                  <span className="font-mono text-sm tracking-[0.25em] text-gold">
-                    WEAVER PASS // {result.entry.passcode}
-                  </span>
-                </div>
+                {result.already_registered ? (
+                  <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                    If this address is already registered, use the Weaver Pass from your original confirmation. If you no longer have it, contact the studio through the press page.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-2 text-sm text-slate-400">
+                      {result.entry.email} — {ROLES.find((r) => r.id === result.entry.role)?.label}
+                    </p>
+                    <div
+                      data-testid="waitlist-passcode-badge"
+                      className="mx-auto mt-6 inline-flex items-center gap-3 rounded-full border border-gold/40 bg-gold/5 px-6 py-3"
+                    >
+                      <Ticket className="h-4 w-4 text-gold" />
+                      <span className="font-mono text-sm tracking-[0.25em] text-gold">
+                        WEAVER PASS // {result.entry.passcode}
+                      </span>
+                    </div>
+                  </>
+                )}
                 <p className="mt-4 text-[11px] font-mono tracking-[0.2em] text-slate-600">
                   {result.count} weavers in the loom
                 </p>
                 <p data-testid="waitlist-email-status" className="mt-2 text-[11px] font-mono tracking-[0.15em] text-slate-500">
-                  {result.email_sent
-                    ? "— Your Weaver Pass is flying to your inbox —"
-                    : "— Confirmation email will follow once the mail loom is lit —"}
+                  {result.already_registered
+                    ? "— Your original confirmation contains your Weaver Pass —"
+                    : result.email_sent
+                      ? "— Your Weaver Pass is flying to your inbox —"
+                      : "— Confirmation email will follow once the mail loom is lit —"}
                 </p>
               </motion.div>
             ) : (

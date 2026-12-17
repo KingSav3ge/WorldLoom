@@ -1,0 +1,53 @@
+name: Studio website checks
+
+on:
+  pull_request:
+    branches:
+      - Studio-Website-Branch
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/studio-site-checks.yml"
+  push:
+    branches:
+      - studio-website-launch-hardening
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/studio-site-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-site-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-syntax:
+    name: Backend Python syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile backend modules
+        run: python -m compileall -q backend
+
+  frontend-production-build:
+    name: Frontend production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install --legacy-peer-deps --no-package-lock --no-audit --no-fund
+      - name: Build production bundle
+        working-directory: frontend
+        env:
+          REACT_APP_BACKEND_URL: https://api.invalid
+        run: npm run build
