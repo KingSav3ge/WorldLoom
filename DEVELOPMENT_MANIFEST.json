@@ -2681,12 +2681,12 @@
     {
       "path": "LICENSE",
       "bytes": 2299,
-      "sha256": "30527ad63a36126cd9559ec4832d7ec57b7b9764906579c8306a38748c27161c"
+      "sha256": "7e57fd68ffed90148a6e07eea0ac76c168f461559c84ea89c2ff65255026466b"
     },
     {
       "path": "README.md",
       "bytes": 2676,
-      "sha256": "97d30757174cc6995cfd69335466c8da584b15ec73b3cc1e2b919833350f7b7b"
+      "sha256": "7791a9e465144b2781a731cbb80adfd8104fd77b53bd83933218daefa1fcf0cf"
     },
     {
       "path": "Start-WorldWard.cmd",
@@ -2696,7 +2696,7 @@
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "bytes": 6393,
-      "sha256": "15243888cf61e4f0f10321c7dfd862123162d1ea5b825067c056de16b7941abe"
+      "sha256": "b916148e9afd907f0c1973060a0533835dddcf33045409c12945066777655a3f"
     },
     {
       "path": "VERSION.json",
@@ -5345,13 +5345,13 @@
     },
     {
       "path": "docs/BRAND_ARCHITECTURE.md",
-      "bytes": 1990,
-      "sha256": "aaef9cd29f09bb35068275cffad551889e6b1cdebbdb7aae12230d62a91a28ef"
+      "bytes": 2661,
+      "sha256": "2f1fa02bbb1192da154fce91242e4b1873c62fd23e45e19737b6c982b1c0e22f"
     },
     {
       "path": "docs/BRAND_DIRECTION.md",
-      "bytes": 1719,
-      "sha256": "7719f92c863f46a7033688f7d544c6daae6829cbf8bacb73fceb3cb99cffc0b8"
+      "bytes": 2390,
+      "sha256": "df58d4c862ba5637c506fc4483a3709068453a4ab4075d22c673744a7dc2e97d"
     },
     {
       "path": "docs/COMPONENT_REPOSITORIES.md",
@@ -5371,7 +5371,7 @@
     {
       "path": "docs/EMERGENT_HANDOFF.md",
       "bytes": 3975,
-      "sha256": "e8fadd760b55dc497a0d047b2988ef94b84ef83d8da4e1423fd570d07331f180"
+      "sha256": "912118120a1caac63e1fa05d24d122e39fb9758b0a67b375eed6ead74d5e4922"
     },
     {
       "path": "docs/IRGS_Unified_Master_Codex_Instruction_v1_4_CMRR.md",
@@ -5391,7 +5391,12 @@
     {
       "path": "docs/TARGET_5_0.md",
       "bytes": 6122,
-      "sha256": "4a72f14a25c77edded110db4c57917e8e7f141d5d93a26696f502d97af5ffc25"
+      "sha256": "98a41b00eb1650a883d69b2b96af720cfa00fee9468935935e42381e1ba0811b"
+    },
+    {
+      "path": "docs/TIDEMARCH_SPELLING_HANDOFF.md",
+      "bytes": 6227,
+      "sha256": "f45f1f28e301ed2a9192ce018bc2200ccdde3276064e7b07f8e14e6cc6a7a60a"
     },
     {
       "path": "docs/VERSION_POLICY.md",
@@ -5400,8 +5405,8 @@
     },
     {
       "path": "docs/WORLDLOOM_RENAME_HANDOFF.md",
-      "bytes": 7725,
-      "sha256": "5a107f6e9325e1332470e496078afb257b4c75b093285ce24a70a4983805ee35"
+      "bytes": 7810,
+      "sha256": "f940d1b203475c716441dc6ab60025f3d3f9ebb3483eb227f1e767cab3ed0090"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -5666,17 +5671,17 @@
     {
       "path": "docs/legal/LICENSING.md",
       "bytes": 1532,
-      "sha256": "431c0d85e0fc3d5eec29adb40859af6b6aebe87cb2a15c39ec98ed22bbc734b2"
+      "sha256": "09e8d5377fdba9851fe1fdf7547a1b4e5cd1978da5d6ef56ded0ebdc5126a3c3"
     },
     {
       "path": "docs/legal/PRIVACY_POLICY_DRAFT.md",
       "bytes": 3474,
-      "sha256": "9838cc0138f8299845ce3a27c16f88e0b10daba584971641022709aebd7375dc"
+      "sha256": "a061df4c31de273682cc69a5ee33ead6c6dc743a1d14460189c12dddf6c2c30b"
     },
     {
       "path": "docs/legal/TERMS_OF_USE_DRAFT.md",
       "bytes": 4137,
-      "sha256": "6483680e920503b9a60a9c99beb86c45c87a0d4b7907318aa0dc5b294be6d05f"
+      "sha256": "0adeccf8a7917a146661e6a8c0a71b28e4434f7f6143d193c88a30b0856f4473"
     },
     {
       "path": "docs/releases/CHANGES_3_4_2.md",
@@ -5915,8 +5920,8 @@
     },
     {
       "path": "tools/claude_artifact/page.html",
-      "bytes": 3931,
-      "sha256": "41fab6d968edfb9c3a370677634d35fcf96c0fe9b3f3d7ffec25dae9c09da0ce"
+      "bytes": 3904,
+      "sha256": "fe3e038b563a3647a27e7c5cf7a1c1cc02cd2b0c9ce02a52bd8480eb35165fe1"
     },
     {
       "path": "tools/communication_browser_host.py",
@@ -6121,7 +6126,7 @@
     {
       "path": "tools/windows_installer/Launcher.nsi",
       "bytes": 1142,
-      "sha256": "eeecc8c4cb146c1916852a67180536ff16d6bbd689e8015ed8616a2637af64e9"
+      "sha256": "f5afa84ff2aac2dd75410b122b1f90113a49fddec3663077c5b8040f499d1642"
     },
     {
       "path": "tools/windows_installer/WorldWard-Window.ps1",
@@ -6131,7 +6136,7 @@
     {
       "path": "tools/windows_installer/WorldWard.nsi",
       "bytes": 6375,
-      "sha256": "5183f7d091c436a732b1c8dcceaab6a85ebe4c4285e5d286770569970a8b4897"
+      "sha256": "3e29706642883adb4b7b6791560c5337ad81a5410a778f18c5089f9927f65e43"
     },
     {
       "path": "tools/windows_installer/worldloom-icon.svg",

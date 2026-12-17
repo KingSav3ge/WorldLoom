@@ -7,15 +7,25 @@ availability search of the Canadian, United States and European Union registers
 on 11 December 2026 found WorldLoom low risk; that search is not legal advice
 and nothing has been filed. The engine keeps the name Fulcrum Engine.
 
-The brand architecture is **T!DEMARCH Studios** as developer and publisher,
+The brand architecture is **T!DEMarch Studios** as developer and publisher,
 **WorldLoom** as the player-facing platform, and **Fulcrum Engine** as the
 underlying simulation technology. Use `WorldLoom` in formal product branding and
 `WORLDLOOM` for cinematic title treatments. The preferred credit is:
 
-> WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine.
+> WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine.
 
 IRGS remains the internal development initiative. No Catalog/Atlas naming
 decision or legal clearance is implied.
+
+The studio's name is written **T!DEMarch Studios** from 16 December 2026 (the
+user's choice: "T!DEMarch is going to be our new spelling style"). It replaces
+the earlier all-capitals spelling T!DEMARCH. This is a change of displayed
+spelling only: folder and file names, saves and identifiers keep theirs, and
+release records written before 16 December 2026 keep the spelling as written.
+Where a design sets text in capitals, the studio name keeps its own mix of
+capitals and small letters. The shared sign-in across the apps and the studio
+site is named **SignT!de**. The hand-off for the apps, the studio site and the
+catalogue is `docs/TIDEMARCH_SPELLING_HANDOFF.md`.
 
 The GitHub repositories were renamed on 11 December 2026, on the user's
 decision: `KingSav3ge/WorldWard` is now `KingSav3ge/WorldLoom`,

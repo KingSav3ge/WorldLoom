@@ -17,7 +17,7 @@ ManifestDPIAware true
 !include "${FILELIST}"
 
 !define APP_NAME "WorldLoom"
-!define PUBLISHER "T!DEMARCH Studios"
+!define PUBLISHER "T!DEMarch Studios"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WorldWard"
 
 Name "${APP_NAME} ${VERSION} Pre-Alpha"
@@ -29,7 +29,7 @@ BrandingText "${PUBLISHER}"
 VIProductVersion "${VERSION4}"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "CompanyName" "${PUBLISHER}"
-VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Ian Brent Cameron, trading as T!DEMARCH Studios"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Ian Brent Cameron, trading as T!DEMarch Studios"
 VIAddVersionKey "FileDescription" "${APP_NAME} ${VERSION} Pre-Alpha Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"

@@ -2,7 +2,8 @@
 
 11 December 2026. The user has chosen **WorldLoom** as the player-facing product
 name, replacing WorldWard. The engine stays **Fulcrum Engine** and the studio
-stays **T!DEMARCH Studios**. The decision is recorded in `docs/BRAND_DIRECTION.md`.
+stays **T!DEMarch Studios** (spelled T!DEMARCH until 16 December 2026; see
+`docs/TIDEMARCH_SPELLING_HANDOFF.md`). The decision is recorded in `docs/BRAND_DIRECTION.md`.
 
 This is a change of the name people see, and nothing else. No game rule changes.
 
@@ -19,7 +20,7 @@ Change the name where a person reads it. Leave it where a program reads it.
   notes written before 11 December 2026. Changing these can break saves, pins
   and the links between the repositories. If one of them really must change,
   ask the user first.
-- Credit line: “WorldLoom — Developed by T!DEMARCH Studios. Powered by Fulcrum Engine.”
+- Credit line: “WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine.”
 
 ## Already done (Claude, engine and joined repository)
 
