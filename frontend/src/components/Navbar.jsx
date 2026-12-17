@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkle, Menu, X } from "lucide-react";
 
@@ -14,6 +14,7 @@ const links = [
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuToggleRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -23,11 +24,14 @@ export const Navbar = () => {
 
   useEffect(() => {
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape" && mobileOpen) {
+        setMobileOpen(false);
+        menuToggleRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, []);
+  }, [mobileOpen]);
 
   const closeMenu = () => setMobileOpen(false);
 
@@ -76,6 +80,7 @@ export const Navbar = () => {
           Access the Loom
         </a>
         <button
+          ref={menuToggleRef}
           type="button"
           className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
