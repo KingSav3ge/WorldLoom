@@ -1,5 +1,4 @@
 import asyncio
-import hashlib
 import logging
 import os
 import re
@@ -19,6 +18,7 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 from starlette.middleware.cors import CORSMiddleware
 
 from emailer import EMAIL_FROM_NAME, send_email
+from email_preferences import append_unsubscribe_token, hash_unsubscribe_token, issue_unsubscribe_token, revoke_unsubscribe_tokens, unsubscribe_lookup
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -269,14 +269,10 @@ async def unsubscribe_devlog(input: dict):
     token = str(input.get("token") or "").strip()
     if not token or len(token) > 200:
         raise HTTPException(400, "Invalid unsubscribe link")
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    token_hash = hash_unsubscribe_token(token)
     result = await db.waitlist.update_one(
-        {"$or": [
-            {"unsubscribe_token_hashes": token_hash},
-            {"unsubscribe_token_hash": token_hash},
-        ]},
-        {"$set": {"devlog_updates": False, "unsubscribe_token_hashes": []},
-         "$unset": {"unsubscribe_token_hash": ""}},
+        unsubscribe_lookup(token_hash),
+        revoke_unsubscribe_tokens(),
     )
     if result.matched_count == 0:
         raise HTTPException(404, "This unsubscribe link is invalid or has already been used")
@@ -398,11 +394,10 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
     sent = 0
     for sub in subscribers:
         try:
-            raw_token = secrets.token_urlsafe(32)
-            token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+            raw_token, token_hash = issue_unsubscribe_token()
             await db.waitlist.update_one(
                 {"id": sub["id"]},
-                {"$addToSet": {"unsubscribe_token_hashes": token_hash}},
+                append_unsubscribe_token(token_hash),
             )
             unsubscribe_url = f"{SITE_URL}/unsubscribe?token={raw_token}"
             html = html_template.replace(
