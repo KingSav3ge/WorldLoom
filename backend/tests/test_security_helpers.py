@@ -17,3 +17,14 @@ def test_csv_safe_values_are_preserved():
     assert safe_csv_cell("ian@example.com") == "ian@example.com"
     assert safe_csv_cell("Weaver Pass") == "Weaver Pass"
     assert safe_csv_cell(None) == ""
+
+
+def test_admin_bearer_tokens_are_hashed_before_storage():
+    from security_helpers import hash_admin_token
+
+    token = "sensitive-bearer-token"
+    digest = hash_admin_token(token)
+    assert digest != token
+    assert len(digest) == 64
+    assert digest == hash_admin_token(token)
+    assert digest != hash_admin_token("different-token")
