@@ -47,10 +47,7 @@ Build the frontend with the production backend URL. Do not expose backend secret
 - Contact form field sizes are bounded. Provider-level abuse controls remain a launch requirement.
 
 
-## Devlog email preferences
+## Analytics and third-party development tooling
 
-- Devlog emails are sent only to waitlist entries with `devlog_updates: true`. New registrations default to opted out; visitors must actively select the optional email-updates checkbox.
-- Existing waitlist entries are not automatically opted in. They must explicitly opt in before receiving devlog mailouts.
-- Each mailout includes a single-use unsubscribe link. The backend stores only a SHA-256 hash of its random token; the token is revoked after use.
-- Configure `SITE_URL` to the canonical HTTPS website origin so unsubscribe links resolve correctly.
-- Do not run a devlog mailout until the live privacy notice accurately describes the optional updates and retention practices.
+- The production page does not load the Emergent-hosted PostHog analytics/session-recording snippet. Analytics remains disabled until the studio chooses a provider, publishes an accurate privacy notice, and implements any required consent controls.
+- The frontend no longer downloads Emergent visual-editing or overlay packages during dependency installation. These were development-only integrations; the standalone site build and local development workflow use the repository's own CRACO configuration.
