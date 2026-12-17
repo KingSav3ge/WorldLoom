@@ -15,6 +15,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const Waitlist = () => {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("weft-walker");
+  const [devlogUpdates, setDevlogUpdates] = useState(false);
   const [state, setState] = useState("idle"); // idle | loading | done
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -38,7 +39,7 @@ export const Waitlist = () => {
     }
     setState("loading");
     try {
-      const { data } = await axios.post(`${API}/waitlist`, { email: email.trim(), role });
+      const { data } = await axios.post(`${API}/waitlist`, { email: email.trim(), role, devlog_updates: devlogUpdates });
       setResult(data);
       setState("done");
       sessionStorage.setItem("worldloom_waitlist", JSON.stringify(data));
@@ -150,6 +151,15 @@ export const Waitlist = () => {
                   ))}
                 </div>
 
+                <label className="mt-5 flex items-start gap-3 text-xs leading-relaxed text-slate-400">
+                  <input
+                    type="checkbox"
+                    checked={devlogUpdates}
+                    onChange={(e) => setDevlogUpdates(e.target.checked)}
+                    className="mt-0.5 accent-amber-400"
+                  />
+                  <span>Send me occasional WorldLoom development updates and release notes by email. I can unsubscribe at any time.</span>
+                </label>
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                   <label htmlFor="waitlist-email" className="sr-only">Email address</label>
                   <input

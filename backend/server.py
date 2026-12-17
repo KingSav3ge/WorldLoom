@@ -18,6 +18,8 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 from starlette.middleware.cors import CORSMiddleware
 
 from emailer import EMAIL_FROM_NAME, send_email
+from email_preferences import append_unsubscribe_token, apply_unsubscribe, issue_unsubscribe_token, update_existing_opt_in
+from security_helpers import safe_csv_cell, session_is_valid
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -66,6 +68,7 @@ ROLE_NAMES = {"archivist": "Archivist", "catalyst": "Catalyst", "weft-walker": "
 class WaitlistCreate(BaseModel):
     email: str
     role: str = "weft-walker"
+    devlog_updates: bool = False
 
     @field_validator("email")
     @classmethod
@@ -88,6 +91,7 @@ class WaitlistEntry(BaseModel):
     role: str
     passcode: str = Field(default_factory=lambda: f"WVR-{uuid.uuid4().hex[:6].upper()}")
     email_sent: bool = False
+    devlog_updates: bool = False
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -120,7 +124,7 @@ class AdminLogin(BaseModel):
 
 def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
     expires_at = admin_sessions.get(cred.credentials)
-    if expires_at is None or expires_at <= datetime.now(timezone.utc).timestamp():
+    if not session_is_valid(expires_at, datetime.now(timezone.utc).timestamp()):
         admin_sessions.pop(cred.credentials, None)
         raise HTTPException(401, "Unauthorized")
     return cred.credentials
@@ -198,10 +202,13 @@ async def root():
 async def join_waitlist(input: WaitlistCreate):
     existing = await db.waitlist.find_one({"email": input.email}, {"_id": 1})
     if existing:
+        # A checked box is an explicit opt-in, including for an existing waitlist member.
+        # An unchecked box never silently changes an existing preference.
+        await update_existing_opt_in(db.waitlist, input.email, input.devlog_updates)
         # Do not disclose whether an address is registered or return its passcode.
         return {"already_registered": True, "message": "If this address is already registered, use the Weaver Pass from your original confirmation. Contact the studio through the press page if you need help.",
                 "count": await db.waitlist.count_documents({})}
-    entry = WaitlistEntry(email=input.email, role=input.role)
+    entry = WaitlistEntry(email=input.email, role=input.role, devlog_updates=input.devlog_updates)
     await db.waitlist.insert_one(entry.model_dump())
     email_sent = False
     try:
@@ -257,6 +264,16 @@ async def devlog_feed():
                     headers={"Cache-Control": "public, max-age=900"})
 
 
+@api_router.post("/devlog/unsubscribe")
+async def unsubscribe_devlog(input: dict):
+    token = str(input.get("token") or "").strip()
+    if not token or len(token) > 200:
+        raise HTTPException(400, "Invalid unsubscribe link")
+    if not await apply_unsubscribe(db.waitlist, token):
+        raise HTTPException(404, "This unsubscribe link is invalid or has already been used")
+    return {"ok": True, "message": "You have been unsubscribed from devlog email updates."}
+
+
 @api_router.get("/waitlist/count")
 async def waitlist_count():
     return {"count": await db.waitlist.count_documents({})}
@@ -298,20 +315,16 @@ async def admin_export(token: str = Depends(require_admin)):
     import csv
     import io
 
-    def safe_cell(value):
-        text = "" if value is None else str(value)
-        # Prevent spreadsheet formula execution when CSV files are opened.
-        if text.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")):
-            return "'" + text
-        return text
+
 
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    writer.writerow(["email", "role", "passcode", "email_sent", "created_at"])
+    writer.writerow(["email", "role", "passcode", "welcome_email_sent", "devlog_updates", "created_at"])
     for d in docs:
-        writer.writerow([safe_cell(d.get("email")), safe_cell(d.get("role")),
-                         safe_cell(d.get("passcode")), safe_cell(d.get("email_sent", False)),
-                         safe_cell(d.get("created_at"))])
+        writer.writerow([safe_csv_cell(d.get("email")), safe_csv_cell(d.get("role")),
+                         safe_csv_cell(d.get("passcode")), safe_csv_cell(d.get("email_sent", False)),
+                         safe_csv_cell(d.get("devlog_updates", False)),
+                         safe_csv_cell(d.get("created_at"))])
     from fastapi.responses import PlainTextResponse
     return PlainTextResponse(output.getvalue(), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": "attachment; filename=worldloom-waitlist.csv",
@@ -344,11 +357,11 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
     sent_marker = await db.devlog_sends.find_one({"slug": latest["slug"]}, {"_id": 0})
     if sent_marker:
         raise HTTPException(409, "Already sent for this post")
-    subscribers = await db.waitlist.find({"email_sent": True}, {"_id": 0}).to_list(5000)
+    subscribers = await db.waitlist.find({"email_sent": True, "devlog_updates": True}, {"_id": 0}).to_list(5000)
     if not subscribers:
         raise HTTPException(404, "No subscribers with confirmed email")
     subject = f"WorldLoom devlog: {latest['title']}"
-    html = (
+    html_template = (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#06070B;padding:32px 16px">'
         '<tr><td align="center">'
         '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#0A0D14;border:1px solid #2a2416;border-radius:16px">'
@@ -372,6 +385,18 @@ async def admin_send_devlog(token: str = Depends(require_admin)):
     sent = 0
     for sub in subscribers:
         try:
+            raw_token, token_hash = issue_unsubscribe_token()
+            await db.waitlist.update_one(
+                {"id": sub["id"]},
+                append_unsubscribe_token(token_hash),
+            )
+            unsubscribe_url = f"{SITE_URL}/unsubscribe?token={raw_token}"
+            html = html_template.replace(
+                '</table></td></tr></table>',
+                f'<tr><td style="padding:0 40px 24px;font-family:Arial,sans-serif;font-size:11px;color:#94A3B8">'
+                f'<a href="{escape(unsubscribe_url, quote=True)}" style="color:#F5C451">Unsubscribe from devlog emails</a>'
+                '</td></tr></table></td></tr></table>',
+            )
             await send_email(to=[sub["email"]], subject=subject, html=html,
                              idempotency_key=f"devlog-{latest['slug']}-{sub['id']}")
             sent += 1
