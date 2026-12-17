@@ -35,6 +35,8 @@ def _send_smtp_sync(*, to: list[str], subject: str, html: str, idempotency_key: 
     password = os.environ.get("SMTP_PASSWORD") or ""
     use_ssl = os.environ.get("SMTP_USE_SSL", "false").lower() == "true"
     use_starttls = os.environ.get("SMTP_STARTTLS", "true").lower() == "true"
+    if not use_ssl and not use_starttls:
+        raise HTTPException(503, "SMTP must use TLS")
 
     message = build_email_message(
         to=to,
