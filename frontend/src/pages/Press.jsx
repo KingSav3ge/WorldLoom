@@ -158,9 +158,13 @@ export default function Press() {
                     <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400">Live now</p>
                     <p className="mt-3 font-heading text-xl font-semibold text-slate-50">The campaign is live</p>
                     <p className="mt-2 text-sm text-slate-400">Goal CA$15,000, all or nothing.</p>
-                    <a href={site.KICKSTARTER_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm text-gold hover:underline">
-                      Back WorldLoom on Kickstarter
-                    </a>
+                    {site.KICKSTARTER_URL ? (
+                      <a href={site.KICKSTARTER_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm text-gold hover:underline">
+                        Back WorldLoom on Kickstarter
+                      </a>
+                    ) : (
+                      <p className="mt-4 text-xs text-slate-500">The official campaign link will be published here when available.</p>
+                    )}
                   </>
                 );
               }
