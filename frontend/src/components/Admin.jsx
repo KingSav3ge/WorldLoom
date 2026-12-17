@@ -189,7 +189,8 @@ export default function Admin() {
                         <th className="px-5 py-4">Email</th>
                         <th className="px-5 py-4">Path</th>
                         <th className="px-5 py-4">Passcode</th>
-                        <th className="px-5 py-4">Email</th>
+                        <th className="px-5 py-4">Welcome email</th>
+                        <th className="px-5 py-4">Devlog updates</th>
                         <th className="px-5 py-4">Woven at</th>
                       </tr>
                     </thead>
@@ -203,6 +204,11 @@ export default function Admin() {
                             {s.email_sent
                               ? <MailCheck className="h-4 w-4 text-prism-emerald" />
                               : <MailX className="h-4 w-4 text-slate-600" />}
+                          </td>
+                          <td className="px-5 py-3.5 text-xs">
+                            <span className={s.devlog_updates ? "text-prism-emerald" : "text-slate-600"}>
+                              {s.devlog_updates ? "Subscribed" : "Not subscribed"}
+                            </span>
                           </td>
                           <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
                             {new Date(s.created_at).toLocaleString()}
