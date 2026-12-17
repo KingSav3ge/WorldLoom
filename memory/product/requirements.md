@@ -31,6 +31,12 @@ All files are copied in /app/memory/product/handoffs/emergent/ (repo paths: hand
 - Devlog: user approves publishing all three first posts (4.0, 4.1, 4.1.1) now. Set their status to published.
 - Batch-5 AI turns: belongs to the WorldLoom web/phone app, not this site. Not in scope here.
 
+## Round 5 (build now) — user picked these four
+- "Sunday Devlog Alerts: Email waitlist members each Sunday when a new release post goes public" — only posts that are published (Ian approves each). Every email has an unsubscribe link. Press contacts are never emailed.
+- "Press Screenshots: Add your six real game screenshots with captions to the press page" — the real files (03-first-morning.png, 04-speech.png, 05-too-dark-engine-asks.png, 14-cook.png, 15-tab-household.png, 20-after-seven-days.png) aren't in the repo yet. Let the owner upload screenshots with a caption and edition from /admin, so they appear on /press. Real captures only, no fakes.
+- "Kickstarter Live Mode: Switch the campaign block to the live backer button on 27 January" — switches by date to the "Live" state from batch-4 (BACKER_CLAIM_LINK_PLAN.md: live 27 Jan–16 Feb 2027, then ended). Kickstarter campaign URL in an easy-to-change config value.
+- "Creator Kit: Give YouTubers and streamers a press-page section with b-roll, talking points and a demo link" — b-roll uploaded by the owner from /admin (no real footage yet). Talking points must pass the V4 truth check. Demo link = the Try it now guest URL.
+
 ## Next Round (copy update)
 - Key differentiator, user's words: "A big part is that unlike other Generative A.I "games" that are out now, is that WorldLoom has an actual game engine under the hood instead of just a.i instructions and the internet."
 - Fulcrum Engine handles (user picked all): stats, dice rolls and combat rules; a persistent world where places, characters and consequences stick; and more.

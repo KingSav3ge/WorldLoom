@@ -115,9 +115,23 @@ export default function Press() {
         {/* Screenshots */}
         <section className="mt-16" data-testid="press-screenshots">
           <h2 className="font-heading text-2xl font-semibold text-slate-50">Screenshots</h2>
-          <div className="glass-card mt-6 rounded-2xl border-dashed p-10 text-center">
-            <p className="text-sm text-slate-400">Real captures of the build will live here.</p>
-            <p className="mt-2 text-xs font-mono text-slate-600">Coming from the Kickstarter proof set. No mock-ups and no AI-made pictures shown as the game.</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { file: "/press-kit/03-first-morning.png", caption: "The first morning", edition: "4.0" },
+              { file: "/press-kit/04-speech.png", caption: "A spoken line", edition: "4.0" },
+              { file: "/press-kit/05-too-dark-engine-asks.png", caption: "The engine refuses an attempt in the dark", edition: "4.0" },
+              { file: "/press-kit/14-cook.png", caption: "Cooking", edition: "4.1" },
+              { file: "/press-kit/15-tab-household.png", caption: "The household tab", edition: "4.1" },
+              { file: "/press-kit/20-after-seven-days.png", caption: "The view after seven days", edition: "4.1" },
+            ].map((s) => (
+              <figure key={s.file} data-testid={`press-screenshot-${s.file.split("/").pop()}`} className="group relative overflow-hidden rounded-xl border border-amber-400/15">
+                <img src={s.file} alt={s.caption} className="aspect-[16/9] w-full object-cover" />
+                <figcaption className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#06070B]/90 to-transparent p-4">
+                  <p className="text-xs text-slate-200">{s.caption}</p>
+                  <p className="text-[10px] font-mono text-amber-400">edition {s.edition}</p>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 
@@ -125,10 +139,62 @@ export default function Press() {
         <section className="mt-16" data-testid="press-kickstarter">
           <h2 className="font-heading text-2xl font-semibold text-slate-50">Kickstarter</h2>
           <div className="glass-card mt-6 rounded-2xl p-8 text-center">
-            <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400">Coming soon</p>
-            <p className="mt-3 font-heading text-xl font-semibold text-slate-50">Launches Wednesday 27 January 2027</p>
-            <p className="mt-2 text-sm text-slate-400">Twenty days, all or nothing, goal CA$15,000.</p>
+            {(() => {
+              const start = new Date(site.KICKSTARTER_LIVE_START || "2027-01-27T00:00:00Z");
+              const end = new Date(site.KICKSTARTER_LIVE_END || "2027-02-16T23:59:59Z");
+              const t = new Date();
+              if (t < start) {
+                return (
+                  <>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400">Coming soon</p>
+                    <p className="mt-3 font-heading text-xl font-semibold text-slate-50">Launches Wednesday 27 January 2027</p>
+                    <p className="mt-2 text-sm text-slate-400">Twenty days, all or nothing, goal CA$15,000.</p>
+                  </>
+                );
+              }
+              if (t <= end) {
+                return (
+                  <>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400">Live now</p>
+                    <p className="mt-3 font-heading text-xl font-semibold text-slate-50">The campaign is live</p>
+                    <p className="mt-2 text-sm text-slate-400">Goal CA$15,000, all or nothing.</p>
+                    <a href={site.KICKSTARTER_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm text-gold hover:underline">
+                      Back WorldLoom on Kickstarter
+                    </a>
+                  </>
+                );
+              }
+              return (
+                <>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400">Ended</p>
+                  <p className="mt-3 font-heading text-xl font-semibold text-slate-50">The campaign has ended</p>
+                  <p className="mt-2 text-sm text-slate-400">Thank you to everyone who backed WorldLoom.</p>
+                </>
+              );
+            })()}
           </div>
+        </section>
+
+        {/* Creator Kit */}
+        <section className="mt-16" data-testid="press-creator-kit">
+          <h2 className="font-heading text-2xl font-semibold text-slate-50">Creator kit</h2>
+          <p className="mt-3 text-sm text-slate-400">For YouTubers and streamers: b-roll, talking points and a demo link.</p>
+          <div className="glass-card mt-6 rounded-2xl border-dashed p-10 text-center">
+            <p className="text-sm text-slate-400">Real b-roll footage will live here once it is ready.</p>
+            <p className="mt-2 text-xs font-mono text-slate-600">No mock-ups and no AI-made pictures shown as the game.</p>
+          </div>
+          <div className="glass-card mt-6 rounded-2xl p-8">
+            <h3 className="font-heading text-lg font-semibold text-slate-50">Talking points</h3>
+            <ul className="mt-4 list-disc space-y-2 pl-6 text-sm text-slate-300">
+              <li>WorldLoom is a world simulation played as a story, in text. You say what you attempt; the Fulcrum Engine decides what actually happens.</li>
+              <li>Every result comes with its reason. The world keeps a clock, counts food and goods, and people remember what you said and did.</li>
+              <li>It is not run by an AI. No AI decides what happens. The build has no AI narration today.</li>
+              <li>It is Pre-Alpha, built for Windows, web and phone. The Windows app is the furthest along.</li>
+            </ul>
+          </div>
+          <a href={site.WORLDLOOM_GUEST_URL} target="_blank" rel="noopener noreferrer" data-testid="press-demo-link" className="mt-4 inline-flex items-center gap-2 text-sm text-gold hover:underline">
+            Try the demo (guest start)
+          </a>
         </section>
 
         {/* Contact */}

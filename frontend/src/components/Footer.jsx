@@ -16,7 +16,7 @@ export const Footer = () => (
         <div className="flex items-center gap-3">
           <img src="/tidemarch-logo.webp" alt="T!DEMarch Studios logo" className="h-10 w-10 rounded-full border border-gold/30 object-cover" />
           <p className="font-heading font-bold tracking-[0.08em] text-slate-200">
-            <span className="text-gold">T!</span><span style={{textTransform: "none"}}>DEMarch</span> <span className="text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-2">STUDIOS</span>
+            <span className="text-gold">T!</span><span style={{textTransform: "none"}}>DEMarch</span> <span className="text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-2" style={{textTransform: "none"}}>Studios</span>
           </p>
         </div>
         <p className="mt-3 max-w-sm text-xs leading-relaxed text-slate-500">

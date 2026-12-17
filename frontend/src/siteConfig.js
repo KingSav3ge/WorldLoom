@@ -5,8 +5,10 @@ export const site = {
   STUDIO_BADGE_URL: "/press-kit/TIDEMarch-Studios-logo-512.png",
   SHOW_NOT_WORKING_YET: true,
   PRESS_CONTACT_MODE: "form",
-  KICKSTARTER_STATE: "before_launch",
-  KICKSTARTER_LAUNCH: "2027-01-27",
-  KICKSTARTER_END: "2027-02-16",
+  KICKSTARTER_STATE: "auto",
+  KICKSTARTER_LIVE_START: "2027-01-27T00:00:00Z",
+  KICKSTARTER_LIVE_END: "2027-02-16T23:59:59Z",
+  KICKSTARTER_URL: "https://www.kickstarter.com/",
+  WORLDLOOM_GUEST_URL: "https://worldloom.tidemarch.com",
   KICKSTARTER_URL: "https://www.kickstarter.com/",
 };

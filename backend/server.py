@@ -158,6 +158,34 @@ def welcome_email_html(email: str, role: str, passcode: str) -> str:
     )
 
 
+DEVLOG_POSTS = [
+    {
+        "slug": "worldloom-4-0",
+        "title": "WorldLoom 4.0: reasons, a clock and a place to type",
+        "edition": "4.0",
+        "date": "2026-12-15",
+        "summary": "The world now tells you why things happened, keeps the time of day, and the Windows app has a screen where you type what you attempt. Our big test world still fails its health check, and we say where.",
+        "status": "published",
+    },
+    {
+        "slug": "worldloom-4-1",
+        "title": "WorldLoom 4.1: plain words, a packed lunch and a save that travels",
+        "edition": "4.1",
+        "date": "2026-12-16",
+        "summary": "The opening half hour went from 21 rough spots to none. Your founder can carry food, the household page shows what you hold, and a saved game can be packed up to move between devices.",
+        "status": "published",
+    },
+    {
+        "slug": "worldloom-4-1-1",
+        "title": "WorldLoom 4.1.1: a new spelling and a careful first step with AI",
+        "edition": "4.1.1",
+        "date": "2026-12-17",
+        "summary": "The studio's name is now written T!DEMarch. And the game can, when switched on, use an AI to help read what you type. It is off for now, and it never decides what happens.",
+        "status": "published",
+    },
+]
+
+
 @api_router.get("/")
 async def root():
     return {"message": "T!DEMarch Studios API"}
@@ -230,6 +258,63 @@ async def admin_export(token: str = Depends(require_admin)):
 async def admin_press(token: str = Depends(require_admin)):
     docs = await db.press_contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(5000)
     return {"messages": docs, "count": len(docs)}
+
+
+@api_router.post("/admin/devlog/sync", status_code=200)
+async def admin_sync_devlog(token: str = Depends(require_admin)):
+    for post in DEVLOG_POSTS:
+        await db.devlog_posts.update_one(
+            {"slug": post["slug"]},
+            {"$set": post},
+            upsert=True,
+        )
+    return {"synced": len(DEVLOG_POSTS)}
+
+
+@api_router.post("/admin/devlog/send", status_code=202)
+async def admin_send_devlog(token: str = Depends(require_admin)):
+    posts = await db.devlog_posts.find({"status": "published"}, {"_id": 0}).sort("date", -1).to_list(50)
+    if not posts:
+        raise HTTPException(404, "No published posts")
+    latest = posts[0]
+    sent_marker = await db.devlog_sends.find_one({"slug": latest["slug"]}, {"_id": 0})
+    if sent_marker:
+        raise HTTPException(409, "Already sent for this post")
+    subscribers = await db.waitlist.find({"email_sent": True}, {"_id": 0}).to_list(5000)
+    if not subscribers:
+        raise HTTPException(404, "No subscribers with confirmed email")
+    subject = f"WorldLoom devlog: {latest['title']}"
+    html = (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#06070B;padding:32px 16px">'
+        '<tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#0A0D14;border:1px solid #2a2416;border-radius:16px">'
+        '<tr><td align="center" style="padding:40px 40px 8px">'
+        f'<div style="font-family:Georgia,serif;font-size:13px;letter-spacing:5px;color:#F5C451">T!DEMarch STUDIOS</div>'
+        f'<div style="font-family:Georgia,serif;font-size:28px;color:#F8FAFC;padding-top:18px">{escape(latest["title"])}</div>'
+        '</td></tr>'
+        '<tr><td style="padding:16px 40px;font-family:Arial,sans-serif;font-size:14px;line-height:22px;color:#CBD5E1">'
+        f'{escape(latest["summary"])}'
+        '</td></tr>'
+        '<tr><td align="center" style="padding:8px 0 28px">'
+        f'<a href="{SITE_URL}/devlog/{latest["slug"]}" style="display:inline-block;background:#F5C451;color:#06070B;'
+        'font-family:Arial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;'
+        'text-decoration:none;padding:14px 32px;border-radius:999px">Read the devlog</a></td></tr>'
+        '<tr><td style="padding:0 40px 32px;font-family:Arial,sans-serif;font-size:11px;line-height:18px;color:#475569">'
+        f'Sent by {escape(EMAIL_FROM_NAME)} — a software &amp; game studio weaving living worlds. '
+        'WorldLoom — Developed by T!DEMarch Studios. Powered by Fulcrum Engine. '
+        'We never ask for your password or card details by email.</td></tr>'
+        '</table></td></tr></table>'
+    )
+    sent = 0
+    for sub in subscribers:
+        try:
+            await send_email(to=[sub["email"]], subject=subject, html=html,
+                             idempotency_key=f"devlog-{latest['slug']}-{sub['id']}")
+            sent += 1
+        except HTTPException:
+            pass
+    await db.devlog_sends.insert_one({"slug": latest["slug"], "sent_at": datetime.now(timezone.utc).isoformat(), "count": sent})
+    return {"sent": sent, "slug": latest["slug"]}
 
 
 app.include_router(api_router)

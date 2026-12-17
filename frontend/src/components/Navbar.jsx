@@ -33,7 +33,7 @@ export const Navbar = () => {
         <img src="/tidemarch-logo.webp" alt="T!DEMarch Studios logo" className="h-9 w-9 rounded-full border border-gold/30 object-cover" />
         <span className="font-heading tracking-[0.08em] text-base md:text-lg text-slate-100 font-bold">
           <span className="text-gold">T!</span><span style={{textTransform: "none"}}>DEMarch</span>
-          <span className="hidden sm:inline text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-3 align-middle">STUDIOS</span>
+          <span className="hidden sm:inline text-[10px] font-mono font-normal text-slate-500 tracking-[0.3em] ml-3 align-middle" style={{textTransform: "none"}}>Studios</span>
         </span>
       </a>
 
