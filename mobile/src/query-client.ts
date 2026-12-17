@@ -1,0 +1,16 @@
+// One QueryClient for the whole app; the provider in app/_layout.tsx uses
+// this instance. Import it for cache calls outside components, for example
+// queryClient.invalidateQueries or setQueryData in websocket or push
+// handlers; inside components useQueryClient() returns this same instance.
+import { QueryClient } from "@tanstack/react-query";
+
+import { ApiError } from "@/src/api";
+
+// Retry only network and server failures; a 4xx answer will not change on retry.
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+    },
+  },
+});
