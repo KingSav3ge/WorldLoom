@@ -19,7 +19,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from emailer import EMAIL_FROM_NAME, send_email
 from email_preferences import append_unsubscribe_token, apply_unsubscribe, issue_unsubscribe_token, update_existing_opt_in
-from security_helpers import safe_csv_cell, session_is_valid
+from security_helpers import hash_admin_token, safe_csv_cell, session_is_valid
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
