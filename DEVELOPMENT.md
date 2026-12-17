@@ -31,8 +31,8 @@ node tools/qualify_story_flow.js
 3. Preview, then apply, the join:
 
    ```bash
-   python3 -B tools/sync_components.py --engine ../Fulcrum-Engine --app ../WORLDWARD-APP-WEB --catalog ../WorldWard-Catalog
-   python3 -B tools/sync_components.py --engine ../Fulcrum-Engine --app ../WORLDWARD-APP-WEB --catalog ../WorldWard-Catalog --apply
+   python3 -B tools/sync_components.py --engine ../Fulcrum-Engine --app ../WorldLoom-APP-WEB --catalog ../WorldLoom-Catalog
+   python3 -B tools/sync_components.py --engine ../Fulcrum-Engine --app ../WorldLoom-APP-WEB --catalog ../WorldLoom-Catalog --apply
    ```
 
 4. Increment `VERSION.json`, add release notes under `docs/releases/`, refresh the
