@@ -32,3 +32,21 @@ def revoke_unsubscribe_tokens() -> dict:
         "$set": {"devlog_updates": False, "unsubscribe_token_hashes": []},
         "$unset": {"unsubscribe_token_hash": ""},
     }
+
+
+async def update_existing_opt_in(collection, email: str, requested: bool) -> None:
+    """Persist only an affirmative, explicit opt-in for an existing address."""
+    if requested:
+        await collection.update_one({"email": email}, {"$set": {"devlog_updates": True}})
+
+
+async def apply_unsubscribe(collection, token: str) -> bool:
+    """Disable updates and revoke every outstanding link for the matching token."""
+    token = (token or "").strip()
+    if not token or len(token) > 200:
+        return False
+    result = await collection.update_one(
+        unsubscribe_lookup(hash_unsubscribe_token(token)),
+        revoke_unsubscribe_tokens(),
+    )
+    return result.matched_count > 0
