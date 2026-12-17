@@ -90,7 +90,7 @@ export const Waitlist = () => {
                 </h3>
                 {result.already_registered ? (
                   <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                    If this address is already on the list, its Weaver Pass was sent to the email address used to register. Check your inbox and spam folder.
+                    If this address is already registered, use the Weaver Pass from your original confirmation. If you no longer have it, contact the studio through the press page.
                   </p>
                 ) : (
                   <>
@@ -113,7 +113,7 @@ export const Waitlist = () => {
                 </p>
                 <p data-testid="waitlist-email-status" className="mt-2 text-[11px] font-mono tracking-[0.15em] text-slate-500">
                   {result.already_registered
-                    ? "— Check the inbox associated with your registration —"
+                    ? "— Your original confirmation contains your Weaver Pass —"
                     : result.email_sent
                       ? "— Your Weaver Pass is flying to your inbox —"
                       : "— Confirmation email will follow once the mail loom is lit —"}
