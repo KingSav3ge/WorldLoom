@@ -92,9 +92,6 @@ async def send_email(*, to: list[str], subject: str, html: str, idempotency_key:
             idempotency_key=idempotency_key,
         )
 
-    if provider == "smtp":
-        raise HTTPException(503, "SMTP email is not configured")
-
     if provider == "emergent" or provider == "auto":
         key = os.environ.get("EMERGENT_EMAIL_KEY")
         if not key:
