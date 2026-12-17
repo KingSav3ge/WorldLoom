@@ -1,7 +1,7 @@
 # Third-party notices
 
 Everything in this repository belongs to Ian Brent Cameron, trading as
-T!DEMARCH Studios, under the proprietary licence in LICENSE. The only exceptions
+T!DEMarch Studios, under the proprietary licence in LICENSE. The only exceptions
 are the third-party components and content listed below, which stay under their
 own licences. Where a listed licence conflicts with LICENSE, the listed licence
 governs that material.

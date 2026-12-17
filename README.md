@@ -1,7 +1,7 @@
 # WorldLoom
 
 WorldLoom is a historical and fictional world simulation played as a story. It is
-developed by **T!DEMARCH Studios** and runs on the **Fulcrum Engine**.
+developed by **T!DEMarch Studios** and runs on the **Fulcrum Engine**.
 
 Edition **3.5.4 Pre-Alpha** (see `VERSION.json`). Functional Alpha (target 5.0) is
 not yet qualified; see [docs/TARGET_5_0.md](docs/TARGET_5_0.md).
