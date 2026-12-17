@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - Studio-Website-Branch
+      - studio-website-standalone-frontend
     paths:
       - "frontend/**"
       - "backend/**"
