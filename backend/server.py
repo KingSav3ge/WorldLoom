@@ -199,7 +199,7 @@ async def join_waitlist(input: WaitlistCreate):
     existing = await db.waitlist.find_one({"email": input.email}, {"_id": 1})
     if existing:
         # Do not disclose whether an address is registered or return its passcode.
-        return {"already_registered": True, "message": "If this address is registered, its Weaver Pass was sent by email.",
+        return {"already_registered": True, "message": "If this address is already registered, use the Weaver Pass from your original confirmation. Contact the studio through the press page if you need help.",
                 "count": await db.waitlist.count_documents({})}
     entry = WaitlistEntry(email=input.email, role=input.role)
     await db.waitlist.insert_one(entry.model_dump())
