@@ -47,7 +47,7 @@ export default function Privacy() {
         </Section>
 
         <Section title="Retention and your choices">
-          <p>We retain information for as long as it is reasonably needed for the purposes described in this notice, to maintain appropriate business records, or to meet applicable legal obligations. Backups and service-provider systems may retain copies for a limited period after information is changed or deleted.</p>
+          <p>We retain information for as long as it is reasonably needed for the purposes described in this notice, to maintain appropriate business records, or to meet applicable legal obligations. Backups and service-provider systems may retain copies under their own retention and backup practices after information is changed or deleted.</p>
           <p>You may request access to, correction of, or deletion of information you submitted. We may need to verify your request before acting. Unsubscribing from devlog emails is available directly through the link in each update email.</p>
         </Section>
 
