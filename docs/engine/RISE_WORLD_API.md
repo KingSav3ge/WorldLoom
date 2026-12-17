@@ -15,6 +15,7 @@ looks like, and how a change is made) is in [APP_CONTRACT.md](APP_CONTRACT.md), 
 | Profile | What it is |
 | --- | --- |
 | `rise-world-2` (default from 3 December 2026) | `rise-world-1` with everyday play: free text also reads the everyday verbs (`freetext-2`, below), every household stores the water it fetches (`water-1`), and the region's carrier really calls at the player's place and at the place the founder is visiting, so the household can buy and sell with it |
+| `rise-world-3` (17 December 2026, opt-in; `rise_world.NEW_GAME_PROFILE`) | `rise-world-2` where people remember the founder between visits: on coming back to a settlement, its people regard the founder as they did when the founder last left (the user's answer of 17 December 2026). An app starting a new game should pass `profile: rise_world.NEW_GAME_PROFILE`; games begun on the earlier profiles keep them |
 | `rise-world-1` | as released in 3.5.9.6; keeps its meaning for saves and logs made then (free text is `freetext-1`, and the player's place is served by the old self-supplying trader) |
 
 A saved game keeps its own profile. To replay a log made under 3.5.9.6, pass `profile: 'rise-world-1'` in
@@ -70,6 +71,44 @@ then plays it.
 `read_words(game, text, budget=..., model=...)` (16 December 2026, optional) asks the engine's Claude reader
 for that reading and returns a `Reading`: pass its `interpretation` to `act`, or nothing when it is `None`.
 It never changes the game. See `docs/engine/CLAUDE_ADAPTER_REVIEW.md`.
+
+### Reader status (`fulcrum-reader-status-1`, 17 December 2026)
+
+`reader_status.status(enabled=True, budget=None, model=None, credential_reader=None, turns=None, last=None,
+app_reader=False)` says whether the AI will read the next line, why, what is left, and who read the last
+line. It is a view for any kind of game: it decides nothing, sends nothing, writes nothing, and only checks
+whether a key is present, never what it is. The fields are listed in APP_CONTRACT.md.
+
+- A host that uses the engine's reader (the Windows app) passes the same `budget`, `model` and
+  `credential_reader` it passes to `read_words`, and the last `Reading` as `last`. The reasons are checked in
+  the order `read_words` checks them, so `ai: "on"` means the next line will be sent.
+- An app that sends the player's words to its own AI service (the web app) passes `app_reader=True`; then
+  only `enabled` and `turns` decide.
+- `turns` is the account's count, kept by the app: `{"left": 37, "allowance": 400, "renews": "1 January"}`.
+  At `left: 0` the status is `off` with reason `turns_spent`. Pass `enabled=(status["ai"] == "on")` to
+  `read_words` so spent turns are never sent; the engine's own reader then reads the line and the game goes
+  on exactly as it would have with no AI at all.
+- `notice` is null or one thing to tell the player once (`key`, `level`, `text`). When the player is told
+  (at 50 and 10 turns left and at 0, the designer's choice of 17 December 2026) is in
+  `FulcrumEngine/data/reader_status.json`.
+
+With the AI off every listed action of the first Rise and every command and verb of the living Rise works
+(`tests/test_ai_off.py`, run with no key and the network shut).
+
+### A plain reader with more words (`rise-world-3`, `freetext-3`, 17 December 2026, opt-in)
+
+Under `rise-world-2` the engine's own reader has no words for seven verbs (move, take, give, trade, make,
+work, promise): with the AI off, a line using one gets "I did not understand ... What do you want to do?".
+A game started with `"profile": "rise-world-3"` in its options is `rise-world-2` in every other way, and its
+reader recognises those verbs. The answer is then the one the engine already gives when the AI reader names
+them: `status: "rejected"` with a reason (`To travel, choose a place on the map.` for move, `The world cannot
+play "give" yet.` for the others). No effect is added to the world. The new word lists are tried only on a
+clause the reader would otherwise not recognise, so every line `rise-world-2` reads is read the same.
+`rise-world-2` stays the default; a game keeps the profile it was started with.
+
+Fixed for every profile on the same day: a line with spoken words followed by an everyday action
+(`"Back soon," I fetch water`) failed with an internal error when the engine's own reader read it. It is now
+read and played.
 
 `receipt['result']` for `act`:
 
@@ -132,7 +171,8 @@ to 16:00 on its visit day (E4), and "I eat" at the next mealtime (E3).
 
 | Call | Returns |
 | --- | --- |
-| `what_happened(game, since_day=None, who=None)` | what the founder saw, was told or inferred since a day, newest last: each item has `kind`, `how` (`saw`, `told`), `text`, and sometimes `where` |
+| `what_happened(game, since_day=None, who=None)` | what the founder saw, was told or inferred since a day, newest last: each item has `kind`, `how` (`saw`, `told`), `text`, and sometimes `where`. Since 17 December 2026 each new item also has `seq` and `at_seconds`, `about[]` when it names people, and `words` and `to` on the founder's own words |
+| `people_sheet(game, limit=None)` | everyone the founder knows, with standing: the `fulcrum-people-1` field set (see "People view on the living duchy" below) |
 | `household(game)` | the household's members (age, job, health, away), days of food, stock, seed, fields, projects, home, routine, where the founder is, the day and hour |
 | `household_sheet(game, limit=None)` | the Household tab's data: each member's health, stats and skills, the ledger (coin, debts, goods in and out) and the animals; field set `fulcrum-household-1`, below |
 | `people(game)` | the people the founder can see where they are now |
@@ -345,6 +385,40 @@ fill is marked not available. Receipts from before 11 December have no speaker l
 
 **Not covered.** Rise on the living duchy (`rise_world`) keeps no record of whom the founder has met, only
 who is present now (`rise_world.people`). A people view there needs that record to be built first.
+
+### People view on the living duchy (17 December 2026, edition 4.2)
+
+`rise_world.people_sheet(game, limit=None)` (code: `people_view.world_people`) gives the same
+`fulcrum-people-1` field set for Rise on the living duchy, with `campaign` `rise-world`. Until now this
+campaign had only the list of people in sight (`people(game)`, unchanged).
+
+**Where it comes from.** Only from what the founder has received: the founder's own household, and the
+facts in the founder's knowledge (`what_happened`) that name a person. To make that possible each new fact
+now carries its order number `seq`, its time `at_seconds`, and the people it names: `about` (a list of
+`[settlement id, person id]`) on a notice about someone, on the opening word of Steward Elin, and on an
+attempt (the person it was made on, and anyone who stepped in or shouted); `to` and `words` on the founder's
+own speech. A look names nobody: a crowd in sight is not a list of acquaintances. Nothing else is read, so
+nobody the founder has no record of appears, and nothing says where an absent person is.
+
+| Field | On the living duchy |
+|---|---|
+| `id`, `local_id`, `settlement`, `settlement_name` | `id` is `<person>@<settlement>`; `local_id` matches `people(game).here[].id` and `household(game).members[].id` |
+| `role` | `household`; otherwise the person's work while in the founder's sight, else null |
+| `here` | whether they are in the founder's sight now |
+| `first_met_how` | `household`, `reported` (a notice or word about them), `seen` (an attempt involving them), `spoke_to` |
+| `known[]` | `reported`/`record` for notices and word of them; `seen`/`deed` for attempts, with the engine's own sentence as `text` |
+| `said_to[]` | the founder's words addressed to them |
+| `relationship` | `{profile: rise-standing-1, standing, label, min, max, events: []}`: `standing` is the settlement's own number for how the person regards the founder (people.py `affinity`), read as it stands; the labels are those of `rise-standing-1`. No events are listed because the living world keeps no list of what changed the number |
+| `obligations[]` | always empty; `sections.obligations` is not available (debts and wages are between households, on the household sheet) |
+| times | the clock of the founder's home settlement; every `_clock` stamp is filled |
+
+**Limits, stated plainly.** While the founder visits another settlement they are a visitor there, and
+under `rise-world-1` and `rise-world-2` the settlement's regard is kept for that visit only: on a later
+visit people start again from 0 (the view shows the latest visit). Under `rise-world-3` the regard is
+carried from one visit to the next. A person who moves to another settlement
+is a new record there, so the founder's knowledge stays with the place they were known. A game saved
+before 17 December 2026 lists the household and whatever the founder learns from then on, and says so in
+`sections.known.note`. The order numbers of facts made before that date are their places in the list.
 
 ## The 24-hour clock (`fulcrum-clock-1`, 13 December 2026)
 

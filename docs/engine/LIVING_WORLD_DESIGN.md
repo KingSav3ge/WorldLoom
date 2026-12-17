@@ -2687,6 +2687,28 @@ the first Rise with its needs rules; the dated starts have no relationship rule 
 the people view (`fulcrum-people-1`, docs/engine/RISE_WORLD_API.md). Any later change to these numbers is a
 new profile (`rise-standing-2`), not an edit.
 
+**The living-duchy Rise (17 December 2026, edition 4.2, batch 6 task U).** The people data is now published
+for Rise on the living duchy too (`rise_world.people_sheet`). No rule was added or changed. The standing
+shown there is the living world's own per-pair number (how that person regards the founder), which is the
+scale the user chose on 13 December ("Standing number, as in the duchy"), with the same word bands. **Claude's
+readings, for the user to correct:** (1) the number is shown as the world holds it, with no list of events,
+because the living world keeps none; (2) a person appears only when a record the founder received names
+them (their household, a notice, word of them, an attempt on them, words said to them), so a crowd merely
+in sight is not listed; (3) a person's work is shown only while they are in sight. Found while building:
+a settlement's regard for a visiting founder starts again from 0 on each visit, because each visit makes a
+new visitor record.
+
+**People remember the founder between visits (`rise-world-3`, the user, 17 December 2026, 9:38 AM Halifax).**
+The finding above was put to the user as: "When you visit a settlement a second time, people there forget how
+they felt about you. Should they remember?" **The user answered "Yes".** Built as the new opt-in profile
+`rise-world-3` (`rise-world-2` plus `visits.regard_remembered` in data/rise_world.json): when the founder
+arrives at a settlement they have visited before, how each living person there regards the founder, and how
+the founder regards them, is carried over unchanged from the last visit. No number is involved.
+`rise-world-1` and `rise-world-2` keep their meaning (each visit starts from 0), so games already begun play
+as before; `rise_world.NEW_GAME_PROFILE` names the profile an app should start new games with. **Claude's
+reading, for the user to correct:** nothing fades with time away, however long; a fading rule would be a
+further choice with numbers.
+
 ### Households in dated starts (user's rules, 13 and 16 December 2026; built as the opt-in profile `retinue-1`)
 
 Given by the user on 13 December 2026, 8:46 PM Halifax, in reply to the app contract
@@ -2998,13 +3020,53 @@ is a new profile, not an edit.
 **Claude's readings, for the user's review.** "Travel supplies" is food only (water, fodder for animals and
 wear on shoes are not counted). The rule is applied to every move between settlements, near the player or far;
 walking the road hour by hour near the player is not built. Households sent to found a new settlement are not
-yet under the rule (that code is being changed by the duchy stabilising work). Ageing, births and deaths of age
+yet under the rule (that code is being changed by the duchy stabilising work). (Closed on 17 December 2026 by the opt-in
+profile `region-settle-11`: see "Founding parties on the road" below.) Ageing, births and deaths of age
 carry on during the journey; "survival stats" is read as hunger and health.
 
 **Checked.** `tests/test_travel.py`: the hours follow the distance; the journey's food leaves the books and
 both settlements still balance; travellers cannot act and their hunger does not move until the hour they
 arrive; a young adult alone walks faster than a household; a household with no food still goes; earlier profiles move as before; and side by side on several
 cores gives the same result as one at a time with the rule on.
+
+### Founding parties on the road (`travel-1` in `region-settle-11`, batch 5 task R, 17 December 2026)
+
+**Why.** The user's travel rule of 13 December 2026 (above) was built for households and young adults who move,
+but the households sent to found a new settlement still arrived and acted at once. This closes that gap.
+
+**What was built.** A new opt-in profile, `region-settle-11`: `region-settle-10` with founding parties put under
+`travel-1`. Every earlier profile and every save keeps its meaning (founders there still arrive and act at
+once). Under `region-settle-11`, when households found a new settlement:
+
+- the party is set down in the new settlement's books at once, as before;
+- the journey's length is the distance from the old settlement to the new site at the party's pace, in whole
+  hours rounded up, at least 1 (the same rounding as for movers);
+- each household's food for those hours (each person's ordinary daily food, the user's choice of 13 December)
+  is eaten from that household's own stores before anything is carried, and counted in the old settlement's
+  ledger as eaten; a household with less goes with what it has;
+- for the hours of the journey nobody in the party can work, eat a meal or be moved again, and their hunger
+  and health stand still. On the hour the journey ends they come off the road and the food eaten on the way
+  counts toward that day;
+- what the party carries is unchanged from the founding rule: everything it owns, its animals and its seed;
+- the founding's record and the region's list of founded settlements now give the distance and the hours.
+
+**The party's pace: ADOPTED by the user, 17 December 2026, 9:30 AM Halifax (card).** Options put: (1) a family's pace, 2 km an
+hour, so 30 km takes 15 hours (recommended by Claude, because it is the number the user already chose for a
+household: "Families slower than one person"); (2) 1 km an hour, so 30 km takes 30 hours and twice the food;
+(3) 2 km an hour, but 1 if any household drives livestock. **The user chose option 1:
+"Family pace, 2 km an hour".** The number is `migration.travel.km_per_hour.founding_party` in
+data/region_settlement.json. Any later change is a new profile, not an edit.
+
+**Claude's readings, for the user's review.** As for movers: travel supplies are food only; ageing and deaths
+of age carry on during the journey. A new one: gifts voted by sponsoring councils are put in the new
+settlement's stores on the founding day, before the party arrives (nobody can use them until it does). The
+party's animals and fields stand untended for the journey's hours.
+
+**Checked.** `tests/test_founding_travel.py`: the profile is `region-settle-10` plus only this; the hours follow
+the distance; the journey's food and nothing else is used up, and every settlement's books still balance; the
+party cannot act and eats nothing from its stores until the hour it arrives; a party with no food still goes;
+the reason is recorded; earlier profiles found as before; and after the journey the new settlement lives on
+with nobody lost, the same side by side on several cores as one at a time.
 
 ### Prewritten replies for Elin and Oren (user's rule, 15 December 2026; built as `rise-replies-1`)
 
@@ -3235,3 +3297,58 @@ or job was invented.
 **What the check shows.** `tools/first_half_hour.py` now plays `rise-needs-4`. The three results that
 disagreed with the stores, the missing stores section and the two unexplained empty fields are gone: 21
 faults on 4.0, 15 now, all 15 being the wording faults of task J.
+
+## When AI turns run out (batch 5 task S, 17 December 2026)
+
+**The designer's rule already adopted (11 December 2026):** every buyer has 400 AI turns a month, with
+packs on top. Counting turns for an account is the apps' work, not the engine's.
+
+**What the engine guarantees.** A game is fully playable with no AI. The AI only ever read the player's
+words; the engine decided every outcome. With the AI off, the engine's own rule-based reader reads the
+words and every listed action works as before. `tests/test_ai_off.py` checks this with no key and the
+network shut: all 25 listed actions of the first Rise are accepted at least once, the founder speaks to
+Elin and to Oren, every command of the living Rise is played, a typed line for every verb is played or
+answered plainly, and however the reader is off (switched off, no key, limit spent, service out of reach)
+the game is identical to one that never had a reader.
+
+**Known limit, reported to the designer.** The rule-based reader has no words for seven verbs (move,
+take, give, trade, make, work, promise). These are attempts the engine records without an effect, so the
+world does not differ, but a player with the AI off is asked what they mean. Giving the rule-based reader
+words for them would be a new opt-in free-text profile (the old ones keep their meaning).
+
+**Asked for by the designer on 17 December 2026, 9:38 AM Halifax ("Yes", to teaching the plain reader those
+words as a small opt-in addition).** Built as `freetext-3`, used by the new opt-in game profile
+`rise-world-3` (otherwise identical to `rise-world-2`, which stays the default). The reader now recognises
+the seven verbs and gives the engine's existing answer for them ("To travel, choose a place on the map.",
+or that the world cannot play it yet). It adds no effect: what giving, taking, trading, making and
+promising do in the world are rules still to be chosen by the designer. The word lists
+(`data/freetext.json`, `parser.more_verbs`) are Claude's, for his review. They are tried only on a clause
+the reader would otherwise not recognise, so nothing already understood is read differently.
+
+**Fault found and fixed while testing (all profiles).** A typed line with spoken words followed by an
+everyday action, such as `"Back soon," I fetch water`, failed with an internal error when the rule-based
+reader read it; the game was unchanged but the player saw an error. It is now read and played. A failed
+command is never written to a game's log, so replays are unaffected.
+
+**Reader status** (`fulcrum-reader-status-1`, `runtime/reader_status.py`, numbers and sentences in
+`data/reader_status.json`): AI on or off, why, requests left in the device's limit, the account's turns as
+the app counted them, who read the last line, and a notice to show once.
+
+**Chosen by the designer on 17 December 2026, 9:31 AM Halifax (decision card, option 1 of 3, "Warn at 50
+and 10, then at 0"):** the player is warned once when 50 AI turns are left and once when 10 are left, and
+told once when they reach 0. The options not chosen: a notice at 0 only; no notices, only a counter always
+on the play screen. In every option the settings page shows the turns left. The card showed the "running
+low" and "used up" sentences as a draft for him to edit; the wording in the data file stays Claude's draft
+until he edits or confirms it.
+
+## rise-world-3 holds both of the 17 December 2026 additions (release join note)
+
+Two pieces of work finished on the same morning each added an opt-in profile
+named `rise-world-3`. They are one profile: `rise-world-3` is `rise-world-2`
+plus the plain reader's seven extra words (`freetext-3`; move, take, give,
+trade, make, work, promise) and people remembering the founder between visits
+(`visits.regard_remembered`). Both were asked for by the user on 17 December
+2026 ("Yes and yes", 9:38 AM Halifax). `rise-world-1` and `rise-world-2` keep
+their meaning, and `rise-world-2` stays the default; new games get
+`rise-world-3` only when a host or app starts them with it
+(`rise_world.NEW_GAME_PROFILE`).

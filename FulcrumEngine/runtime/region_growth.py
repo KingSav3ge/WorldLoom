@@ -392,6 +392,41 @@ def _new_place_name(r, sid, new_id):
     return name
 
 
+def _party_travel(rw, prof):
+    """travel-1 for founding parties (region-settle-11, batch 5 task R): the travel spec when the settlements'
+    profile puts founding parties under the rule, else None."""
+    t = ((prof or _profile(rw)).get('migration') or {}).get('travel') or {}
+    return t if (t.get('founding_parties') or {}).get('enabled') else None
+
+
+def _party_hours(rw, sid, cell, t):
+    """The hours a founding party walks from its old settlement to the new site: whole hours, rounded up."""
+    import math
+    r = rw['region']
+    n = r['side_cells']
+    side = math.isqrt(r['cell_m2'])
+    a = rw['places'][sid]['site']
+    km = math.isqrt(((a % n - cell % n) ** 2 + (a // n - cell // n) ** 2) * side * side) // 1000
+    return km, max(t['min_hours'], -(-km // t['km_per_hour'][t['founding_parties']['pace']]))
+
+
+def _party_road_food(ws, hids, hours):
+    """Each founding household eats its food for the journey from its own stores before the rest is carried.
+    Returns ({person: kcal eaten}, whether anyone had less than the journey needs)."""
+    import animals
+    import region_migration as M
+    ate, short = {}, False
+    for hid in hids:
+        members = P.living(ws, hid)
+        beasts = set(animals.data()['species']) | set(ws.get('herds', {}).get(hid, {}))
+        goods = {m: q for m, q in ws['stocks'][hid].items() if q and m not in beasts}
+        needs = [ws['people'][pid]['need'] for pid in members]
+        kcal = M._road_food(ws, hid, goods, needs, hours)
+        short = short or sum(kcal) < sum(materials.daily_need(x) * hours // 24 for x in needs)
+        ate.update(zip(members, kcal))
+    return ate, short
+
+
 def found_from(rw, sid, hids, prof=None):
     """Some households of settlement `sid` found a new hamlet nearby. Returns the new settlement's id or None."""
     import region_migration as M
@@ -406,6 +441,10 @@ def found_from(rw, sid, hids, prof=None):
     fed, cell = best
     new_id = f'f{len(rw.setdefault("growth", {"records": []}).setdefault("founded", [])) + 1}'
     name = _new_place_name(r, sid, new_id)
+    travel = _party_travel(rw, prof)
+    if travel:  # their journey's food is eaten before anything is counted as carried
+        km, hours = _party_hours(rw, sid, cell, travel)
+        ate, short = _party_road_food(ws, hids, hours)
     cast, ids, beasts = founding_cast(ws, hids, f'{sid}:{r["day"]}:{new_id}', name)
     who = ('these households had the food to make a start' if (prof or _profile(rw)).get('founding', {}).get('founders_from') == 'best_fed'
            else 'these households were among its hungriest')
@@ -442,6 +481,20 @@ def found_from(rw, sid, hids, prof=None):
     RS._new_month(rs)
     RS._open_day(rs)
     rw['places'][new_id] = rs
+    if travel:
+        # the party stands in the new settlement's books at once, but is on the road (as movers are)
+        until = wn['seconds'] + hours * 3600
+        road = wn.setdefault('travelling', {})
+        for old, new_pid in ids.items():
+            wn['away'][new_pid] = until
+            wn['people'][new_pid]['location'] = 'on the road'
+            road[new_pid] = {'from': sid, 'hours': hours, 'kcal': ate[old]}
+        pace = travel['km_per_hour'][travel['founding_parties']['pace']]
+        P._record(wn, next(iter(ids.values())), f'on the road from {sid} for {hours} hour{"s" if hours != 1 else ""}',
+                  f'travel-1 (user, 13 December 2026) for a founding party (region-settle-11): {km} km at {pace} km '
+                  f'an hour; {len(ids)} travelling in {len(hids)} households; each household\'s food for the '
+                  f'journey was eaten from its own stores' + (' (some had less than the journey needs)' if short else ''),
+                  kind='on_the_road', hours=hours, people=len(ids))
     if rw.get('focus') is not None:
         RS.set_focus(rw, rw['focus'])
     x, y = r['cells'][cell]['x'], r['cells'][cell]['y']
@@ -451,7 +504,10 @@ def found_from(rw, sid, hids, prof=None):
     rw['migration']['feeds'][new_id] = S._people(sum(c['food_kcal'] for c in supply), sum(c['fuel_g'] for c in supply))['people']
     rw['growth']['founded'].append({'id': new_id, 'name': name, 'day': r['day'], 'from': sid, 'people': count,
                                     'households': len(hids), 'cell': cell, 'land_feeds': fed})
-    _record(rw, 'settlement founded', why + f', {count} people on cell ({x}, {y}), whose land feeds about {fed}',
+    if travel:
+        rw['growth']['founded'][-1].update(travel_km=km, travel_hours=hours)
+    _record(rw, 'settlement founded', why + f', {count} people on cell ({x}, {y}), whose land feeds about {fed}'
+            + (f'; the party is on the road for {hours} hour{"s" if hours != 1 else ""} ({km} km)' if travel else ''),
             settlement=new_id, origin=sid)
     import region_roads
     region_roads.join_new(r, r['settlements'][-1])

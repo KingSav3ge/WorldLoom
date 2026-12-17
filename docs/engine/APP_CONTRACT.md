@@ -48,13 +48,14 @@ There are three kinds of game. The web and phone apps play the first one today.
 | Data set | First Rise (Elin, Oren, the clearing) | Dated starts (1415 and others) | Rise on the living duchy |
 | --- | --- | --- | --- |
 | Household sheet `fulcrum-household-1` | yes | with `retinue-1` (see the note below) | yes |
-| People `fulcrum-people-1` | yes | yes, with fewer records | no (the engine does not yet record whom the founder has met) |
+| People `fulcrum-people-1` | yes | yes, with fewer records | yes, since edition 4.2 (`people_sheet(game)`, see below) |
 | Clock `fulcrum-clock-1` | only if the game was started with `clock_profile: "clock-1"` | only if the game was started with `clock_profile: "clock-2"` (see the note below) | always |
 | Receipts with speaker lines | yes | no | no |
 | Latest provision | yes | no | no |
 | Conversation timing | yes | with `clock-2` | no |
 | Reasons `fulcrum-reasons-1` ("Why did that happen?") | yes | not yet | yes |
 | Household, people here, map, market, council, what happened, carrier, command receipt, free text | no | no | yes |
+| Reader status `fulcrum-reader-status-1` (AI on or off, and why) | yes | yes | yes |
 
 **Clock in dated starts (the designer's rules, 13 and 14 December 2026; added 14 December).** A dated start
 has the clock when the app sends `"clock_profile": "clock-2"` in the character choice when the game is
@@ -328,7 +329,37 @@ Module `rise_world.py`. Only the local app reaches these today.
   material). Where no carrier serves the place, the whole value is `{"carrier": null}`.
 - **council** (`council(game)`): `leader` (text or null), `council[]` (names), `treasury` (farthings).
 - **what happened** (`what_happened(game, since_day)`): a list, newest last. Each entry has `day`, `hour`,
-  `kind`, `how` (`saw` or `told`), `text`, and on some entries `where` and `at_seconds`.
+  `kind`, `how` (`saw` or `told`), `text`, and on some entries `where`. Added 17 December 2026 (edition 4.2):
+  every new entry has `seq` (its order number) and `at_seconds`; an entry that names people has `about[]`
+  (each `[settlement id, person id]`); the founder's own words have `words` and `to` (`[settlement id,
+  person id]`, or null when said to nobody in particular). Entries made before that date keep the form
+  they had.
+- **people** (`people_sheet(game, limit=None)`, added 17 December 2026 for edition 4.2): everyone the founder
+  knows, in the `fulcrum-people-1` form described above, with `campaign` `rise-world`. It is built only from
+  the founder's household and the "what happened" entries that name a person. Differences from the first
+  Rise, all inside the promised form:
+  - `people[].id` is `<person id>@<settlement id>`, because two settlements can use the same short id.
+    Three fields are added: `local_id` (the id the "people here" list uses), `settlement` and
+    `settlement_name` (where the founder knew them).
+  - `known[]` entries are `reported` / `record` (a notice the founder saw or was told, the opening word of
+    the steward) or `seen` / `deed` (an attempt the founder made on them, or one they took a hand in).
+    `said_to[]` holds the founder's own words to them. Someone merely in sight is not listed.
+  - `role` is `household`, or the person's work while they are in the founder's sight, else null. `here` is
+    true or false, never where they went.
+  - `relationship` is always an object. `standing` is the living world's own number for how that person
+    regards the founder (-100 to 100, 0 for a stranger), `label` uses the word bands of `rise-standing-1`,
+    and `events` is an empty list: the living world keeps no list of what changed the number, and
+    `sections.relationship.note` says so.
+  - `obligations` is always empty and `sections.obligations.available` is false: debts and wages here are
+    between households and are on the household sheet.
+  - Every time is the clock of the founder's home settlement; all `_clock` stamps are filled.
+  - A game saved before this date lists the household and what the founder learns from then on, with a
+    plain note in `sections.known.note`.
+- **Starting a new game (17 December 2026, edition 4.2).** `rise_world.NEW_GAME_PROFILE` (`rise-world-3`) is
+  the profile an app should pass as `profile` when it starts a new living-duchy game. It is `rise-world-2`
+  where people remember the founder between visits to their settlement (the designer's answer of
+  17 December 2026). No data set changes form. The engine's default for a game that names no profile stays
+  `rise-world-2`, and games already begun keep the profile they were started with.
 - **carrier** (`carrier_context(game)`): `here`, `when` (a sentence for the player), `stock` (table),
   `ledger` (the carrier's own tables: `opening`, `from_settlements`, `to_settlements`, `imported`,
   `exported`), `pays_percent` (table).
@@ -367,6 +398,29 @@ file and acts on the answers. The calls are described in RISE_WORLD_API.md ("A s
   `mine` and `theirs` (each `copy_id`, `device`, `saved_at`, `revision`, `progress_seconds`).
 - **A refused file** is a `CarryError` with `code` (`foreign`, `damaged`, `too_new`, `too_large`), `text`
   (a sentence for the player) and `detail` (for a log). Nothing is unpacked from a refused file.
+
+### Reader status: is the AI on? (`fulcrum-reader-status-1`, added 17 December 2026)
+
+Module `reader_status.py`, call `status(...)`. For any kind of game. It reads nothing from the game and
+changes nothing; the app asks for it before the player's next line and after each line read. **A game is
+always fully playable with the AI off** (`tests/test_ai_off.py` holds the engine to that), and the status
+says so in `playable` and `play_text`. The engine knows no account: an app that counts an account's monthly
+turns hands the count in and gets it back with the notice to show. The calls are described in
+RISE_WORLD_API.md ("Reader status").
+
+- **reader status**: `schema`, `ai` (`on` or `off`: whether the next line goes to the AI reader), `reason`
+  (`ready`, `reader_off`, `turns_spent`, `model_not_reviewed`, `credential_unavailable`, `budget_spent`),
+  `reason_text` (a sentence for the player), `next_reader` (`claude` or `rules`), `model` (text or null),
+  `requests` (null, or the limit kept on this device: `limit`, `used`, `left`), `turns` (null, or what the
+  app counted for the account: `left`, `allowance` (or null), `renews` (a short text such as "1 January",
+  or null)), `last_line` (null before any line, or who read the last line: `reader` (`claude` or `rules`),
+  `reason` (the reader's code), `reason_text` (a sentence for the player), `model` (or null)), `playable`
+  (always true), `play_text` (a sentence for the player), `notice` (null, or something to tell the player
+  once: `key`, `level` (`low` or `out`), `text`).
+- **Showing a notice once.** `notice.key` (`low-50`, `low-10`, `out`, `device-out`) names the notice. The app
+  shows each key once in an allowance month and remembers that itself. When the player is told is the
+  designer's choice of 17 December 2026: at 50 and at 10 turns left, and at 0 (data file `reader_status.json`).
+- New `reason` codes can appear, as new reader codes can in `last_line.reason`; show `reason_text`.
 
 ## What is not promised
 

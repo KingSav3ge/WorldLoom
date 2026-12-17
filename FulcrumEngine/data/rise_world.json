@@ -153,6 +153,25 @@
    "rules_note": "As rise-world-1, with freetext-2 (freetext-1 plus the everyday verbs of data/everyday.json) and stored water (water-1, adopted by the user 3 December 2026).",
    "carrier_calls_at_player": true,
    "carrier_note": "Under rise-world-1 the place the player lives in hour by hour was skipped by its region carrier, and the old self-supplying trader called there instead. Here the carrier calls at its arrival hour on its visit day as at every other place, and the founder can deal with it until data/everyday.json carrier.stays_until_hour."
+  },
+  "rise-world-3": {
+   "based_on": "rise-world-2",
+   "label": "rise-world-2 with two additions asked for by Ian on 17 December 2026: the game's own plain reader also recognises move, take, give, trade, make, work and promise (freetext-3), and people remember the founder between visits (when the founder comes back to a settlement, its people regard the founder as they did when the founder last left, and the founder regards them the same way). Nothing else differs from rise-world-2",
+   "rules": {
+    "labour": "labour-1",
+    "cooking": "cook-split-1",
+    "plots": "plots-2",
+    "feasts": "feast-1",
+    "freetext": "freetext-3",
+    "contests": "contest-1-grounded",
+    "water": "water-1"
+   },
+   "rules_note": "As rise-world-2, with freetext-3 (freetext-2 plus the word lists of data/freetext.json parser.more_verbs; the lists are Claude's, for Ian to review). Opt-in: a game is started with it only when the app asks for profile rise-world-3. rise-world-2 stays the default and keeps its meaning.",
+   "visits": {
+    "regard_remembered": true,
+    "source_ref": "adopted-user-rule:visits-remembered:2026-12-17",
+    "note": "The user's answer of 17 December 2026, 9:38 AM Halifax ('Yes' to: when you visit a settlement a second time, people there forget how they felt about you; should they remember?). No number is involved: the per-pair regard (-100 to 100) is carried over unchanged. rise-world-1 and rise-world-2 keep starting each visit from 0."
+   }
   }
  }
 }

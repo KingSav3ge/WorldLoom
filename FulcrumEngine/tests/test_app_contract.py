@@ -29,6 +29,7 @@ import household_view as H
 import people_view as P
 import reasons as Y
 import place_view as PL
+import reader_status as RS
 import rise_world as R
 import save_carry as SC
 from campaign_library import initial_campaign
@@ -46,7 +47,8 @@ LIVING_OPTIONS = {'founder_name': 'Aldith', 'company': 'sibling', 'city_people':
 # The version names the apps check. A new form of a data set gets a new name; these never change meaning.
 NAMES = {'household sheet': H.SCHEMA, 'people': P.SCHEMA, 'places': PL.SCHEMA, 'clock': clock.SCHEMA, 'reasons': Y.SCHEMA,
          'clock profile (first Rise)': clock.PROFILE, 'living duchy profile': R.DEFAULT_PROFILE,
-         'saved game between devices': SC.SCHEMA, 'saved-game identity': SC.IDENTITY_SCHEMA}
+         'saved game between devices': SC.SCHEMA, 'saved-game identity': SC.IDENTITY_SCHEMA,
+         'reader status': RS.SCHEMA}
 
 # Objects whose keys are data, not field names (a material, a stat, a skill): only their values are checked.
 MAPS = {'stock', 'seed', 'projects[].needed', 'members[].stats', 'members[].skills', 'goods',
@@ -269,6 +271,12 @@ class _Fixtures(_NeedsHelpers):
         for hid in sorted(world['households']):
             if any(world['people'][p]['alive'] for p in world['households'][hid]['members']):
                 sets['household sheet / living duchy'].add(H.world_household(world, hid, limit=5))
+        # Everyone the founder knows (fulcrum-people-1), after speaking to someone and trying to sway them.
+        here = R.people(game)['here']
+        if here:
+            command('c6', 'act', text=f'I say "Good day to you" to {here[0]["name"]}')
+            command('c7', 'act', text=f'I persuade {here[0]["name"]} to help me', confirmed=True)
+        sets.setdefault('people / living duchy', Shape()).add(R.people_sheet(game, limit=0))
         return game
 
     def records_written_by_hand(self, sets):
@@ -305,6 +313,27 @@ def carried_save(sets):
                                            SC.compare(further, other_path), SC.compare(other_path, kept)])
 
 
+def reader_statuses(sets):
+    """The reader status in each of its states: on, each kind of off, a warning, used up, and a last line
+    read by each reader. Nothing is sent anywhere; the key is a stand-in."""
+    import claude_reader
+    key = lambda: 'synthetic-key'  # noqa: E731
+    with tempfile.TemporaryDirectory() as folder:
+        room = claude_reader.ReaderBudget(os.path.join(folder, 'room.json'), 5)
+        spent = claude_reader.ReaderBudget(os.path.join(folder, 'spent.json'), 0)
+        turns = {'left': 120, 'allowance': 400, 'renews': '1 January'}
+        sets['reader status'] = Shape().add([
+            RS.status(budget=room, credential_reader=key),
+            RS.status(budget=room, credential_reader=key, turns=turns,
+                      last={'source': 'claude', 'reason': 'read', 'model': 'claude-haiku-5-5'}),
+            RS.status(budget=room, credential_reader=key, turns={**turns, 'left': 10},
+                      last={'source': 'rules', 'reason': 'transport_timeout', 'model': None}),
+            RS.status(budget=room, credential_reader=key, turns={'left': 0}),
+            RS.status(budget=spent, credential_reader=key), RS.status(enabled=False),
+            RS.status(budget=room, credential_reader=lambda: None),
+            RS.status(app_reader=True, turns=turns, model='the-apps-model'), RS.status(app_reader=True)])
+
+
 def observed():
     """Every data set the apps read, built from the fixed games: {data set: {field: types}}."""
     sets = {}
@@ -317,6 +346,7 @@ def observed():
     fixtures.living_duchy(sets)
     fixtures.records_written_by_hand(sets)
     carried_save(sets)
+    reader_statuses(sets)
     # What a player is told about chance: the form in force is the user's rule, so all four are read.
     sets['reasons chance line'] = Shape().add([Y.chance_line(6200, 7100, False, shown) for shown in Y.SHOWN]
                                               + [Y.chance_line(6200, 100, True, shown) for shown in Y.SHOWN]
