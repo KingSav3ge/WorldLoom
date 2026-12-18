@@ -38,7 +38,8 @@ Build the frontend with the production backend URL. Do not expose backend secret
 ## Before enabling public traffic
 
 - Put the API behind a TLS-terminating production host and confirm HTTP redirects to HTTPS.
-- Configure provider-level rate limiting / bot protection for `POST /api/waitlist`, `POST /api/press/contact`, and `POST /api/admin/login`. Application-level in-memory throttling is not sufficient for multi-worker or multi-instance deployments.
+- The backend applies MongoDB-backed fixed-window limits across workers: `POST /api/waitlist` (3 attempts / 15 minutes / client IP), `POST /api/press/contact` (5 / 15 minutes / client IP), and `POST /api/admin/login` (5 / 15 minutes / client IP). Counter documents store a digest of the client identity and expire automatically. `429` responses include `Retry-After`.
+- Keep provider/edge-level rate limiting and bot protection enabled as a second layer. The application limiter uses the ASGI peer address and deliberately does not trust arbitrary `X-Forwarded-For` input. If deployed behind a reverse proxy, configure Uvicorn `--proxy-headers` and `--forwarded-allow-ips` for only the known proxy addresses; otherwise all visitors may share the proxy's rate-limit identity.
 - Admin sessions are stored in MongoDB as SHA-256 token hashes with an indexed expiry timestamp. They are shared across backend workers and survive process restarts until expiry; logout revokes the server-side session. MongoDB TTL cleanup is asynchronous, while every request checks the expiry timestamp.
 - Restrict MongoDB network access, enable automated backups, and test a restore.
 - Verify email delivery using a controlled test address. Confirm SPF, DKIM, and DMARC for the sending domain with the email provider.
