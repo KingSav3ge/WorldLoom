@@ -10,7 +10,7 @@ from html import escape
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, APIRouter, Depends, HTTPException
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, field_validator
@@ -20,6 +20,7 @@ from starlette.middleware.cors import CORSMiddleware
 from emailer import EMAIL_FROM_NAME, send_email
 from email_preferences import append_unsubscribe_token, apply_unsubscribe, issue_unsubscribe_token, update_existing_opt_in
 from security_helpers import hash_admin_token, safe_csv_cell, session_is_valid
+from rate_limit import consume_rate_limit
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -43,6 +44,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("email", ASCENDING)], name="email"),
         IndexModel([("created_at", DESCENDING)], name="created_at_desc"),
+    ],
+    "public_rate_limits": [
+        IndexModel([("expires_at", ASCENDING)], name="expires_at_ttl", expireAfterSeconds=0),
     ],
     "admin_sessions": [
         IndexModel([("token_hash", ASCENDING)], name="token_hash_unique", unique=True),
@@ -124,6 +128,21 @@ class PressContact(BaseModel):
 
 class AdminLogin(BaseModel):
     password: str
+
+
+async def enforce_public_rate_limit(request: Request, scope: str, limit: int,
+                                  window_seconds: int = 900) -> None:
+    # Never trust arbitrary X-Forwarded-For input. Configure Uvicorn's
+    # --proxy-headers/--forwarded-allow-ips only for known reverse proxies.
+    identity = request.client.host if request.client else None
+    if not identity:
+        raise HTTPException(503, "Request identity is unavailable; try again later.")
+    allowed, retry_after = await consume_rate_limit(
+        db.public_rate_limits, identity, scope, limit, window_seconds,
+    )
+    if not allowed:
+        raise HTTPException(429, "Too many requests. Please wait before trying again.",
+                            headers={"Retry-After": str(retry_after)})
 
 
 async def require_admin(cred: HTTPAuthorizationCredentials = Depends(bearer)):
@@ -208,7 +227,8 @@ async def root():
 
 
 @api_router.post("/waitlist", status_code=201)
-async def join_waitlist(input: WaitlistCreate):
+async def join_waitlist(input: WaitlistCreate, request: Request):
+    await enforce_public_rate_limit(request, "waitlist", limit=3)
     existing = await db.waitlist.find_one({"email": input.email}, {"_id": 1})
     if existing:
         # A checked box is an explicit opt-in, including for an existing waitlist member.
@@ -289,7 +309,8 @@ async def waitlist_count():
 
 
 @api_router.post("/press/contact", status_code=201)
-async def press_contact(input: PressContact):
+async def press_contact(input: PressContact, request: Request):
+    await enforce_public_rate_limit(request, "press-contact", limit=5)
     doc = input.model_dump()
     doc["id"] = str(uuid.uuid4())
     doc["created_at"] = datetime.now(timezone.utc).isoformat()
@@ -298,7 +319,8 @@ async def press_contact(input: PressContact):
 
 
 @api_router.post("/admin/login")
-async def admin_login(input: AdminLogin):
+async def admin_login(input: AdminLogin, request: Request):
+    await enforce_public_rate_limit(request, "admin-login", limit=5)
     if not ADMIN_PASSWORD or not secrets.compare_digest(input.password, ADMIN_PASSWORD):
         raise HTTPException(401, "Invalid password")
     token = secrets.token_urlsafe(32)
