@@ -19,9 +19,9 @@ def admin():
 @pytest.fixture(scope="module")
 def player():
     email = f"test_ww9_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_ww9"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_ww9"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    h = hdr(r.json().get("token") or login(email, "Passw0rd!"))
+    h = hdr(r.json().get("token") or login(email, "Passw0rd!!"))
     yield h
     for cid in CREATED:
         requests.post(f"{API}/ww/campaigns/{cid}/trash", headers=h, timeout=T)

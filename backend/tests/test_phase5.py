@@ -26,7 +26,7 @@ def admin():
 
 def player():
     email = f"test_p5_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_p5"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_p5"}, timeout=T)
     assert r.status_code in (200, 201), r.text
     return hdr(r.json()["token"])
 

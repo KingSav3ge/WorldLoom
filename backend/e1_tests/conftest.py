@@ -26,9 +26,9 @@ def login(email, pw):
 
 def new_user(slug):
     email = f"tscheck-{slug}-{uuid.uuid4().hex[:8]}@example.com"
-    r = httpx.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": f"tscheck-{slug}"}, timeout=T)
+    r = httpx.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": f"tscheck-{slug}"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    h = hdr(r.json()["token"]) if r.json().get("token") else login(email, "Passw0rd!")
+    h = hdr(r.json()["token"]) if r.json().get("token") else login(email, "Passw0rd!!")
     return h, httpx.get(f"{API}/auth/me", headers=h, timeout=T).json()["user_id"]
 
 

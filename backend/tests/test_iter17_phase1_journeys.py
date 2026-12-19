@@ -18,9 +18,9 @@ def admin():
 @pytest.fixture(scope="module")
 def player():
     email = f"test_it17_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_it17"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_it17"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    return hdr(r.json().get("token") or login(email, "Passw0rd!"))
+    return hdr(r.json().get("token") or login(email, "Passw0rd!!"))
 
 
 # ---- JRN-8/9: share link while in Trash

@@ -34,7 +34,7 @@ def _pdf_text(data: bytes) -> str:
 
 def test_creator_statement_downloads():
     tag = uuid.uuid4().hex[:8]
-    r = requests.post(f"{API}/auth/register", json={"email": f"test_stmt_{tag}@example.com", "password": "Passw0rd!",
+    r = requests.post(f"{API}/auth/register", json={"email": f"test_stmt_{tag}@example.com", "password": "Passw0rd!!",
                                                      "name": f"TEST_creator_{tag}"}, timeout=T)
     assert r.status_code in (200, 201), r.text
     h = hdr(r.json()["token"])

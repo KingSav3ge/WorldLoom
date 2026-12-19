@@ -50,7 +50,7 @@ class Journey:
 
     def register(self):
         email = f"journey-{uuid.uuid4().hex[:10]}@example.com"
-        data = self.ok("POST", "/auth/register", {"email": email, "password": f"J-{uuid.uuid4().hex}", "name": "Sustained play"})
+        data = self.ok("POST", "/auth/register", {"email": email, "password": f"J7-{uuid.uuid4().hex}", "name": "Sustained play"})
         self.h = {"Authorization": f"Bearer {data['token']}"}
 
     def view(self, cid):

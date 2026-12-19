@@ -42,8 +42,9 @@ export default function ResetPassword() {
         {!done && !token && <p className="text-ash text-base leading-relaxed max-w-xl">Ask for a new one from the sign-in page.</p>}
         {!done && token && (
           <form onSubmit={submit} className="space-y-4 max-w-sm" data-testid="reset-password-form">
-            <Input type="password" required minLength={8} autoComplete="new-password" placeholder="New password (8 characters or more)"
+            <Input type="password" required minLength={8} autoComplete="new-password" placeholder="New password"
               value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 bg-void/60 border-white/10" data-testid="reset-password-input" />
+            <p className="text-xs text-dust" data-testid="reset-password-rule">At least 10 characters with a number and a symbol, or 8 with two numbers and two symbols.</p>
             <Button type="submit" disabled={busy} className="w-full h-11 font-heading tracking-widest" data-testid="reset-password-submit-button">
               {busy ? "Please wait…" : "Change password"}
             </Button>

@@ -27,7 +27,7 @@ BUYER_EMAIL = "delivered@resend.dev"
 def _register(prefix="t1"):
     email = f"delivered+{prefix}{uuid.uuid4().hex[:8]}@resend.dev"
     s = requests.Session()
-    r = s.post(f"{BASE_URL}/api/auth/register", json={"email": email, "password": "Passw0rd!", "name": f"TEST_{prefix}"})
+    r = s.post(f"{BASE_URL}/api/auth/register", json={"email": email, "password": "Passw0rd!!", "name": f"TEST_{prefix}"})
     assert r.status_code == 200, r.text
     d = r.json()
     s.headers["Authorization"] = f"Bearer {d['token']}"

@@ -20,7 +20,7 @@ DB = MongoClient(ENV["MONGO_URL"])[ENV["DB_NAME"]]
 
 def reg(prefix):
     email = f"delivered+{prefix}{uuid.uuid4().hex[:8]}@resend.dev"
-    d = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": f"TEST_{prefix}"}, timeout=60).json()
+    d = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": f"TEST_{prefix}"}, timeout=60).json()
     return {"Authorization": f"Bearer {d['token']}"}, d["user"]["user_id"], email
 
 

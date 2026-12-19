@@ -19,7 +19,7 @@ DAY = 86400
 
 def player():
     r = requests.post(f"{API}/auth/register", json={"email": f"test_wl_{uuid.uuid4().hex[:8]}@example.com",
-                                                     "password": "Passw0rd!", "name": "TEST_wl"}, timeout=T)
+                                                     "password": "Passw0rd!!", "name": "TEST_wl"}, timeout=T)
     assert r.status_code in (200, 201), r.text
     return hdr(r.json()["token"])
 

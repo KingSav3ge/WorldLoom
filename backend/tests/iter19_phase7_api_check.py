@@ -21,7 +21,7 @@ print("player tour", requests.get(f"{API}/ww/household-tour", headers=p, timeout
 print("player engine-update", requests.get(f"{API}/ww/admin/engine-update", headers=p, timeout=T).status_code)
 print("player engine-update/update", requests.post(f"{API}/ww/admin/engine-update/update", headers=p, timeout=T).status_code)
 email = f"test_it19_{uuid.uuid4().hex[:8]}@example.com"
-r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_it19"}, timeout=T)
+r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_it19"}, timeout=T)
 h = {"Authorization": f"Bearer {r.json()['token']}"}
 print("fresh other's people", requests.get(f"{API}/ww/campaigns/65d6c21abfe57af1e0243714dad0a7ae/people", headers=h, timeout=T).status_code)
 print("fresh tour", requests.get(f"{API}/ww/household-tour", headers=h, timeout=T).json())

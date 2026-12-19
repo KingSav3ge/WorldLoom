@@ -6,7 +6,7 @@ import requests
 from test_phase7 import new_rise, API, T, hdr
 
 email = f"test_it19b_{uuid.uuid4().hex[:8]}@example.com"
-r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_it19b"}, timeout=T)
+r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_it19b"}, timeout=T)
 h = hdr(r.json()["token"])
 out = {"email": email, "cids": [new_rise(h, "TEST it19 Rise A"), new_rise(h, "TEST it19 Rise B")]}
 Path("/tmp/it19_b.json").write_text(json.dumps(out))

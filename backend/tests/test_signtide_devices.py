@@ -123,6 +123,14 @@ def test_list_and_unlink_take_effect_at_once(db):
     assert run(devices.device_status(db, "")) is None
 
 
+def test_starts_are_limited_per_network_address(db):
+    for _ in range(devices.START_LIMIT):
+        assert run(devices.start_allowed(db, "203.0.113.5")) is True
+    assert run(devices.start_allowed(db, "203.0.113.5")) is False
+    assert run(devices.start_allowed(db, "203.0.113.6")) is True
+    assert "203.0.113.5" not in str(run(db.signtide_rate.find_one({})))
+
+
 def test_device_name_is_cleaned(db):
     run(devices.start_link(db, "A\x00B\n" + "x" * 200, None))
     row = run(db.signtide_device_links.find_one({}))
