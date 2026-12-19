@@ -6,11 +6,13 @@ mailer(to, subject, html, kind) -> awaitable
 import html as _html
 import logging
 import os
+from datetime import timedelta
 
 from . import passwords, tokens
 
 logger = logging.getLogger("signtide")
 CLIENTS = {"web", "studio", "mobile", "windows"}
+EMAIL_COOLDOWN = timedelta(seconds=60)
 
 
 def require_verified() -> bool:
@@ -33,6 +35,8 @@ async def _send_link(db, mailer, user: dict, purpose: str) -> bool:
     if not base or not user.get("email"):
         logger.warning("signtide: %s email not sent (SIGNTIDE_PUBLIC_URL unset or no email)", purpose)
         return False
+    if await tokens.email_token_issued_within(db, user["user_id"], purpose, EMAIL_COOLDOWN):
+        return False  # one link email per purpose per minute, however often it is asked for
     token = await tokens.issue_email_token(db, user["user_id"], purpose)
     name = _html.escape(user.get("name") or "there")
     if purpose == "verify":

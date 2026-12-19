@@ -19,7 +19,7 @@ T!DEMarch Studios site. This step hardens the existing `/api/auth/*` routes and 
 ## Routes
 | Route | Body | Notes |
 | --- | --- | --- |
-| `POST /api/signtide/token/refresh` | `{refresh_token?}` | Returns `{token, refresh_token, user}` |
+| `POST /api/signtide/token/refresh` | `{refresh_token?}` | With a body token: returns `{token, refresh_token, user}`. With the cookie: sets both cookies and returns `{user}` |
 | `POST /api/signtide/signout` | `{refresh_token?}` | Revokes the session family |
 | `POST /api/signtide/email/verify` | `{token}` | |
 | `POST /api/signtide/email/resend` | `{email}` | Always `{ok:true}` |
@@ -33,6 +33,18 @@ T!DEMarch Studios site. This step hardens the existing `/api/auth/*` routes and 
 | `SIGNTIDE_PUBLIC_URL` | Base address for emailed links (`/verify`, `/reset`). If unset, no link email is sent. It is never taken from request headers. |
 | `SIGNTIDE_REQUIRE_VERIFIED` | `1` blocks password sign-in until the email is confirmed. Defaults to `0` until the web and mobile clients have verify screens. |
 | `SIGNTIDE_REFRESH_DAYS` | Refresh session lifetime (default 30). |
+| `SIGNTIDE_ACCESS_MINUTES` | Access-token lifetime (default 10080, seven days). Set to `15` once every client refreshes silently; the web app does, the phone app does not yet. |
+
+## Web app
+The web app keeps no token in page storage. It relies on the httpOnly cookies, calls
+`/api/signtide/token/refresh` once when a request answers 401, and has `/verify` and `/reset`
+pages for the emailed links. Link emails are limited to one per purpose per minute.
+Google sign-in still goes through Emergent's hosted service (Ian, 19 December 2026:
+"proxy for now, own later").
+
+Before setting `SIGNTIDE_REQUIRE_VERIFIED=1`: set `SIGNTIDE_PUBLIC_URL` to the web app's
+address and confirm a verification email arrives. Accounts made before this change are
+unconfirmed; they are asked to confirm at their next sign-in and can have the link sent again there.
 
 ## Tests
 `python -m pytest -n 0 tests/test_signtide_core.py` uses an in-memory Mongo

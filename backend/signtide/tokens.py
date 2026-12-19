@@ -103,6 +103,12 @@ async def issue_email_token(db, user_id: str, purpose: str) -> str:
     return token
 
 
+async def email_token_issued_within(db, user_id: str, purpose: str, window: timedelta) -> bool:
+    since = (_now() - window).isoformat()
+    return bool(await db.signtide_email_tokens.find_one(
+        {"user_id": user_id, "purpose": purpose, "created_at": {"$gt": since}}))
+
+
 async def consume_email_token(db, token: str, purpose: str):
     """Mark a token used and return its user_id, or None if invalid/expired/used."""
     now = _now()

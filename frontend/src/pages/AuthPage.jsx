@@ -97,10 +97,26 @@ const AuthCard = () => {
     setBusy(true);
     try {
       const { data } = await api.post(mode === "login" ? "/auth/login" : "/auth/register", form);
+      if (data.verification_required) { setMode("confirm"); return; }
       signIn(data);
       navigate(returnTo);
     } catch (err) {
-      toast.error(errMsg(err, "Could not sign in"));
+      if (mode === "login" && err?.response?.status === 403) setMode("confirm");
+      else toast.error(errMsg(err, "Could not sign in"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Both answers are the same whether or not the address has an account.
+  const sendLink = (path, done) => async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await api.post(path, { email: form.email });
+      done();
+    } catch (err) {
+      toast.error(errMsg(err, "Could not send the email"));
     } finally {
       setBusy(false);
     }
@@ -124,6 +140,51 @@ const AuthCard = () => {
     );
   }
 
+  if (mode === "confirm" || mode === "reset-sent") {
+    const confirm = mode === "confirm";
+    return (
+      <motion.div key={mode} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}
+        className={`${glass} space-y-5`} data-testid={confirm ? "auth-confirm-card" : "auth-reset-sent-card"}>
+        <Brand />
+        <h2 className="font-heading text-3xl text-parchment" data-testid="auth-notice-title">Check your email</h2>
+        <p className="text-sm text-ash leading-relaxed" data-testid="auth-notice-text">
+          {confirm
+            ? `We sent a link to ${form.email}. Open it to confirm your address, then sign in.`
+            : `If ${form.email} has an account, a link to choose a new password is on its way. It works for 30 minutes.`}
+        </p>
+        <p className="text-xs text-dust">We never ask for your password by email.</p>
+        {confirm && (
+          <Button type="button" variant="outline" disabled={busy} onClick={sendLink("/signtide/email/resend", () => toast.success("If that address still needs confirming, a new link is on its way."))}
+            className="w-full h-11 bg-white/5 border-white/15 hover:border-gold/60 hover:bg-white/10" data-testid="auth-resend-button">
+            {busy ? "Please wait…" : "Send the link again"}
+          </Button>
+        )}
+        <button type="button" onClick={() => setMode("login")} className="text-sm text-ash hover:text-gold transition-colors" data-testid="auth-notice-signin-button">
+          Back to sign in
+        </button>
+      </motion.div>
+    );
+  }
+
+  if (mode === "forgot") {
+    return (
+      <motion.form key="forgot" onSubmit={sendLink("/signtide/password/forgot", () => setMode("reset-sent"))} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}
+        className={`${glass} space-y-5`} data-testid="auth-forgot-form">
+        <button type="button" onClick={() => setMode("login")} className="flex items-center gap-1 text-xs text-ash hover:text-gold transition-colors" data-testid="auth-forgot-back-button">
+          <ArrowLeft size={13} /> Back
+        </button>
+        <Brand />
+        <h2 className="font-heading text-3xl text-parchment" data-testid="auth-forgot-title">Forgot your password?</h2>
+        <p className="text-sm text-ash leading-relaxed">Enter your email and we will send a link to choose a new one.</p>
+        <Input type="email" required autoComplete="username" placeholder="Email" value={form.email} onChange={set("email")}
+          className="h-11 bg-void/60 border-white/10" data-testid="auth-forgot-email-input" />
+        <Button type="submit" disabled={busy} className="w-full h-11 font-heading tracking-widest active:scale-[0.98] transition-transform" data-testid="auth-forgot-submit-button">
+          {busy ? "Please wait…" : "Send the link"}
+        </Button>
+      </motion.form>
+    );
+  }
+
   return (
     <motion.form key={mode} onSubmit={submit} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}
       className={`${glass} space-y-5`} data-testid="auth-form">
@@ -141,11 +202,16 @@ const AuthCard = () => {
       {mode === "register" && <Input placeholder="Name" value={form.name} onChange={set("name")} className="h-11 bg-void/60 border-white/10" data-testid="auth-name-input" />}
       <Input type={mode === "login" ? "text" : "email"} required autoComplete="username" placeholder={mode === "login" ? "Email or username" : "Email"}
         value={form.email} onChange={set("email")} className="h-11 bg-void/60 border-white/10" data-testid="auth-email-input" />
-      <Input type="password" required minLength={mode === "register" ? 6 : undefined} placeholder="Password" value={form.password} onChange={set("password")}
+      <Input type="password" required minLength={mode === "register" ? 8 : undefined} placeholder="Password" value={form.password} onChange={set("password")}
         className="h-11 bg-void/60 border-white/10" data-testid="auth-password-input" />
       <Button type="submit" disabled={busy} className="w-full h-11 font-heading tracking-widest active:scale-[0.98] transition-transform" data-testid="auth-submit-button">
         {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
       </Button>
+      {mode === "login" && (
+        <button type="button" onClick={() => setMode("forgot")} className="block text-sm text-ash hover:text-gold transition-colors" data-testid="auth-forgot-link">
+          Forgot your password?
+        </button>
+      )}
       {mode === "register" && <LegalLinks prefix="signup" lead="By creating an account you agree to the " />}
       <button type="button" onClick={() => setMode(mode === "login" ? "register" : "login")} className="text-sm text-ash hover:text-gold transition-colors" data-testid="auth-switch-mode-button">
         {mode === "login" ? "New here? Create an account" : "Already have an account? Sign in"}

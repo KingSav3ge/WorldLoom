@@ -133,14 +133,14 @@ async def register(body: RegisterIn, request: Request, response: Response):
     user, token = await auth.register_user(body.email, body.password, body.name)
     if token is None:  # SIGNTIDE_REQUIRE_VERIFIED: sign in after confirming the email
         return {"user": user, "token": None, "verification_required": True}
-    _set_cookie(response, "access_token", token)
+    auth.set_access_cookie(response, token)
     return {"user": user, "token": token, **await _start_signtide(request, response, user)}
 
 
 @api.post("/auth/login")
 async def login(body: LoginIn, request: Request, response: Response):
     user, token = await auth.login_user(body.email, body.password)
-    _set_cookie(response, "access_token", token)
+    auth.set_access_cookie(response, token)
     return {"user": user, "token": token, **await _start_signtide(request, response, user)}
 
 

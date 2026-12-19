@@ -63,7 +63,10 @@ async def refresh(request: Request, response: Response, body: RefreshIn = Refres
         raise HTTPException(status_code=401, detail="Session expired. Please sign in again.")
     access = auth.create_access_token(user_id, user.get("email") or "")
     if body.refresh_token is None:
+        # Browser: both tokens stay in httpOnly cookies, out of reach of page scripts.
         set_refresh_cookie(response, new_refresh)
+        auth.set_access_cookie(response, access)
+        return {"user": auth._public_user(user)}
     return {"token": access, "refresh_token": new_refresh, "user": auth._public_user(user)}
 
 

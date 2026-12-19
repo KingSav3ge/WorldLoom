@@ -30,10 +30,21 @@ def verify_password(plain: str, hashed: str) -> bool:
     return st_passwords.verify(plain, hashed)[0]
 
 
+def access_ttl() -> timedelta:
+    """Access-token lifetime. Stays at 7 days until every client refreshes silently;
+    set SIGNTIDE_ACCESS_MINUTES=15 once the phone app does too."""
+    return timedelta(minutes=int(os.environ.get("SIGNTIDE_ACCESS_MINUTES", str(7 * 24 * 60))))
+
+
 def create_access_token(user_id: str, email: str) -> str:
     payload = {"sub": user_id, "email": email, "type": "access",
-               "exp": datetime.now(timezone.utc) + timedelta(days=7)}
+               "exp": datetime.now(timezone.utc) + access_ttl()}
     return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+def set_access_cookie(response, token: str) -> None:
+    response.set_cookie("access_token", token, httponly=True, secure=True, samesite="lax",
+                        max_age=int(access_ttl().total_seconds()), path="/")
 
 
 def _public_user(doc: dict) -> dict:
