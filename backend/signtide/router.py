@@ -8,7 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from . import service, tokens
+from . import keys, service, tokens
 
 router = APIRouter(prefix="/api/signtide", tags=["signtide"])
 REFRESH_COOKIE = "signtide_refresh"
@@ -75,6 +75,12 @@ async def signout(request: Request, response: Response, body: RefreshIn = Refres
     await tokens.revoke(_db(), _presented(request, body.refresh_token))
     response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
     return {"ok": True}
+
+
+@router.get("/jwks.json")
+async def jwks():
+    """Public keys for checking access tokens. Empty until SIGNTIDE_SIGNING_KEY is set."""
+    return keys.jwks()
 
 
 @router.get("/sessions")

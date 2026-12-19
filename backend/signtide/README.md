@@ -29,7 +29,9 @@ T!DEMarch Studios site. This step hardens the existing `/api/auth/*` routes and 
 ## Environment (never committed)
 | Variable | Purpose |
 | --- | --- |
-| `JWT_SECRET` | Access-token signing key. Already required; moves to asymmetric keys and JWKS in a later step. |
+| `JWT_SECRET` | Signs access tokens (HS256) while no signing key is set, and still checks older tokens afterwards. Also used for unsubscribe links. |
+| `SIGNTIDE_SIGNING_KEY` | EC P-256 private key in PEM (a one-line value with `\n` is accepted). When set, access tokens are signed ES256 and the public key is published at `/api/signtide/jwks.json`. Make one with `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256`. |
+| `SIGNTIDE_ISSUER` | Optional `iss` claim for access tokens, for example the account server's address. |
 | `SIGNTIDE_PUBLIC_URL` | Base address for emailed links (`/verify`, `/reset`). If unset, no link email is sent. It is never taken from request headers. |
 | `SIGNTIDE_REQUIRE_VERIFIED` | `1` blocks password sign-in until the email is confirmed. Defaults to `0` until the web and mobile clients have verify screens. |
 | `SIGNTIDE_REFRESH_DAYS` | Refresh session lifetime (default 30). |
@@ -56,6 +58,14 @@ Signing out everywhere, and a password reset, raise the account's `token_version
 carry the version they were issued under (`ver`), so tokens already handed out stop working at
 once, not when they expire. Tokens issued before this change count as version 0.
 
+## Checking a token from another service
+Once `SIGNTIDE_SIGNING_KEY` is set, another backend (the studio site) can check an access token
+with the published key alone: fetch `/api/signtide/jwks.json`, pick the key whose `kid` matches
+the token's header, verify ES256, and check `exp` (and `iss` if set). The token does not show
+whether the account has since signed out everywhere; for that, ask `/api/auth/me` with it.
+Setting the key signs nobody out. There is one signing key at a time: to replace it, expect
+ES256 tokens issued under the old key to stop working (players are refreshed or sign in again).
+
 ## Link this computer (Windows app)
 The account server's side of `WorldWard/device_link.py` on `main`, built to the calls and limits in
 `handoffs/emergent/batch-4/EMERGENT_NOTE_LINK_THIS_COMPUTER.md`.
@@ -77,5 +87,5 @@ The account server's side of `WorldWard/device_link.py` on `main`, built to the 
 - Signing out everywhere and a password reset leave computers linked; unlink them on the Settings page.
 
 ## Tests
-`python -m pytest -n 0 tests/test_signtide_core.py tests/test_signtide_devices.py tests/test_signtide_http.py`
+`python -m pytest -n 0 tests/test_signtide_core.py tests/test_signtide_devices.py tests/test_signtide_http.py tests/test_signtide_keys.py`
 uses an in-memory Mongo (`mongomock-motor`) and needs no server.

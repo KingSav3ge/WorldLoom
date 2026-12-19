@@ -9,15 +9,10 @@ import requests
 from fastapi import HTTPException, Request
 
 from db import db, now_iso, new_id
-from signtide import passwords as st_passwords, service as st_service
+from signtide import keys as st_keys, passwords as st_passwords, service as st_service
 
 logger = logging.getLogger("irgs.auth")
-JWT_ALGORITHM = "HS256"
 EMERGENT_SESSION_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
-
-
-def get_jwt_secret() -> str:
-    return os.environ["JWT_SECRET"]
 
 
 def hash_password(password: str) -> str:
@@ -40,7 +35,7 @@ def create_access_token(user_id: str, email: str, version: int = 0) -> str:
     """version is the account's token_version; signing out everywhere raises it."""
     payload = {"sub": user_id, "email": email, "type": "access", "ver": version,
                "exp": datetime.now(timezone.utc) + access_ttl()}
-    return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
+    return st_keys.encode(payload)
 
 
 def set_access_cookie(response, token: str) -> None:
@@ -172,7 +167,7 @@ async def get_current_user(request: Request) -> dict:
 
     # 1) try JWT
     try:
-        payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
+        payload = st_keys.decode(token)
         user = await _find_user(user_id=payload.get("sub"))
         if user and st_service.access_token_stands(user, payload.get("ver")):
             return _public_user(user)
