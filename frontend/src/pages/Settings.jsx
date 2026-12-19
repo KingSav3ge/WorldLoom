@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Compass, Home, LogOut, MonitorSmartphone } from "lucide-react";
+import { useState } from "react";
+import { Compass, Download, Home, LogOut, MonitorSmartphone } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -12,7 +14,26 @@ const STATUS = { not_started: "Not started yet", active: "On", skipped: "Skipped
 
 export default function Settings() {
   const qc = useQueryClient();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  const [deleting, setDeleting] = useState(false);
+  const [proof, setProof] = useState("");
+  const byEmail = user?.auth === "google"; // no password to ask for
+  const downloadData = async () => {
+    try {
+      const { data } = await api.get("/signtide/account/export");
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: "worldloom-my-data.json" });
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { toast.error(errMsg(e)); }
+  };
+  const deleteAccount = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post("/signtide/account/delete", byEmail ? { confirm_email: proof } : { password: proof });
+      await signOut();
+    } catch (err) { toast.error(errMsg(err, "Could not delete the account")); }
+  };
   const { data: sessions } = useQuery({ queryKey: ["signtide-sessions"], queryFn: () => api.get("/signtide/sessions").then((r) => r.data.sessions) });
   const { data: computers } = useQuery({ queryKey: ["signtide-devices"], queryFn: () => api.get("/devices").then((r) => r.data.devices) });
   const signOutEverywhere = async () => {
@@ -89,6 +110,30 @@ export default function Settings() {
             ))}
           </ul>
         ) : <p className="text-sm text-ash" data-testid="settings-computers-empty">{computers ? "No computer is linked yet." : "…"}</p>}
+      </section>
+      <section className="border border-line p-6 space-y-4" data-testid="settings-your-data">
+        <h2 className="font-heading text-base md:text-lg text-gold flex items-center gap-2"><Download size={16} /> Your data</h2>
+        <p className="text-sm text-ash">Download a copy of what WorldLoom holds about your account: your details, games, story results, purchases and sign-ins.</p>
+        <Button onClick={downloadData} variant="outline" className="border-line" data-testid="settings-download-data-button">Download my data</Button>
+        <div className="pt-4 border-t border-line space-y-3">
+          <p className="text-sm text-ash">
+            Deleting your account removes your name, email and password, ends every sign-in, unlinks your computers, closes your shared
+            storybooks and removes your games from WorldLoom. It cannot be undone. Records of purchases are kept without your name or
+            email, as the law requires. A plan that renews must be cancelled on the Billing page first.
+          </p>
+          {deleting ? (
+            <form onSubmit={deleteAccount} className="space-y-3 max-w-sm" data-testid="settings-delete-form">
+              <Input type={byEmail ? "email" : "password"} required autoComplete="off" value={proof} onChange={(e) => setProof(e.target.value)}
+                placeholder={byEmail ? "Type your account email to confirm" : "Your password, to confirm"} className="h-11 bg-void/60 border-white/10" data-testid="settings-delete-proof-input" />
+              <div className="flex gap-3">
+                <Button type="submit" variant="destructive" data-testid="settings-delete-confirm-button">Delete my account for good</Button>
+                <Button type="button" variant="outline" className="border-line" onClick={() => { setDeleting(false); setProof(""); }} data-testid="settings-delete-cancel-button">Keep my account</Button>
+              </div>
+            </form>
+          ) : (
+            <Button onClick={() => setDeleting(true)} variant="outline" className="border-line" data-testid="settings-delete-account-button">Delete my account…</Button>
+          )}
+        </div>
       </section>
     </div>
   );

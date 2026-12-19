@@ -8,7 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from . import keys, service, tokens
+from . import account, keys, service, tokens
 
 router = APIRouter(prefix="/api/signtide", tags=["signtide"])
 REFRESH_COOKIE = "signtide_refresh"
@@ -48,6 +48,11 @@ class EmailIn(BaseModel):
 class ResetIn(BaseModel):
     token: str
     new_password: str
+
+
+class DeleteIn(BaseModel):
+    password: Optional[str] = None
+    confirm_email: Optional[str] = None
 
 
 @router.post("/token/refresh")
@@ -95,6 +100,31 @@ async def signout_everywhere(request: Request, response: Response):
     import auth
     user = await auth.get_current_user(request)
     await service.sign_out_everywhere(_db(), user["user_id"], "signout_everywhere")
+    response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
+    response.delete_cookie("access_token", path="/", secure=True, samesite="lax")
+    response.delete_cookie("session_token", path="/", secure=True, samesite="lax")
+    return {"ok": True}
+
+
+@router.get("/account/export")
+async def account_export(request: Request, response: Response):
+    import auth
+    user = await auth.get_current_user(request)
+    response.headers["Content-Disposition"] = 'attachment; filename="worldloom-my-data.json"'
+    response.headers["Cache-Control"] = "no-store"
+    return await account.export_account(_db(), user["user_id"])
+
+
+@router.post("/account/delete")
+async def account_delete(body: DeleteIn, request: Request, response: Response):
+    import auth
+    user = await _db().users.find_one({"user_id": (await auth.get_current_user(request))["user_id"]}, {"_id": 0})
+    if not account.confirmed(user, body.password, body.confirm_email):
+        raise HTTPException(status_code=403, detail="That did not match this account. Nothing was deleted.")
+    blocker = await account.deletion_blocker(_db(), user)
+    if blocker:
+        raise HTTPException(status_code=409, detail=blocker)
+    await account.delete_account(_db(), user)
     response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
     response.delete_cookie("access_token", path="/", secure=True, samesite="lax")
     response.delete_cookie("session_token", path="/", secure=True, samesite="lax")

@@ -134,6 +134,8 @@ async def send_email(*, to: str, subject: str, html: str, kind: str = "email", r
                      email_id: Optional[str] = None) -> Optional[str]:
     """Send one email. Retries a 429 with backoff, and records every outcome (with its content, for resends) in `email_log`."""
     _assert_safe_email(subject, html)
+    if "@" not in (to or ""):  # a deleted account has no address; nothing is sent or logged
+        return None
     payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
         payload["contact_email"] = EMAIL_REPLY_TO

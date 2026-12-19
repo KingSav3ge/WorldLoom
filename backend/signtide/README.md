@@ -61,6 +61,26 @@ Signing out everywhere, and a password reset, raise the account's `token_version
 carry the version they were issued under (`ver`), so tokens already handed out stop working at
 once, not when they expire. Tokens issued before this change count as version 0.
 
+## Your data and deleting the account
+| Route | Notes |
+| --- | --- |
+| `GET /api/signtide/account/export` | A JSON file of what this server holds for the account: details, sign-ins, linked computers, games, story results (first 5,000), purchases, gifts bought, wishlist, shares, follows, file records, emails sent (subject and date, not the body). No password hash or token. |
+| `POST /api/signtide/account/delete` | `{password}`, or `{confirm_email}` for an account with no password (Google). |
+
+Deleting follows the app's no-hard-delete rule. The account record is replaced by a stub
+(`email: "deleted:<user_id>"`, name "Deleted player", `deleted_at`), so the address can be used
+for a new account. Every sign-in ends at once, computers are unlinked, shares are closed, games
+are marked deleted, and the address and body are wiped from the email log. Kept: orders, payments,
+plans and gifts (they carry the account id only).
+
+Deletion is refused (409) for the admin account, for an account with a creator payout record,
+and while a Stripe plan is still renewing.
+
+Not done by this call, and worth knowing before public sign-ups:
+- The engine's saved-game files stay on the host (the app's own "delete forever" leaves them too).
+- The Stripe customer record stays at Stripe. Remove it in the Stripe dashboard on request.
+- Pictures and clips already in object storage are not removed.
+
 ## Checking a token from another service
 Once `SIGNTIDE_SIGNING_KEY` is set, another backend (the studio site) can check an access token
 with the published key alone: fetch `/api/signtide/jwks.json`, pick the key whose `kid` matches
@@ -91,5 +111,5 @@ The account server's side of `WorldWard/device_link.py` on `main`, built to the 
 - Signing out everywhere and a password reset leave computers linked; unlink them on the Settings page.
 
 ## Tests
-`python -m pytest -n 0 tests/test_signtide_core.py tests/test_signtide_devices.py tests/test_signtide_http.py tests/test_signtide_keys.py`
+`python -m pytest -n 0 tests/test_signtide_core.py tests/test_signtide_devices.py tests/test_signtide_http.py tests/test_signtide_keys.py tests/test_signtide_account.py`
 uses an in-memory Mongo (`mongomock-motor`) and needs no server.

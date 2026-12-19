@@ -132,6 +132,21 @@ def test_jwks_route_and_es256_sign_in(ctx, monkeypatch):
     assert browser().get("/api/signtide/sessions").status_code == 200  # new ES256 token accepted
 
 
+def test_export_and_delete_over_http(ctx):
+    app, browser = ctx
+    here, there = browser(), browser()
+    r = here.get("/api/signtide/account/export")
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    assert r.json()["account"]["email"] == "a@example.com" and len(r.json()["sign_ins"]) == 2
+    assert TestClient(app, base_url="https://testserver").get("/api/signtide/account/export").status_code == 401
+    # This stand-in account has no password, so it confirms by typing its email, as a Google account does.
+    assert here.post("/api/signtide/account/delete", json={"confirm_email": "someone@else.example"}).status_code == 403
+    assert here.get("/api/signtide/sessions").status_code == 200           # nothing was deleted
+    assert here.post("/api/signtide/account/delete", json={"confirm_email": "a@example.com"}).status_code == 200
+    assert there.get("/api/signtide/sessions").status_code == 401            # every sign-in ended at once
+    assert there.post("/api/signtide/token/refresh", json={}).status_code == 401
+
+
 def test_link_start_answers_429_after_the_limit(ctx):
     app, _ = ctx
     computer = TestClient(app, base_url="https://testserver")
