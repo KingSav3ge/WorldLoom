@@ -25,6 +25,7 @@ import AdminEmailLog from "@/pages/AdminEmailLog";
 import Settings from "@/pages/Settings";
 import VerifyEmail from "@/pages/VerifyEmail";
 import ResetPassword from "@/pages/ResetPassword";
+import LinkComputer from "@/pages/LinkComputer";
 
 function AppRouter() {
   const location = useLocation();
@@ -51,6 +52,7 @@ function AppRouter() {
         <Route path="/admin/narration" element={<AdminNarration />} />
         <Route path="/admin/email-log" element={<AdminEmailLog />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/link" element={<LinkComputer />} />
         <Route path="/creator" element={<Creator />} />
         <Route path="/marketplace" element={<Marketplace />} />
       </Route>

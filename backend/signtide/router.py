@@ -61,7 +61,7 @@ async def refresh(request: Request, response: Response, body: RefreshIn = Refres
     user = await _db().users.find_one({"user_id": user_id}, {"_id": 0})
     if not user:
         raise HTTPException(status_code=401, detail="Session expired. Please sign in again.")
-    access = auth.create_access_token(user_id, user.get("email") or "")
+    access = auth.create_access_token(user_id, user.get("email") or "", user.get("token_version", 0))
     if body.refresh_token is None:
         # Browser: both tokens stay in httpOnly cookies, out of reach of page scripts.
         set_refresh_cookie(response, new_refresh)
@@ -74,6 +74,24 @@ async def refresh(request: Request, response: Response, body: RefreshIn = Refres
 async def signout(request: Request, response: Response, body: RefreshIn = RefreshIn()):
     await tokens.revoke(_db(), _presented(request, body.refresh_token))
     response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
+    return {"ok": True}
+
+
+@router.get("/sessions")
+async def sessions(request: Request):
+    import auth
+    user = await auth.get_current_user(request)
+    return {"sessions": await tokens.list_sessions(_db(), user["user_id"], request.cookies.get(REFRESH_COOKIE, ""))}
+
+
+@router.post("/signout-everywhere")
+async def signout_everywhere(request: Request, response: Response):
+    import auth
+    user = await auth.get_current_user(request)
+    await service.sign_out_everywhere(_db(), user["user_id"], "signout_everywhere")
+    response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
+    response.delete_cookie("access_token", path="/", secure=True, samesite="lax")
+    response.delete_cookie("session_token", path="/", secure=True, samesite="lax")
     return {"ok": True}
 
 

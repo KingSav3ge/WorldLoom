@@ -95,9 +95,22 @@ async def reset_password(db, token: str, new_password: str):
         "password_hash": passwords.hash_password(new_password), "password_changed_at": now}})
     await db.users.update_one({"user_id": user_id, "email_verified_at": None},
                               {"$set": {"email_verified_at": now}})
-    await tokens.revoke_all(db, user_id, "password_reset")
-    await db.user_sessions.update_many({"user_id": user_id, "revoked_at": None}, {"$set": {"revoked_at": now}})
+    await sign_out_everywhere(db, user_id, "password_reset")
     return True, None
+
+
+async def sign_out_everywhere(db, user_id: str, reason: str) -> None:
+    """End every sign-in of the account, access tokens already handed out included.
+    Linked computers stay linked: their key is not a sign-in."""
+    await db.users.update_one({"user_id": user_id}, {"$inc": {"token_version": 1}})
+    await tokens.revoke_all(db, user_id, reason)
+    await db.user_sessions.update_many({"user_id": user_id, "revoked_at": None},
+                                       {"$set": {"revoked_at": tokens._now().isoformat()}})
+
+
+def access_token_stands(user: dict, version) -> bool:
+    """False for an access token issued before the account last signed out everywhere."""
+    return (version or 0) == user.get("token_version", 0)
 
 
 async def upgrade_hash_if_needed(db, user: dict, password: str, needs_rehash: bool) -> None:
