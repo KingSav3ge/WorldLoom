@@ -117,6 +117,21 @@ def test_link_a_computer_over_http(ctx):
     assert player.delete(f"/api/devices/{listed[0]['device_id']}").status_code == 404
 
 
+def test_jwks_route_and_es256_sign_in(ctx, monkeypatch):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    app, browser = ctx
+    plain = TestClient(app, base_url="https://testserver")
+    assert plain.get("/api/signtide/jwks.json").json() == {"keys": []}
+    old = browser()   # signed in with an HS256 token
+    key = ec.generate_private_key(ec.SECP256R1()).private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+    monkeypatch.setenv("SIGNTIDE_SIGNING_KEY", key)
+    assert len(plain.get("/api/signtide/jwks.json").json()["keys"]) == 1
+    assert old.get("/api/signtide/sessions").status_code == 200      # not signed out by the switch
+    assert browser().get("/api/signtide/sessions").status_code == 200  # new ES256 token accepted
+
+
 def test_link_start_without_public_address_is_503(ctx, monkeypatch):
     app, _ = ctx
     monkeypatch.delenv("SIGNTIDE_PUBLIC_URL")
