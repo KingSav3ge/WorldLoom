@@ -23,6 +23,8 @@ import AdminNarration from "@/pages/AdminNarration";
 import LegalPlaceholder from "@/pages/LegalPlaceholder";
 import AdminEmailLog from "@/pages/AdminEmailLog";
 import Settings from "@/pages/Settings";
+import VerifyEmail from "@/pages/VerifyEmail";
+import ResetPassword from "@/pages/ResetPassword";
 
 function AppRouter() {
   const location = useLocation();
@@ -30,6 +32,8 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<AuthPage />} />
+      <Route path="/verify" element={<VerifyEmail />} />
+      <Route path="/reset" element={<ResetPassword />} />
       <Route path="/story/:shareId" element={<Storybook />} />
       <Route path="/gift/:code" element={<GiftClaim />} />
       <Route path="/about" element={<About />} />

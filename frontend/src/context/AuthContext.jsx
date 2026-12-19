@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { api, TOKEN_KEY } from "@/lib/api";
+import { api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
 
 const AuthContext = createContext(null);
@@ -29,14 +29,10 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [checkAuth]);
 
-  const signIn = (data) => {
-    localStorage.setItem(TOKEN_KEY, data.token);
-    setUser(data.user);
-  };
+  const signIn = (data) => setUser(data.user);
 
   const signOut = async () => {
     try { await api.post("/auth/logout"); } catch { /* ignore */ }
-    localStorage.removeItem(TOKEN_KEY);
     queryClient.clear();
     setUser(null);
   };

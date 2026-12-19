@@ -124,7 +124,11 @@ def test_new_link_supersedes_old(db, monkeypatch):
     u = user(db)
     run(service.send_verification(db, mail, u))
     old = mail.token()
-    run(service.send_verification(db, mail, u))
+    assert run(service.send_verification(db, mail, u)) is False   # asked again within the minute
+    assert len(mail.sent) == 1
+    earlier = (datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat()
+    run(db.signtide_email_tokens.update_many({}, {"$set": {"created_at": earlier}}))
+    assert run(service.send_verification(db, mail, u)) is True
     assert run(service.verify_email(db, old)) is None
     assert run(service.verify_email(db, mail.token())) == "user_1"
 
