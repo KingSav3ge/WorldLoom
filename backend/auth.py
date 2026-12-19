@@ -36,8 +36,9 @@ def access_ttl() -> timedelta:
     return timedelta(minutes=int(os.environ.get("SIGNTIDE_ACCESS_MINUTES", str(7 * 24 * 60))))
 
 
-def create_access_token(user_id: str, email: str) -> str:
-    payload = {"sub": user_id, "email": email, "type": "access",
+def create_access_token(user_id: str, email: str, version: int = 0) -> str:
+    """version is the account's token_version; signing out everywhere raises it."""
+    payload = {"sub": user_id, "email": email, "type": "access", "ver": version,
                "exp": datetime.now(timezone.utc) + access_ttl()}
     return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
@@ -121,7 +122,8 @@ async def login_user(email: str, password: str):
     if (st_service.require_verified() and user.get("auth", "password") == "password"
             and user.get("role") != "admin" and not user.get("email_verified_at")):
         raise HTTPException(status_code=403, detail="Please confirm your email address first")
-    return _public_user(user), create_access_token(user["user_id"], user.get("email") or email)
+    return _public_user(user), create_access_token(user["user_id"], user.get("email") or email,
+                                                    user.get("token_version", 0))
 
 
 async def process_google_session(session_id: str):
@@ -172,7 +174,7 @@ async def get_current_user(request: Request) -> dict:
     try:
         payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
         user = await _find_user(user_id=payload.get("sub"))
-        if user:
+        if user and st_service.access_token_stands(user, payload.get("ver")):
             return _public_user(user)
     except jwt.InvalidTokenError:
         pass

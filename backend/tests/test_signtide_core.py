@@ -160,6 +160,7 @@ def test_reset_changes_password_and_signs_out_everywhere(db, monkeypatch):
     assert passwords.verify("N3w-passphrase", u["password_hash"])[0]
     assert u["email_verified_at"]
     assert run(tokens.rotate(db, session)) is None
+    assert service.access_token_stands(u, 0) is False and service.access_token_stands(u, 1) is True
     assert run(service.reset_password(db, tok, "An0ther-pass"))[0] is False
 
 
@@ -184,3 +185,19 @@ def test_client_of():
     assert service.client_of("Mobile") == "mobile"
     assert service.client_of("evil") == "web"
     assert service.client_of(None) == "web"
+
+
+# ---------------------------------------------------------------- sign-ins on the account
+def test_list_sessions_and_sign_out_everywhere(db):
+    u = user(db)
+    assert service.access_token_stands(u, 0) and service.access_token_stands(u, None)
+    t1 = run(tokens.create_session(db, "user_1", "web", "Firefox"))
+    run(tokens.create_session(db, "user_1", "mobile", "Phone"))
+    _, t1b = run(tokens.rotate(db, t1))
+    rows = run(tokens.list_sessions(db, "user_1", t1b))
+    assert len(rows) == 2 and [r["current"] for r in rows].count(True) == 1
+    assert "token_hash" not in rows[0] and t1b not in str(rows)
+    run(service.sign_out_everywhere(db, "user_1", "signout_everywhere"))
+    assert run(tokens.list_sessions(db, "user_1")) == []
+    assert run(tokens.rotate(db, t1b)) is None
+    assert service.access_token_stands(run(db.users.find_one({"user_id": "user_1"})), 0) is False

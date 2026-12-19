@@ -24,7 +24,7 @@ import emails
 import guide
 import people
 import engine_updates
-from signtide import router as signtide_router, service as signtide_service, tokens as signtide_tokens
+from signtide import devices as signtide_devices, router as signtide_router, service as signtide_service, tokens as signtide_tokens
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -432,6 +432,7 @@ app.include_router(people.router)
 app.include_router(engine_updates.router)
 app.include_router(engine_updates.cron)
 app.include_router(signtide_router.router)
+app.include_router(signtide_devices.router)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:
     # the app is served same-origin; cross-origin access exists only for an explicit allowlist

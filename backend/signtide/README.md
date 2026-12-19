@@ -46,6 +46,36 @@ Before setting `SIGNTIDE_REQUIRE_VERIFIED=1`: set `SIGNTIDE_PUBLIC_URL` to the w
 address and confirm a verification email arrives. Accounts made before this change are
 unconfirmed; they are asked to confirm at their next sign-in and can have the link sent again there.
 
+## Sign-ins on the account
+| Route | Notes |
+| --- | --- |
+| `GET /api/signtide/sessions` | The account's live sign-ins: client, device text, dates, and which one is this browser. No token. |
+| `POST /api/signtide/signout-everywhere` | Ends every sign-in, this one included. |
+
+Signing out everywhere, and a password reset, raise the account's `token_version`. Access tokens
+carry the version they were issued under (`ver`), so tokens already handed out stop working at
+once, not when they expire. Tokens issued before this change count as version 0.
+
+## Link this computer (Windows app)
+The account server's side of `WorldWard/device_link.py` on `main`, built to the calls and limits in
+`handoffs/emergent/batch-4/EMERGENT_NOTE_LINK_THIS_COMPUTER.md`.
+
+| Route | Who | Notes |
+| --- | --- | --- |
+| `POST /api/devices/link/start` | the app | `{device_name, app_edition}` → `{device_code, user_code, verify_url, expires_in: 600, interval: 5}`. 503 until `SIGNTIDE_PUBLIC_URL` is set. |
+| `POST /api/devices/link/poll` | the app | `{device_code}` → `{status: pending\|refused\|expired}`, or once only `{device_token, account: {user_id, name}}` |
+| `GET /api/devices/me` | the app, `Authorization: Bearer <device token>` | `{linked: true, account: {name}}`, or 401 once unlinked |
+| `GET /api/devices/link/{user_code}` | signed-in player | The computer's name, for the approval page (`/link?code=…` in the web app) |
+| `POST /api/devices/link/approve`, `/refuse` | signed-in player | `{user_code}` |
+| `GET /api/devices`, `DELETE /api/devices/{device_id}` | signed-in player | List and unlink; unlinking takes effect at once |
+
+- `verify_url` is built from `SIGNTIDE_PUBLIC_URL`, which must be the same address the Windows app
+  is given as its `server`, or the app refuses to show it.
+- The device token only answers `/api/devices/me`. It is not a sign-in and opens no account data.
+  Only digests of the device code and device token are stored.
+- An account may try 10 wrong codes per 10 minutes. `link/start` itself has no limit yet.
+- Signing out everywhere and a password reset leave computers linked; unlink them on the Settings page.
+
 ## Tests
-`python -m pytest -n 0 tests/test_signtide_core.py` uses an in-memory Mongo
-(`mongomock-motor`) and needs no server.
+`python -m pytest -n 0 tests/test_signtide_core.py tests/test_signtide_devices.py tests/test_signtide_http.py`
+uses an in-memory Mongo (`mongomock-motor`) and needs no server.

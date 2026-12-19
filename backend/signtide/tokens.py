@@ -87,6 +87,18 @@ async def revoke_all(db, user_id: str, reason: str) -> None:
         {"$set": {"revoked_at": _now().isoformat(), "revoked_reason": reason}})
 
 
+async def list_sessions(db, user_id: str, current_token: str = "") -> list:
+    """The account's live sign-ins, newest use first. No token or digest is returned."""
+    now, current = _now(), digest(current_token or "")
+    rows = await db.signtide_sessions.find(
+        {"user_id": user_id, "revoked_at": None, "rotated_at": None}, {"_id": 0}).to_list(500)
+    live = [r for r in rows if _aware(r["expires_at"]) > now]
+    return [{"session_id": r["session_id"], "client": r["client"], "device": r["device"],
+             "created_at": r["created_at"], "last_used_at": r["last_used_at"],
+             "current": r["token_hash"] == current}
+            for r in sorted(live, key=lambda r: r["last_used_at"], reverse=True)]
+
+
 # ---------------------------------------------------------------- email tokens
 async def issue_email_token(db, user_id: str, purpose: str) -> str:
     token = secrets.token_urlsafe(32)
