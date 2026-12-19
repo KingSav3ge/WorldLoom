@@ -24,6 +24,7 @@ import emails
 import guide
 import people
 import engine_updates
+from signtide import router as signtide_router, service as signtide_service, tokens as signtide_tokens
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -128,17 +129,30 @@ async def root():
 
 
 @api.post("/auth/register")
-async def register(body: RegisterIn, response: Response):
+async def register(body: RegisterIn, request: Request, response: Response):
     user, token = await auth.register_user(body.email, body.password, body.name)
+    if token is None:  # SIGNTIDE_REQUIRE_VERIFIED: sign in after confirming the email
+        return {"user": user, "token": None, "verification_required": True}
     _set_cookie(response, "access_token", token)
-    return {"user": user, "token": token}
+    return {"user": user, "token": token, **await _start_signtide(request, response, user)}
 
 
 @api.post("/auth/login")
-async def login(body: LoginIn, response: Response):
+async def login(body: LoginIn, request: Request, response: Response):
     user, token = await auth.login_user(body.email, body.password)
     _set_cookie(response, "access_token", token)
-    return {"user": user, "token": token}
+    return {"user": user, "token": token, **await _start_signtide(request, response, user)}
+
+
+async def _start_signtide(request: Request, response: Response, user: dict) -> dict:
+    """Open a S!gnT!de refresh session. Browsers get an httpOnly cookie; apps get the token."""
+    client = signtide_service.client_of(request.headers.get("X-SignTide-Client"))
+    refresh = await signtide_tokens.create_session(db, user["user_id"], client,
+                                                   request.headers.get("User-Agent", ""))
+    if client in ("web", "studio"):
+        signtide_router.set_refresh_cookie(response, refresh)
+        return {}
+    return {"refresh_token": refresh}
 
 
 @api.post("/auth/google/session")
@@ -158,6 +172,8 @@ async def logout(request: Request, response: Response):
     token = request.cookies.get("session_token")
     if token:
         await db.user_sessions.update_one({"session_token": token}, {"$set": {"revoked_at": now_iso()}})  # soft delete
+    await signtide_tokens.revoke(db, request.cookies.get(signtide_router.REFRESH_COOKIE, ""))
+    response.delete_cookie(signtide_router.REFRESH_COOKIE, path="/api/signtide")
     response.delete_cookie("access_token", path="/", secure=True, samesite="lax")
     response.delete_cookie("session_token", path="/", secure=True, samesite="lax")
     return {"ok": True}
@@ -415,6 +431,7 @@ app.include_router(guide.router)
 app.include_router(people.router)
 app.include_router(engine_updates.router)
 app.include_router(engine_updates.cron)
+app.include_router(signtide_router.router)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:
     # the app is served same-origin; cross-origin access exists only for an explicit allowlist

@@ -1,0 +1,101 @@
+"""HTTP routes for S!gnT!de: /api/signtide/*.
+
+Refresh tokens travel in the httpOnly cookie "signtide_refresh" (web, studio) or
+in the JSON body (mobile, windows), never in a URL.
+"""
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel
+
+from . import service, tokens
+
+router = APIRouter(prefix="/api/signtide", tags=["signtide"])
+REFRESH_COOKIE = "signtide_refresh"
+
+
+def _db():
+    from db import db  # late import: keeps the package importable in tests
+    return db
+
+
+async def _mailer(to, subject, html, kind):
+    import emails
+    await emails.send_email(to=to, subject=subject, html=html, kind=kind)
+
+
+def set_refresh_cookie(response: Response, token: str) -> None:
+    response.set_cookie(REFRESH_COOKIE, token, httponly=True, secure=True, samesite="lax",
+                        max_age=tokens.REFRESH_DAYS * 24 * 3600, path="/api/signtide")
+
+
+def _presented(request: Request, body_token: Optional[str]) -> str:
+    return body_token or request.cookies.get(REFRESH_COOKIE) or ""
+
+
+class RefreshIn(BaseModel):
+    refresh_token: Optional[str] = None
+
+
+class TokenIn(BaseModel):
+    token: str
+
+
+class EmailIn(BaseModel):
+    email: str
+
+
+class ResetIn(BaseModel):
+    token: str
+    new_password: str
+
+
+@router.post("/token/refresh")
+async def refresh(request: Request, response: Response, body: RefreshIn = RefreshIn()):
+    import auth
+    result = await tokens.rotate(_db(), _presented(request, body.refresh_token))
+    if not result:
+        response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
+        raise HTTPException(status_code=401, detail="Session expired. Please sign in again.")
+    user_id, new_refresh = result
+    user = await _db().users.find_one({"user_id": user_id}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="Session expired. Please sign in again.")
+    access = auth.create_access_token(user_id, user.get("email") or "")
+    if body.refresh_token is None:
+        set_refresh_cookie(response, new_refresh)
+    return {"token": access, "refresh_token": new_refresh, "user": auth._public_user(user)}
+
+
+@router.post("/signout")
+async def signout(request: Request, response: Response, body: RefreshIn = RefreshIn()):
+    await tokens.revoke(_db(), _presented(request, body.refresh_token))
+    response.delete_cookie(REFRESH_COOKIE, path="/api/signtide")
+    return {"ok": True}
+
+
+@router.post("/email/verify")
+async def verify_email(body: TokenIn):
+    if not await service.verify_email(_db(), body.token):
+        raise HTTPException(status_code=400, detail="This link is invalid or has expired")
+    return {"ok": True}
+
+
+@router.post("/email/resend")
+async def resend(body: EmailIn):
+    await service.resend_verification(_db(), _mailer, body.email)
+    return {"ok": True}  # same answer whether or not the address has an account
+
+
+@router.post("/password/forgot")
+async def forgot(body: EmailIn):
+    await service.request_password_reset(_db(), _mailer, body.email)
+    return {"ok": True}
+
+
+@router.post("/password/reset")
+async def reset(body: ResetIn):
+    ok, err = await service.reset_password(_db(), body.token, body.new_password)
+    if not ok:
+        raise HTTPException(status_code=400, detail=err)
+    return {"ok": True}

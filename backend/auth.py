@@ -2,7 +2,6 @@
 import os
 import re
 import jwt
-import bcrypt
 import logging
 from datetime import datetime, timezone, timedelta
 
@@ -10,6 +9,7 @@ import requests
 from fastapi import HTTPException, Request
 
 from db import db, now_iso, new_id
+from signtide import passwords as st_passwords, service as st_service
 
 logger = logging.getLogger("irgs.auth")
 JWT_ALGORITHM = "HS256"
@@ -21,14 +21,13 @@ def get_jwt_secret() -> str:
 
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    """S!gnT!de: argon2id for every new hash."""
+    return st_passwords.hash_password(password)
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    try:
-        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
-    except Exception:
-        return False
+    """Accepts argon2id and legacy bcrypt hashes."""
+    return st_passwords.verify(plain, hashed)[0]
 
 
 def create_access_token(user_id: str, email: str) -> str:
@@ -42,6 +41,7 @@ def _public_user(doc: dict) -> dict:
         "user_id": doc["user_id"], "email": doc.get("email"), "name": doc.get("name"),
         "picture": doc.get("picture"), "role": doc.get("role", "player"),
         "auth": doc.get("auth", "password"),
+        "email_verified": bool(doc.get("email_verified_at")) or doc.get("auth") == "google",
     }
 
 
@@ -61,17 +61,25 @@ async def register_user(email: str, password: str, name: str):
         raise HTTPException(status_code=400, detail="Email and password are required")
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(status_code=400, detail="Please enter a valid email address")
-    if len(password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    policy = st_passwords.policy_error(password)
+    if policy:
+        raise HTTPException(status_code=400, detail=policy)
     if await _find_user(email=email):
         raise HTTPException(status_code=400, detail="An account with this email already exists")
     user_id = new_id("user")
     doc = {
         "user_id": user_id, "email": email, "name": name or email.split("@")[0],
         "password_hash": hash_password(password), "role": "player", "auth": "password",
-        "picture": None, "created_at": now_iso(),
+        "picture": None, "created_at": now_iso(), "email_verified_at": None,
     }
     await db.users.insert_one(doc)
+    try:
+        import emails
+        await st_service.send_verification(db, lambda to, s, h, k: emails.send_email(to=to, subject=s, html=h, kind=k), doc)
+    except Exception as e:  # registration must not fail because mail is down
+        logger.error(f"signtide verification email failed: {e}")
+    if st_service.require_verified():
+        return _public_user(doc), None
     return _public_user(doc), create_access_token(user_id, email)
 
 
@@ -86,7 +94,8 @@ async def login_user(email: str, password: str):
         if locked_until and datetime.fromisoformat(locked_until) > datetime.now(timezone.utc):
             raise HTTPException(status_code=429, detail="Too many attempts. Try again in a few minutes.")
     user = await _find_user(email=email) if "@" in email else await _find_user(username=email)
-    if not user or not verify_password(password, user.get("password_hash", "")):
+    ok, needs_rehash = st_passwords.verify(password, (user or {}).get("password_hash", ""))
+    if not ok:
         new_count = attempts.get("count", 0) + 1
         await db.login_attempts.update_one(
             {"identifier": identifier},
@@ -97,6 +106,10 @@ async def login_user(email: str, password: str):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     # Soft reset (no hard deletes): the record stays, its count goes back to zero.
     await db.login_attempts.update_one({"identifier": identifier}, {"$set": {"count": 0, "locked_until": None, "cleared_at": now_iso()}})
+    await st_service.upgrade_hash_if_needed(db, user, password, needs_rehash)
+    if (st_service.require_verified() and user.get("auth", "password") == "password"
+            and user.get("role") != "admin" and not user.get("email_verified_at")):
+        raise HTTPException(status_code=403, detail="Please confirm your email address first")
     return _public_user(user), create_access_token(user["user_id"], user.get("email") or email)
 
 
