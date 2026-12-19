@@ -113,7 +113,8 @@ export default function SignIn() {
           )}
           <Field label={mode === "login" ? "Email or username" : "Email"} value={email} onChangeText={setEmail} placeholder={mode === "login" ? "you@example.com" : "you@example.com"}
             autoCapitalize="none" autoCorrect={false} keyboardType={mode === "login" ? "default" : "email-address"} textContentType="username" testID="auth-email-input" />
-          <Field label="Password" value={password} onChangeText={setPassword} placeholder={mode === "register" ? "At least 8 characters" : "Your password"}
+          <Field label="Password" value={password} onChangeText={setPassword} placeholder="Your password"
+            hint={mode === "register" ? "At least 10 characters with a number and a symbol, or 8 with two numbers and two symbols." : undefined}
             secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={submit} testID="auth-password-input" />
           {!!error && <Text style={s.error} testID="auth-error">{error}</Text>}
           <Btn title={mode === "login" ? "Enter the Library" : "Create account"} onPress={submit} loading={busy} testID="auth-submit-button" full />
