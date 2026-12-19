@@ -3,18 +3,72 @@ import { storage } from "@/src/utils/storage";
 export const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 const BASE = `${BACKEND_URL}/api`;
 export const TOKEN_KEY = "auth_token";
+const REFRESH_KEY = "refresh_token";
 
 let token: string | null = null;
+let refreshToken: string | null = null;
 
-export async function loadToken() {
+// True when the phone holds a sign-in; the access token may have run out, the refresh token renews it.
+export async function loadTokens() {
   token = (await storage.secureGet(TOKEN_KEY, null)) as string | null;
-  return token;
+  refreshToken = (await storage.secureGet(REFRESH_KEY, null)) as string | null;
+  return !!(token || refreshToken);
 }
 
-export async function saveToken(t: string | null) {
-  token = t;
-  if (t) await storage.secureSet(TOKEN_KEY, t);
+export async function saveTokens(access: string | null, refresh: string | null) {
+  token = access;
+  refreshToken = refresh;
+  if (access) await storage.secureSet(TOKEN_KEY, access);
   else await storage.secureRemove(TOKEN_KEY);
+  if (refresh) await storage.secureSet(REFRESH_KEY, refresh);
+  else await storage.secureRemove(REFRESH_KEY);
+}
+
+export const currentRefreshToken = () => refreshToken;
+
+// S!gnT!de: this header makes sign-in answer with a refresh token in the body (browsers get a cookie instead).
+const authHeaders = () => ({ "X-SignTide-Client": "mobile", ...(token ? { Authorization: `Bearer ${token}` } : {}) });
+
+let refreshing: Promise<boolean> | null = null;
+
+// A refresh token works once, so every request that meets a 401 waits on the same exchange.
+function refreshSession(): Promise<boolean> {
+  if (!refreshToken) return Promise.resolve(false);
+  refreshing ??= (async () => {
+    try {
+      const res = await fetch(`${BASE}/signtide/token/refresh`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      if (res.status === 401) await saveTokens(null, null);
+      if (!res.ok) return false;
+      const data = await res.json();
+      await saveTokens(data.token, data.refresh_token);
+      return true;
+    } catch {
+      return false; // offline: keep the sign-in and let the request report "no reply"
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+// One request, renewed and sent again once if the access token has run out.
+async function send(path: string, init: () => RequestInit, timeout: number): Promise<Response> {
+  const once = async () => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      return await fetch(`${BASE}${path}`, { ...init(), signal: ctrl.signal });
+    } catch {
+      throw new ApiError("No reply from the server. Check your connection and try again.", 0);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const res = await once();
+  const signingIn = /^\/(auth\/(login|register)|signtide\/)/.test(path);
+  return res.status === 401 && !signingIn && (await refreshSession()) ? once() : res;
 }
 
 export class ApiError extends Error {
@@ -32,21 +86,11 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const qs = params
     ? "?" + Object.entries(params).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")
     : "";
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeout);
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}${path}${qs}`, {
-      method,
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: ctrl.signal,
-    });
-  } catch {
-    throw new ApiError("No reply from the server. Check your connection and try again.", 0);
-  } finally {
-    clearTimeout(timer);
-  }
+  const res = await send(`${path}${qs}`, () => ({
+    method,
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }), timeout);
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const d = data?.detail;
@@ -58,16 +102,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
 
 // Multipart upload (for example a voice recording); the browser or RN sets the boundary header.
 export async function upload<T = any>(path: string, form: FormData, timeout = 90000): Promise<T> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeout);
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form, signal: ctrl.signal });
-  } catch {
-    throw new ApiError("No reply from the server. Check your connection and try again.", 0);
-  } finally {
-    clearTimeout(timer);
-  }
+  const res = await send(path, () => ({ method: "POST", headers: authHeaders(), body: form }), timeout);
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(typeof data?.detail === "string" ? data.detail : "Something went wrong", res.status);
   return data as T;
