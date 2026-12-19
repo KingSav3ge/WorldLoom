@@ -62,7 +62,18 @@ def test_policy():
     assert passwords.policy_error("short") is not None
     assert passwords.policy_error("aaaaaaaaaa") is not None
     assert passwords.policy_error("x" * 300) is not None
-    assert passwords.policy_error("Passw0rd!") is None
+    # 8 or 9 characters need two numbers and two symbols
+    assert passwords.policy_error("Passw0rd!") == passwords.RULE
+    assert passwords.policy_error("Pa55w-rd!") is None
+    assert passwords.policy_error("P4ss-w0!") is None
+    assert passwords.policy_error("P4s-w0!") == passwords.RULE          # 7 characters
+    # 10 or more need one of each
+    assert passwords.policy_error("Passw0rd!!") is None
+    assert passwords.policy_error("longpassword") == passwords.RULE
+    assert passwords.policy_error("longpassword1") == passwords.RULE
+    assert passwords.policy_error("long password 1") == passwords.RULE   # a space is not a symbol
+    assert passwords.policy_error("long-password-1") is None
+    assert passwords.policy_error("1!1!1!1!1!") is not None               # too few different characters
 
 
 def test_rehash_upgrade(db):

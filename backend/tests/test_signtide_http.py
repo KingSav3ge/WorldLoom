@@ -132,6 +132,15 @@ def test_jwks_route_and_es256_sign_in(ctx, monkeypatch):
     assert browser().get("/api/signtide/sessions").status_code == 200  # new ES256 token accepted
 
 
+def test_link_start_answers_429_after_the_limit(ctx):
+    app, _ = ctx
+    computer = TestClient(app, base_url="https://testserver")
+    for _ in range(devices.START_LIMIT):
+        assert computer.post("/api/devices/link/start", json={}, headers={"X-Forwarded-For": "spoofed, 203.0.113.9"}).status_code == 200
+    assert computer.post("/api/devices/link/start", json={}, headers={"X-Forwarded-For": "other, 203.0.113.9"}).status_code == 429
+    assert computer.post("/api/devices/link/start", json={}, headers={"X-Forwarded-For": "203.0.113.10"}).status_code == 200
+
+
 def test_link_start_without_public_address_is_503(ctx, monkeypatch):
     app, _ = ctx
     monkeypatch.delenv("SIGNTIDE_PUBLIC_URL")

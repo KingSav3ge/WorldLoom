@@ -207,6 +207,7 @@ const AuthCard = () => {
       <Button type="submit" disabled={busy} className="w-full h-11 font-heading tracking-widest active:scale-[0.98] transition-transform" data-testid="auth-submit-button">
         {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
       </Button>
+      {mode === "register" && <p className="text-xs text-dust" data-testid="auth-password-rule">At least 10 characters with a number and a symbol, or 8 with two numbers and two symbols.</p>}
       {mode === "login" && (
         <button type="button" onClick={() => setMode("forgot")} className="block text-sm text-ash hover:text-gold transition-colors" data-testid="auth-forgot-link">
           Forgot your password?

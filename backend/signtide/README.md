@@ -6,7 +6,10 @@ T!DEMarch Studios site. This step hardens the existing `/api/auth/*` routes and 
 
 ## What changed
 - Passwords are hashed with argon2id. Legacy bcrypt hashes still verify and are
-  re-hashed the next time the user signs in. The minimum length is 8 and the maximum is 256.
+  re-hashed the next time the user signs in.
+- New passwords (sign-up and reset) follow Ian's rule of 17 December 2026: at least 10 characters
+  with a number and a symbol, or at least 8 with two numbers and two symbols. A symbol is anything
+  that is not a letter, a digit or a space. Existing passwords keep working.
 - Email verification: registering sends a single-use link valid for 24 hours. Users carry
   `email_verified_at`, and `/auth/me` reports `email_verified`.
 - Password reset: a single-use link valid for 30 minutes. A successful reset ends every session.
@@ -83,7 +86,8 @@ The account server's side of `WorldWard/device_link.py` on `main`, built to the 
   is given as its `server`, or the app refuses to show it.
 - The device token only answers `/api/devices/me`. It is not a sign-in and opens no account data.
   Only digests of the device code and device token are stored.
-- An account may try 10 wrong codes per 10 minutes. `link/start` itself has no limit yet.
+- An account may try 10 wrong codes per 10 minutes. One network address may start 10 links per
+  10 minutes (the address is the last `X-Forwarded-For` entry, which the nearest proxy adds).
 - Signing out everywhere and a password reset leave computers linked; unlink them on the Settings page.
 
 ## Tests

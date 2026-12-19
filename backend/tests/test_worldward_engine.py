@@ -42,17 +42,17 @@ def admin():
 @pytest.fixture(scope="module")
 def player():
     email = f"test_ww_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_ww"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_ww"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    return hdr(r.json().get("token") or login(email, "Passw0rd!"))
+    return hdr(r.json().get("token") or login(email, "Passw0rd!!"))
 
 
 @pytest.fixture(scope="module")
 def player2():
     email = f"test_ww2_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_ww2"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_ww2"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    return hdr(r.json().get("token") or login(email, "Passw0rd!"))
+    return hdr(r.json().get("token") or login(email, "Passw0rd!!"))
 
 
 def create_hyw(h, opening="quay-deadline-v1", kind="new"):

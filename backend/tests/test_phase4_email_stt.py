@@ -22,7 +22,7 @@ mdb = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
 
 def player():
     email = f"test_p4_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_p4"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_p4"}, timeout=T)
     assert r.status_code in (200, 201), r.text
     h = hdr(r.json()["token"])
     return h, requests.get(f"{API}/auth/me", headers=h, timeout=T).json()["user_id"], email

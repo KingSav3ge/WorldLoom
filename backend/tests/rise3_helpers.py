@@ -20,7 +20,7 @@ def rid():
 
 def register():
     email = f"test_r3_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_r3"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_r3"}, timeout=T)
     r.raise_for_status()
     return {"Authorization": f"Bearer {r.json()['token']}"}
 

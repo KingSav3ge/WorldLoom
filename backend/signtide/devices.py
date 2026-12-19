@@ -20,6 +20,7 @@ LINK_TTL = timedelta(minutes=10)
 POLL_INTERVAL = 5
 USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I
 WRONG_CODE_LIMIT = 10  # wrong codes one account may try per LINK_TTL
+START_LIMIT = 10  # links one network address may start per LINK_TTL
 
 
 def normalise_code(value: str) -> str:
@@ -33,6 +34,17 @@ def _account(user: dict) -> dict:
 
 
 # ---------------------------------------------------------------- the app's calls
+async def start_allowed(db, address: str) -> bool:
+    """Count one start for this network address; False once it is over START_LIMIT for the window.
+    Only a digest of the address is kept."""
+    window = int(LINK_TTL.total_seconds())
+    bucket = int(tokens._now().timestamp()) // window
+    row = await db.signtide_rate.find_one_and_update(
+        {"key": tokens.digest(f"link-start|{address}|{bucket}")},
+        {"$inc": {"count": 1}, "$setOnInsert": {"bucket": bucket}}, upsert=True, return_document=True)
+    return row["count"] <= START_LIMIT
+
+
 async def start_link(db, device_name: str, app_edition: str):
     """Return the reply for the app, or None when the public address is not configured."""
     base = service.public_url()
@@ -158,8 +170,16 @@ class CodeIn(BaseModel):
     user_code: str
 
 
+def _caller(request: Request) -> str:
+    """The address the nearest proxy reports (the last X-Forwarded-For entry is the one it added)."""
+    forwarded = [p.strip() for p in request.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+    return forwarded[-1] if forwarded else (request.client.host if request.client else "unknown")
+
+
 @router.post("/link/start")
-async def link_start(body: StartIn):
+async def link_start(body: StartIn, request: Request):
+    if not await start_allowed(_db(), _caller(request)):
+        raise HTTPException(status_code=429, detail="Too many links were started from this network. Try again in a few minutes.")
     reply = await start_link(_db(), body.device_name, body.app_edition)
     if reply is None:
         raise HTTPException(status_code=503, detail="Linking is not set up on this server yet")

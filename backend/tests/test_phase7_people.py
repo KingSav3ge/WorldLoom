@@ -24,7 +24,7 @@ DB = MongoClient(ENV["MONGO_URL"])[ENV["DB_NAME"]]
 
 
 def player(tag="p7"):
-    r = requests.post(f"{API}/auth/register", json={"email": f"test_{tag}_{uuid.uuid4().hex[:8]}@example.com", "password": "Passw0rd!", "name": f"TEST_{tag}"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": f"test_{tag}_{uuid.uuid4().hex[:8]}@example.com", "password": "Passw0rd!!", "name": f"TEST_{tag}"}, timeout=T)
     assert r.status_code in (200, 201), r.text
     return hdr(r.json()["token"])
 

@@ -23,9 +23,9 @@ TEST_SECRET = "whsec_TEST_phase1_local_only"
 
 def new_player():
     email = f"test_p1_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_p1"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_p1"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    h = hdr(r.json().get("token") or login(email, "Passw0rd!"))
+    h = hdr(r.json().get("token") or login(email, "Passw0rd!!"))
     return h, requests.get(f"{API}/auth/me", headers=h, timeout=T).json()["user_id"]
 
 

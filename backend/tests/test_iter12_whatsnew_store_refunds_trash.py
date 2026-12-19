@@ -16,9 +16,9 @@ mdb = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
 
 def new_player():
     email = f"test_it12_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_it12"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_it12"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    return hdr(r.json().get("token") or login(email, "Passw0rd!"))
+    return hdr(r.json().get("token") or login(email, "Passw0rd!!"))
 
 
 @pytest.fixture(scope="module")

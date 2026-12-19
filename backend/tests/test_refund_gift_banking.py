@@ -66,9 +66,9 @@ def test_reconcile_partial_refunds():
 # ---- gift banking for a friend who already pays
 def test_gift_banked_after_paid_plan():
     email = f"test_bank_{uuid.uuid4().hex[:8]}@example.com"
-    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!", "name": "TEST_bank"}, timeout=T)
+    r = requests.post(f"{API}/auth/register", json={"email": email, "password": "Passw0rd!!", "name": "TEST_bank"}, timeout=T)
     assert r.status_code in (200, 201), r.text
-    h = login(email, "Passw0rd!")
+    h = login(email, "Passw0rd!!")
     uid = requests.get(f"{API}/auth/me", headers=h, timeout=T).json()["user_id"]
     exp = datetime.now(timezone.utc) + timedelta(days=20)
     code = f"testbank{uuid.uuid4().hex[:8]}"
